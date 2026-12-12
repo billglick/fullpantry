@@ -154,14 +154,53 @@ const STATE_BOXES = [
 ];
 
 /* ------------------------------------------------------------- app state */
+/* Cart contents live in localStorage (data, not a setting). */
 const store = {
   get(k, d) { try { const v = localStorage.getItem("fp_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("fp_" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 };
-let lang = store.get("lang", "en");
-let stateCode = store.get("state", null);
-let detectedOnce = store.get("detected", false);
+
+/* All user settings (language, state, and future preferences) live in ONE
+   cookie named "fullpantry" holding a small JSON object. localStorage
+   mirrors it as a fallback for browsers that block cookies. */
+const PREFS_COOKIE = "fullpantry";
+function loadPrefs() {
+  try {
+    const m = document.cookie.match(new RegExp("(?:^|; )" + PREFS_COOKIE + "=([^;]*)"));
+    if (m) return JSON.parse(decodeURIComponent(m[1])) || {};
+  } catch (e) { /* fall through to migration */ }
+  const p = {};
+  try {
+    for (const k of ["lang", "state", "detected"]) {
+      const v = localStorage.getItem("fp_" + k);
+      if (v !== null) p[k] = JSON.parse(v);
+    }
+  } catch (e) { /* private mode */ }
+  return p;
+}
+const prefs = loadPrefs();
+function savePrefs() {
+  try {
+    document.cookie = PREFS_COOKIE + "=" + encodeURIComponent(JSON.stringify(prefs)) +
+      "; max-age=15552000; path=/; SameSite=Lax";
+  } catch (e) { /* cookies blocked — the localStorage mirror below still saves */ }
+  try {
+    for (const k of Object.keys(prefs)) localStorage.setItem("fp_" + k, JSON.stringify(prefs[k]));
+  } catch (e) { /* private mode */ }
+}
+/* First-visit language: the device's own language. A saved choice in the
+   cookie always wins over this. */
+function deviceLang() {
+  if (typeof navigator === "undefined") return "en";
+  const l = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+  return String(l).toLowerCase().startsWith("es") ? "es" : "en";
+}
+let lang = prefs.lang || deviceLang();
+let stateCode = prefs.state || null;
+let detectedOnce = !!prefs.detected;
 let cart = store.get("cart", []);
+if (!prefs.lang) prefs.lang = lang;   // persist the device-detected language
+savePrefs();
 /* Cart shelved by Bill's decision 2026-12-12 — set true to bring it back.
    Known bug to fix on revival: "Clear the whole cart" did not work for Bill. */
 const CART_ENABLED = false;
@@ -189,8 +228,8 @@ function setChrome() {
   document.getElementById("foot-data").textContent =
     stateCode ? t(STATES[stateCode].dataKey) : "";
 }
-document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; store.set("lang", lang); setChrome(); route(); });
-document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; store.set("lang", lang); setChrome(); route(); });
+document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
+document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 
 /* ------------------------------------------------------------- data */
 async function loadBrowse(code) {
@@ -274,7 +313,7 @@ function renderHome() {
     <a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
-  detectedOnce = false; store.set("detected", false);
+  detectedOnce = false; prefs.detected = false; savePrefs();
   focusTitle();
 }
 
@@ -302,9 +341,10 @@ function renderState(firstRun) {
 
 function pickState(code, wasDetected) {
   stateCode = code;
-  store.set("state", code);
+  prefs.state = code;
   detectedOnce = !!wasDetected;
-  store.set("detected", detectedOnce);
+  prefs.detected = detectedOnce;
+  savePrefs();
   setChrome();
   location.hash = "#/";
   if ((location.hash || "#/") === "#/") route();
@@ -592,6 +632,15 @@ function renderCart() {
 
 /* ------------------------------------------------------------- boot */
 if ("serviceWorker" in navigator) {
+  /* When an updated service worker takes over, reload once so the new app
+     appears by itself — nobody should have to reload by hand to see fixes
+     (Bill, 2026-12-12: Spanish names only appeared after a manual reload). */
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is a bonus */ });
   });

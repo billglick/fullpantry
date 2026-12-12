@@ -1,6 +1,6 @@
 /* Full Pantry service worker — cache-first so the whole app works offline
    after the first visit, including in the store with no signal. */
-const CACHE = "fullpantry-v3";
+const CACHE = "fullpantry-v4";
 const PRECACHE = [
   "./",
   "index.html",
