@@ -160,6 +160,9 @@ let lang = store.get("lang", "en");
 let stateCode = store.get("state", null);
 let detectedOnce = store.get("detected", false);
 let cart = store.get("cart", []);
+/* Cart shelved by Bill's decision 2026-12-12 — set true to bring it back.
+   Known bug to fix on revival: "Clear the whole cart" did not work for Bill. */
+const CART_ENABLED = false;
 const dataCache = {};   // browse packs by state code
 let aplPack = null;     // Illinois APL (loaded on first IL check)
 
@@ -215,6 +218,7 @@ function lookupIL(pack, raw) {
 }
 
 /* ------------------------------------------------------------- icons */
+function gname(g) { return lang === "es" && g.nameEs ? g.nameEs : g.name; }
 function groupIcon(name) {
   const n = String(name).toLowerCase();
   if (n.includes("infant") || n.includes("baby")) return "👶";
@@ -242,7 +246,7 @@ function route() {
   if (parts[0] === "browse" && parts[1] != null) return renderGroupItems(+parts[1]);
   if (parts[0] === "browse") return renderBrowse();
   if (parts[0] === "item") return renderItem(+parts[1], +parts[2], parts[3] || "browse");
-  if (parts[0] === "cart") return renderCart();
+  if (parts[0] === "cart") return CART_ENABLED ? renderCart() : renderHome();
   return renderHome();
 }
 window.addEventListener("hashchange", route);
@@ -267,7 +271,7 @@ function renderHome() {
     </div>
     <a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
-    <a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>`;
+    ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
   detectedOnce = false; store.set("detected", false);
   focusTitle();
 }
@@ -336,11 +340,12 @@ function stopScan() {
 function renderCheck() {
   const st = STATES[stateCode];
   if (st.tier === 2) return renderCheckTypes(true);
+  const canScan = "BarcodeDetector" in window;
   view.innerHTML = `
     <h1>${esc(t("checkTitle"))} — ${esc(st.name)}</h1>
-    <button type="button" id="scan-btn" class="btn btn-primary">📷 ${esc(t("scanBtn"))}</button>
+    ${canScan ? `<button type="button" id="scan-btn" class="btn btn-primary">📷 ${esc(t("scanBtn"))}</button>
     <p id="scan-note" class="small muted" aria-live="polite"></p>
-    <video id="scan-video" class="scanner hidden" playsinline muted aria-label="${esc(t("scanBtn"))}"></video>
+    <video id="scan-video" class="scanner hidden" playsinline muted aria-label="${esc(t("scanBtn"))}"></video>` : ""}
     <form id="check-form" novalidate>
       <label class="flabel" for="code-input">${esc(t("codeLabel"))}</label>
       <input class="code" id="code-input" inputmode="numeric" autocomplete="off"
@@ -350,7 +355,8 @@ function renderCheck() {
     </form>
     <div id="check-result" aria-live="polite"></div>
     <a class="btn btn-small" href="#/browse">🛒 ${esc(t("browseFoods"))}</a>`;
-  document.getElementById("scan-btn").addEventListener("click", toggleScan);
+  const scanBtn = document.getElementById("scan-btn");
+  if (scanBtn) scanBtn.addEventListener("click", toggleScan);
   document.getElementById("check-form").addEventListener("submit", (e) => {
     e.preventDefault();
     runILCheck(document.getElementById("code-input").value);
@@ -412,8 +418,9 @@ async function runILCheck(raw) {
         <p style="margin:4px 0">${esc(hit.category)} • ${esc(hit.subcategory)}</p>
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: "Illinois", date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
-      <button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>`;
-    document.getElementById("add-hit").addEventListener("click", (e) => {
+      ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}`;
+    const addHit = document.getElementById("add-hit");
+    if (addHit) addHit.addEventListener("click", (e) => {
       addToCart({ name: hit.description, detail: hit.category + " • " + hit.subcategory, verdict: "yes" });
       e.target.textContent = t("added");
     });
@@ -426,9 +433,10 @@ async function runILCheck(raw) {
         ${isPlu ? `<p style="margin:4px 0">${esc(t("pluNote"))}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("registerFinal"))}</p>
       </div>
-      <button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToCart"))}</button>
+      ${CART_ENABLED ? `<button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToCart"))}</button>` : ""}
       <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
-    document.getElementById("add-miss").addEventListener("click", (e) => {
+    const addMiss = document.getElementById("add-miss");
+    if (addMiss) addMiss.addEventListener("click", (e) => {
       addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: "Illinois" }), verdict: "no" });
       e.target.textContent = t("added");
     });
@@ -447,7 +455,7 @@ async function renderCheckTypes(fromCheck) {
     g.items.forEach((it, ii) => {
       rows.push(`<button type="button" class="row-btn" data-item="${gi}/${ii}">
         <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
-        <span>${esc(it.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:#4d565b">${esc(g.name)}</span></span>
+        <span>${esc(it.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:#4d565b">${esc(gname(g))}</span></span>
         <span class="chev" aria-hidden="true">›</span></button>`);
     });
   });
@@ -476,7 +484,7 @@ async function renderBrowse() {
     ${pack.groups.map((g, gi) => `
       <button type="button" class="row-btn" data-group="${gi}">
         <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
-        <span>${esc(g.name)}</span><span class="chev" aria-hidden="true">›</span>
+        <span>${esc(gname(g))}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>`;
   view.querySelectorAll("[data-group]").forEach((b) =>
@@ -493,7 +501,7 @@ async function renderGroupItems(gi) {
   if (!g) return renderBrowse();
   view.innerHTML = `
     <a class="link-btn" href="#/browse">${esc(t("back"))}</a>
-    <h1>${groupIcon(g.name)} ${esc(g.name)}</h1>
+    <h1>${groupIcon(g.name)} ${esc(gname(g))}</h1>
     ${g.items.map((it, ii) => `
       <button type="button" class="row-btn" data-item="${ii}">
         <span>${esc(it.name)}</span><span class="chev" aria-hidden="true">›</span>
@@ -527,9 +535,10 @@ async function renderItem(gi, ii, from) {
       ${it.notAllowed && it.notAllowed.length ? `<h2>🚫 ${esc(t("notAllowed"))}</h2>
         <ul class="checklist no">${it.notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
     </div>
-    <button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>
+    ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>` : ""}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>`;
-  document.getElementById("add-item").addEventListener("click", (e) => {
+  const addItem = document.getElementById("add-item");
+  if (addItem) addItem.addEventListener("click", (e) => {
     addToCart({ name: it.name, detail: g.name + " • " + pack.state, verdict: "check" });
     e.target.textContent = t("added");
   });

@@ -94,7 +94,8 @@
      "sizes": "Any container type or size",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Frutas y verduras"
   },
   {
    "name": "Juice",
@@ -177,7 +178,8 @@
      "sizes": "59-64 oz only",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Jugo"
   },
   {
    "name": "Beans, Peas, Lentils",
@@ -206,7 +208,8 @@
      "sizes": "Canned: 15-16 oz cans only; Dried: 16 oz bag only",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Frijoles, guisantes y lentejas"
   },
   {
    "name": "Nut Butters",
@@ -255,7 +258,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Mantequillas de nueces"
   },
   {
    "name": "Cereals",
@@ -397,7 +401,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Cereales"
   },
   {
    "name": "Whole Grains",
@@ -545,7 +550,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Granos integrales"
   },
   {
    "name": "Milk",
@@ -582,7 +588,8 @@
      "sizes": "Gallon or half gallon container (for the items that must be specified on the shopping list, see participant_conditions for their own container rules)",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Leche"
   },
   {
    "name": "Plant-Based Milk",
@@ -609,7 +616,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Leche de origen vegetal"
   },
   {
    "name": "Yogurt",
@@ -797,7 +805,8 @@
      ],
      "confidence": "medium"
     }
-   ]
+   ],
+   "nameEs": "Yogur"
   },
   {
    "name": "Cheese, Tofu",
@@ -842,7 +851,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Queso y tofu"
   },
   {
    "name": "Eggs, Fish",
@@ -888,7 +898,8 @@
      "sizes": "Any size cans, cups, or pouches",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Huevos y pescado"
   },
   {
    "name": "Infant Foods",
@@ -969,7 +980,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Alimentos para bebés"
   }
  ]
 }

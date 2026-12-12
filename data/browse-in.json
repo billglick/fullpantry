@@ -95,7 +95,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Alimentos para bebés"
   },
   {
    "name": "Milk, Yogurt & Cheese",
@@ -222,7 +223,8 @@
      "sizes": "8 oz. or 16 oz., U.S. made, prepackaged",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Leche, yogur y queso"
   },
   {
    "name": "Protein Foods",
@@ -323,7 +325,8 @@
      "sizes": "Dry: 1 lb. bag (16 oz.); Canned: 15 oz. – 64 oz.",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Alimentos con proteína"
   },
   {
    "name": "Fruits & Vegetables",
@@ -346,7 +349,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Frutas y verduras"
   },
   {
    "name": "Juice",
@@ -475,7 +479,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Jugo"
   },
   {
    "name": "Whole Grains & Cereal",
@@ -711,7 +716,8 @@
      ],
      "confidence": "medium"
     }
-   ]
+   ],
+   "nameEs": "Granos integrales y cereal"
   }
  ]
 }

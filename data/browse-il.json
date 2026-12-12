@@ -195,7 +195,8 @@
      ],
      "confidence": "medium"
     }
-   ]
+   ],
+   "nameEs": "Granos"
   },
   {
    "name": "Protein Rich Foods",
@@ -295,7 +296,8 @@
      "sizes": "2.5 oz or larger",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Alimentos con proteína"
   },
   {
    "name": "Infant Foods",
@@ -375,7 +377,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Alimentos para bebés"
   },
   {
    "name": "Fruit & Vegetables",
@@ -517,7 +520,8 @@
      ],
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Frutas y verduras"
   },
   {
    "name": "Dairy",
@@ -615,7 +619,8 @@
      "sizes": "16 oz or 8 oz",
      "confidence": "high"
     }
-   ]
+   ],
+   "nameEs": "Lácteos"
   }
  ]
 }
