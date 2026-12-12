@@ -651,7 +651,16 @@ if ("serviceWorker" in navigator) {
     location.reload();
   });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is a bonus */ });
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      /* Prod the browser to check for a new version every time the app
+         comes back to the foreground — iOS otherwise holds an open app's
+         cached copy for a long time (Bill, 2026-12-12: a live fix did not
+         reach his phone until the app was fully closed). */
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") reg.update().catch(() => {});
+      });
+      reg.update().catch(() => {});
+    }).catch(() => { /* offline support is a bonus */ });
   });
 }
 setChrome();
