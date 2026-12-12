@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Full Pantry mark in one color — a checkmark over a shopping basket">
+  <defs>
+    <clipPath id="bodyClip1c">
+      <path d="M42 158 H198 L185 226 Q183 236 173 236 H67 Q57 236 55 226 Z"/>
+    </clipPath>
+  </defs>
+  <!-- checkmark -->
+  <path d="M62 82 L112 130 L184 42" fill="none" stroke="#0B6B34" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- rim -->
+  <rect x="26" y="130" width="188" height="26" rx="13" fill="#0B6B34"/>
+  <!-- basket body -->
+  <path d="M42 158 H198 L185 226 Q183 236 173 236 H67 Q57 236 55 226 Z" fill="#0B6B34"/>
+  <g clip-path="url(#bodyClip1c)">
+    <rect x="61" y="170" width="118" height="10" rx="5" fill="#FFFFFF"/>
+    <rect x="66" y="188" width="108" height="10" rx="5" fill="#FFFFFF"/>
+    <rect x="71" y="206" width="98" height="10" rx="5" fill="#FFFFFF"/>
+  </g>
+</svg>
