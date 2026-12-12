@@ -5,28 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Full Pantry — WIC shopping helper</title>
 <meta name="description" content="Full Pantry helps WIC families know what they can buy before they check out. A free shopping helper for Illinois, Indiana, and Wisconsin.">
+<meta name="theme-color" content="#0B6B34">
 <link rel="icon" type="image/svg+xml" href="assets/brand/app-icon.svg">
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 2rem 1.25rem; line-height: 1.5; }
-  main { max-width: 34rem; margin: 0 auto; }
-  h1 { font-size: 2.25rem; margin: 0 0 0.5rem; }
-  .check { color: #1a7f37; font-size: 2.25rem; }
-  p { font-size: 1.125rem; }
-  .es { color: #57606a; }
-  footer { margin-top: 3rem; font-size: 0.875rem; color: #57606a; }
-</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-  <h1><img src="assets/brand/lockup.svg" alt="Full Pantry" width="395" height="120"></h1>
-  <p><strong>Know what WIC can buy, before you check out.</strong></p>
-  <p>Full Pantry is a free shopping helper for WIC families in Illinois, Indiana, and Wisconsin. Check an item, browse the foods you can buy, and shop with confidence — no account, no sign-in.</p>
-  <p class="es" lang="es">Una ayuda gratuita para las familias de WIC en Illinois, Indiana y Wisconsin. Pronto podrá revisar un producto y ver qué alimentos puede comprar.</p>
-  <p><em>The prototype is being built. Please check back soon.</em></p>
-  <footer>
-    <p>Full Pantry is an independent helper. It is not an official WIC program site, and it is not affiliated with any state WIC agency. The store register is always the final word.</p>
-  </footer>
-</main>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="Full Pantry — home">
+    <img src="assets/brand/lockup.svg" alt="Full Pantry" height="44">
+  </a>
+  <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+    <button id="lang-en" type="button">EN</button>
+    <button id="lang-es" type="button">ES</button>
+  </div>
+</header>
+
+<main id="view" class="wrap" tabindex="-1"></main>
+
+<footer class="foot wrap">
+  <p id="foot-disclaimer"></p>
+  <p id="foot-data"></p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>

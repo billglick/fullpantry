@@ -1,0 +1,717 @@
+{
+ "state": "Indiana",
+ "stateCode": "IN",
+ "tier": 2,
+ "sourceNote": "Indiana WIC Food Card v1.4 — effective October 30, 2024 (Indiana Department of Health)",
+ "sourceDate": "October 30, 2024",
+ "groups": [
+  {
+   "name": "Infant Foods",
+   "items": [
+    {
+     "name": "Infant Formula",
+     "plainGuidance": "Buy the exact brand, type, and size written on your family's WIC list. Brand, type, and size specified on benefits balance.",
+     "allowed": [
+      "Brand, type, and size specified on benefits balance",
+      "No substitutions"
+     ],
+     "confidence": "low"
+    },
+    {
+     "name": "Infant Food — Fruits & Vegetables",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 4 oz. jar, 4 oz. tub – 2 pack, or 2 oz. tub – 2 pack. Includes single ingredient or combination of fruits and/or vegetables (e.g. apple-bananas, sweet potato-apple).",
+     "allowed": [
+      "Includes single ingredient or combination of fruits and/or vegetables (e.g. apple-bananas, sweet potato-apple)",
+      "Organic allowed"
+     ],
+     "notAllowed": [
+      "Pouches",
+      "mixtures with cereal",
+      "casseroles",
+      "desserts",
+      "dinners",
+      "food combinations (e.g., vegetables, rice, pasta, yogurt, or noodles) with added sugar, starch, salt, or DHA"
+     ],
+     "sizes": "4 oz. jar, 4 oz. tub – 2 pack, or 2 oz. tub – 2 pack",
+     "brands": [
+      "Beech Nut",
+      "Gerber",
+      "Happy Baby Organics",
+      "Meijer",
+      "Earth's Best Organic",
+      "Parent's Choice",
+      "Pic Select Fresh",
+      "Tippy Toes"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Food — Meats",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 2.5 oz. containers. Meat only, may include broth or gravy.",
+     "allowed": [
+      "Meat only, may include broth or gravy",
+      "Available types: turkey, beef, chicken, or ham",
+      "Organic allowed"
+     ],
+     "notAllowed": [
+      "Pouches",
+      "mixtures with cereal",
+      "casseroles",
+      "desserts",
+      "dinners",
+      "food combinations (e.g., meat-vegetable, rice, pasta, yogurt, or noodles) with added sugar, starch, salt, or DHA"
+     ],
+     "sizes": "2.5 oz. containers",
+     "brands": [
+      "Beech Nut",
+      "Gerber",
+      "Meijer",
+      "Earth's Best Organic",
+      "Tippy Toes"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 or 16 oz. container. Any grain, multigrain, or organic.",
+     "allowed": [
+      "Any grain, multigrain, or organic"
+     ],
+     "notAllowed": [
+      "Canned",
+      "variety packs",
+      "added formula, fruit, quinoa, or DHA"
+     ],
+     "sizes": "8 or 16 oz. container",
+     "brands": [
+      "Baby Basics",
+      "Beech Nut",
+      "Danalac",
+      "Gerber",
+      "Meijer",
+      "Earth's Best Organic",
+      "Parent's Choice",
+      "Tippy Toes"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Milk, Yogurt & Cheese",
+   "items": [
+    {
+     "name": "Fluid Milk",
+     "plainGuidance": "WIC pays for the cheapest brand on the shelf. Size: As listed on benefits balance. Least expensive brand.",
+     "allowed": [
+      "Product type and size listed on benefits balance",
+      "Least expensive brand",
+      "Fat classes: Whole or Vitamin D; Reduced-fat (2%); Low-fat (1/2% or 1%) or fat-free (skim) — type as listed on benefits balance",
+      "WIC pays for the least expensive brand — pick the one with the lowest shelf price."
+     ],
+     "sizes": "As listed on benefits balance",
+     "confidence": "high"
+    },
+    {
+     "name": "Soy Milk",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 1/2 gallon containers. Plain or original only.",
+     "allowed": [
+      "Plain or original only"
+     ],
+     "notAllowed": [
+      "Flavored",
+      "glass bottles"
+     ],
+     "sizes": "1/2 gallon containers",
+     "brands": [
+      "8th Continent",
+      "Great Value",
+      "Silk"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Specialty Milk",
+     "plainGuidance": "Any brand is OK. Sizes are listed below — check the size before you buy. Types: evaporated, lactose-free, UHT, powdered.",
+     "allowed": [
+      "As listed on benefits balance",
+      "Types: evaporated, lactose-free, UHT, powdered"
+     ],
+     "notAllowed": [
+      "Organic",
+      "flavored",
+      "imitation",
+      "buttermilk",
+      "Milnot",
+      "Vitamite",
+      "glass bottles"
+     ],
+     "sizes": "Evaporated: 12 oz.; Lactose-free: quart or 1/2 gallon or 0.75 gallon; UHT: (no size printed); Powder: all sizes",
+     "confidence": "high"
+    },
+    {
+     "name": "Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy.",
+     "allowed": [
+      "Attribute-based eligibility layered on the printed brand list: any flavor and any fat level, Greek included, provided sugar is 40 g or less per cup and the package totals 32 oz.",
+      "Any flavor",
+      "Fat free, low fat, or whole fat",
+      "Greek yogurt allowed",
+      "No more than 40 grams of sugar per cup"
+     ],
+     "notAllowed": [
+      "Organic",
+      "premium",
+      "light",
+      "mix-ins",
+      "individually sold cups",
+      "more than 40 grams of sugar per cup"
+     ],
+     "sizes": "1 quart (32 oz.) tub, or multipacks totaling 32 oz. as printed: '2, 4 oz. 4 pack cups = 32 oz.; 1, 4 oz. 8 pack cups = 32 oz.; 2, 2 oz. 8 pack tubes = 32 oz.; 1, 2 oz. 16 pack tubes = 32 oz.'",
+     "brands": [
+      "Activia",
+      "Best Choice",
+      "Brown Cow",
+      "Chobani",
+      "Coburn Farms",
+      "Dannon",
+      "Essential Everyday",
+      "Fage",
+      "Food Club",
+      "Giant Eagle",
+      "Great Value",
+      "J&J Dairy",
+      "Kroger",
+      "LALA",
+      "Lucerne",
+      "Market Pantry",
+      "Mehadrin",
+      "Meijer",
+      "Mountain High",
+      "Oikos",
+      "Open Nature",
+      "Our Family",
+      "Prairie Farms",
+      "Purple Cow",
+      "Schnucks",
+      "Spartan",
+      "Two Good",
+      "Yoplait",
+      "Ziyad"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Cheese",
+     "plainGuidance": "Any brand is OK. Size: 8 oz. or 16 oz., U.S. made, prepackaged. Whole fat, low fat, or fat free.",
+     "allowed": [
+      "Whole fat, low fat, or fat free",
+      "Forms: sliced, shredded, cubed, crumbled, block, string (up to 16 oz), queso oaxaca",
+      "Kinds you can buy: American (pasteurized processed), Cheddar, Colby, Colby-Jack, Monterey Jack, Mozzarella, Muenster, Provolone, Queso, Swiss"
+     ],
+     "notAllowed": [
+      "Organic",
+      "cheese from deli area",
+      "cheese food, cheese product, substitute or spread",
+      "imitation",
+      "individually wrapped cheese slices",
+      "spiced",
+      "flavored",
+      "imported"
+     ],
+     "sizes": "8 oz. or 16 oz., U.S. made, prepackaged",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Protein Foods",
+   "items": [
+    {
+     "name": "Eggs",
+     "plainGuidance": "WIC pays for the cheapest brand on the shelf. Size: 1 dozen. Large or extra large, white and/or brown eggs.",
+     "allowed": [
+      "Large or extra large, white and/or brown eggs",
+      "Printed line (verbatim, meaning ambiguous): 'CAGE FREE/RANGE FREE'",
+      "WIC pays for the least expensive brand — pick the one with the lowest shelf price."
+     ],
+     "notAllowed": [
+      "Organic or premium",
+      "jumbo",
+      "high cost specialty eggs (reduced cholesterol, Omega-3 vegetarian fed)"
+     ],
+     "sizes": "1 dozen",
+     "confidence": "medium"
+    },
+    {
+     "name": "Tofu",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 14 – 17 oz. packages. Any texture, regular or organic.",
+     "allowed": [
+      "Any texture, regular or organic"
+     ],
+     "notAllowed": [
+      "Added fats, sugars, sweeteners, oils, sodium, seasoning",
+      "fried tofu"
+     ],
+     "sizes": "14 – 17 oz. packages",
+     "brands": [
+      "Azumaya",
+      "Franklin Farms",
+      "House Foods",
+      "Nasoya",
+      "O ORGANICS",
+      "Organics",
+      "Simple Truth",
+      "Westsoy",
+      "Woodstock"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Peanut Butter",
+     "plainGuidance": "Any brand is OK. Size: 16 oz. – 18 oz. jars. Natural, creamy, crunchy, or extra crunchy.",
+     "allowed": [
+      "Natural, creamy, crunchy, or extra crunchy"
+     ],
+     "notAllowed": [
+      "Peanut spreads",
+      "freshly ground or whipped peanut butter",
+      "flavored peanut butter",
+      "organic peanut butter",
+      "peanut butter with palm oil",
+      "added ingredients such as vitamins, minerals, Omega 3, DHA, or EPA"
+     ],
+     "sizes": "16 oz. – 18 oz. jars",
+     "confidence": "high"
+    },
+    {
+     "name": "Fish",
+     "plainGuidance": "Any brand is OK. Size: Any size (tuna, salmon, sardines, mackerel). Packed in water, oil, or vegetable broth.",
+     "allowed": [
+      "Packed in water, oil, or vegetable broth",
+      "Chunk Light Tuna: cans or pouches; pouches may have seasoning added, excluding extra ingredients",
+      "Pink Salmon: cans or pouches",
+      "Sardines: cans in water, oil, or brine; added flavors tomato, mustard, or lemon",
+      "Mackerel: cans in water, oil, or brine"
+     ],
+     "notAllowed": [
+      "Organic",
+      "Albacore or Yellow Fin",
+      "white",
+      "solid",
+      "fresh",
+      "frozen",
+      "premium brand"
+     ],
+     "sizes": "Any size (tuna, salmon, sardines, mackerel)",
+     "confidence": "high"
+    },
+    {
+     "name": "Beans, Peas, & Lentils",
+     "plainGuidance": "Any brand is OK. Size: Dry: 1 lb. bag (16 oz.); Canned: 15 oz. – 64 oz. Any type (dry or canned).",
+     "allowed": [
+      "Any type (dry or canned)"
+     ],
+     "notAllowed": [
+      "Organic",
+      "boxed",
+      "baked beans",
+      "wax beans",
+      "soups",
+      "added sugars, fats, oils, added seasoning or meats"
+     ],
+     "sizes": "Dry: 1 lb. bag (16 oz.); Canned: 15 oz. – 64 oz.",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Fruits & Vegetables",
+   "items": [
+    {
+     "name": "Fruits & Vegetables (Cash Value Benefit)",
+     "plainGuidance": "Any brand is OK. Dried fruit: organic or non-organic.",
+     "allowed": [
+      "Dollar benefit (Cash Value Benefit) — redeemable up to the amount stated on the benefits balance; dried fruit dollar amount specified on shopping list",
+      "Dried fruit: organic or non-organic",
+      "Frozen: fruit without added sweeteners; non-potato vegetables",
+      "Fresh: whole or cut; plain bagged salad",
+      "Canned: any brand; fruits in 100% fruit juice or water; regular, low sodium, or no salt added vegetables",
+      "Produce is PLU-centric in Indiana: the card prints 'Generic PLU 4469' in this section, and Indiana's APL embeds the full IFPS PLU list; the INWIC app cannot scan fresh-produce UPCs, only PLUs."
+     ],
+     "notAllowed": [
+      "Frozen: any type of frozen potato; products with added sweetener, oils, fats, herbs or spices; creams, sauces, or breading",
+      "Fresh: pickled vegetables, olives, herbs or spices, nuts, salad bar items, edible blossoms, ornamental or decorative pumpkins, party trays with dip, dressing, or croutons",
+      "Canned: fruit and vegetables with added sugar, syrups, sweeteners, seasonings, flavoring, fats, oils, herbs or spices, cream/cheese/butter sauce, pickled vegetables, tomato sauces, soups, salsas, mixtures with meat or legumes"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Juice",
+   "items": [
+    {
+     "name": "Juice — Frozen Concentrate & Shelf Stable (women)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. 100% juice (fruit or vegetable) and at least 72 mg or 120% Vitamin C.",
+     "allowed": [
+      "Frozen juice concentrate: for women only",
+      "Size is specified on benefits balance",
+      "100% juice (fruit or vegetable) and at least 72 mg or 120% Vitamin C",
+      "Any flavor or blend"
+     ],
+     "notAllowed": [
+      "Organic or premium"
+     ],
+     "sizes": "Shelf stable: 46 – 48 oz. only, any container; Frozen or shelf stable concentrate: 11.5 – 12 oz., must make 48 oz. or more when mixed per manufacturer's directions",
+     "brands": [
+      "Always Save",
+      "Apple & Eve",
+      "Best Choice",
+      "Bluebird",
+      "Campbell's",
+      "Diane's Garden",
+      "Dole",
+      "Essential Everyday",
+      "Food Club",
+      "Freedom's Choice",
+      "Giant Eagle",
+      "Great Value",
+      "Hy-Top",
+      "IGA",
+      "Indian Summer",
+      "Juicy Juice",
+      "Kroger",
+      "Langers",
+      "Market Pantry",
+      "Meijer",
+      "Minute Maid",
+      "Musselman's",
+      "Nature's Nectar",
+      "Northland",
+      "Old Orchard",
+      "Our Family",
+      "Red Gold",
+      "Ruby Kist",
+      "Schnucks",
+      "Seneca",
+      "Shurfine",
+      "Signature Select",
+      "Spartan",
+      "Tipton Grove",
+      "Tree Top",
+      "Tropicana",
+      "V8",
+      "Valu Time",
+      "Welch's"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Juice — 64 oz. (children)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 64 oz. only, any container; shelf stable or refrigerated. 100% juice (fruit or vegetable) and at least 72 mg or 120% Vitamin C.",
+     "allowed": [
+      "For children only",
+      "100% juice (fruit or vegetable) and at least 72 mg or 120% Vitamin C",
+      "Any flavor or blend"
+     ],
+     "notAllowed": [
+      "Organic or premium"
+     ],
+     "sizes": "64 oz. only, any container; shelf stable or refrigerated",
+     "brands": [
+      "Always Save",
+      "Apple & Eve",
+      "Best Choice",
+      "Campbell's",
+      "Centrella",
+      "Dole",
+      "Dutch Farms",
+      "Essential Everyday",
+      "EverFresh",
+      "Food Club",
+      "Freedom's Choice",
+      "Giant Eagle",
+      "Gold Emblem",
+      "Great Value",
+      "Harvest Classic",
+      "Hy-Top",
+      "IGA",
+      "Indian Summer",
+      "Juicy Juice",
+      "Kroger",
+      "Langers",
+      "Libby's",
+      "Market Pantry",
+      "Martin's",
+      "Meijer",
+      "Mott's",
+      "Mr. Pure",
+      "Musselman's",
+      "Nature's Nectar",
+      "Nature's Own",
+      "Northland",
+      "Ocean Spray",
+      "Old Orchard",
+      "Orchard Pure",
+      "Our Family",
+      "Prairie Farms",
+      "Ruby Kist",
+      "Sam's Choice",
+      "Schnucks",
+      "Seneca",
+      "Shoppers Value",
+      "Shurfine",
+      "Signature Select",
+      "Smart Sense",
+      "Spartan",
+      "Tipton Grove",
+      "Tree Top",
+      "Tropicana",
+      "V8",
+      "Valu Time",
+      "Welch's",
+      "Wildwood"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Whole Grains & Cereal",
+   "items": [
+    {
+     "name": "Bread and Buns",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: Whole wheat or whole grain loaves: 16 oz. only; Buns: 12 – 16 oz.",
+     "allowed": [
+      "Aunt Millie's: 100% Whole Wheat, Healthy Goodness Whole Grain White, Light Style Soft Wheat",
+      "Lewis Bake Shop: Healthy Life Sugar Free, Healthy Life 100% Whole Wheat",
+      "Nature's Own: 100% Whole Wheat, 100% Whole Grain Sugar Free, 100% Whole Wheat w/Honey",
+      "Pepperidge Farms: Whole Wheat Cinnamon Swirl, Very Thin 100% Whole Wheat",
+      "Roman Meal: Sungrain 100% Whole Wheat",
+      "Sara Lee: Classic 100% Whole Wheat"
+     ],
+     "notAllowed": [
+      "Rolls",
+      "bagels",
+      "bakery items",
+      "organic"
+     ],
+     "sizes": "Whole wheat or whole grain loaves: 16 oz. only; Buns: 12 – 16 oz.",
+     "brands": [
+      "Aunt Millie's",
+      "Lewis Bake Shop",
+      "Nature's Own",
+      "Pepperidge Farms",
+      "Roman Meal",
+      "Sara Lee",
+      "Best Choice",
+      "Bimbo",
+      "Bunny",
+      "Butternut",
+      "Family Choice",
+      "Kroger",
+      "Meijer",
+      "Our Family",
+      "Schnuck's",
+      "Shoppers Value",
+      "Signature Select",
+      "Stern's",
+      "Village Hearth",
+      "Wonder"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Tortillas",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz. only.",
+     "allowed": [
+      "Best Choice: Whole Wheat",
+      "Celia's: Yellow Corn",
+      "Chi-Chi's: Whole Wheat",
+      "Don Pancho: Whole Wheat",
+      "Essential Everyday: Whole Wheat",
+      "Food Club: Whole Wheat",
+      "Frescados: White Corn",
+      "Great Value: Whole Wheat",
+      "Hy-Top: Yellow Corn",
+      "Kroger: Whole Wheat, Gluten Free",
+      "La Banderita: Whole Wheat",
+      "Meijer: Whole Wheat 8 in.",
+      "Mi Casa: Corn",
+      "Mission: Whole Wheat",
+      "Ortega: Whole Wheat",
+      "Our Family: Yellow Corn",
+      "Schnucks: Whole Wheat",
+      "Signature Select: Whole Wheat",
+      "Tio Santi: Whole Wheat",
+      "Also on the list: Corn 5-1/2 in. (the card does not name a brand for this one)",
+      "Also on the list: 8 in. Whole Grain (the card does not name a brand for this one)"
+     ],
+     "sizes": "16 oz. only",
+     "brands": [
+      "Best Choice",
+      "Celia's",
+      "Chi-Chi's",
+      "Don Pancho",
+      "Essential Everyday",
+      "Food Club",
+      "Frescados",
+      "Great Value",
+      "Hy-Top",
+      "Kroger",
+      "La Banderita",
+      "Meijer",
+      "Mi Casa",
+      "Mission",
+      "Ortega",
+      "Our Family",
+      "Schnucks",
+      "Signature Select",
+      "Tio Santi"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Whole Wheat Pasta",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz. only. Any shape whole wheat pasta.",
+     "allowed": [
+      "Any shape whole wheat pasta"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "sizes": "16 oz. only",
+     "brands": [
+      "America's Choice",
+      "Barilla",
+      "Essential Everyday",
+      "Gia Russa",
+      "Giant Eagle",
+      "Great Value",
+      "Heartland",
+      "Hodgson Mill",
+      "Kroger",
+      "Meijer",
+      "Our Family",
+      "Pasta Zara",
+      "Racconto",
+      "Ronzoni",
+      "Schnucks",
+      "Signature Select",
+      "Spartan"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Oats",
+     "plainGuidance": "Any brand is OK. Size: 16 – 18 oz. only. Any brand; quick, rolled, gluten free, or old fashioned oats.",
+     "allowed": [
+      "Any brand; quick, rolled, gluten free, or old fashioned oats"
+     ],
+     "notAllowed": [
+      "Organic",
+      "steel-cut oats",
+      "added sugar, fat, oil, or salt"
+     ],
+     "sizes": "16 – 18 oz. only",
+     "confidence": "high"
+    },
+    {
+     "name": "Whole Grain Barley",
+     "plainGuidance": "Any brand is OK. Size: 16 – 18 oz. packages. Plain, boxes or bags, instant, quick, or regular.",
+     "allowed": [
+      "Plain, boxes or bags, instant, quick, or regular"
+     ],
+     "notAllowed": [
+      "Organic",
+      "added fats, oils, sodium, or seasonings"
+     ],
+     "sizes": "16 – 18 oz. packages",
+     "confidence": "high"
+    },
+    {
+     "name": "Bulgur",
+     "plainGuidance": "Any brand is OK. Size: 16 – 18 oz. packages. Plain, boxes or bags, instant, quick, or regular.",
+     "allowed": [
+      "Plain, boxes or bags, instant, quick, or regular"
+     ],
+     "notAllowed": [
+      "Organic",
+      "added fats, oils, sodium, or seasonings"
+     ],
+     "sizes": "16 – 18 oz. packages",
+     "confidence": "high"
+    },
+    {
+     "name": "Brown Rice",
+     "plainGuidance": "Any brand is OK. Size: 14 – 16 oz. Any brand, plain, boxes or bags, instant, quick, or regular.",
+     "allowed": [
+      "Any brand, plain, boxes or bags, instant, quick, or regular"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "sizes": "14 – 16 oz.",
+     "confidence": "high"
+    },
+    {
+     "name": "Breakfast Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy.",
+     "allowed": [
+      "Pregnant women and women considering becoming pregnant: look for the cereals with 100% DV (daily value) of folic acid",
+      "Store-brand kinds: Corn Flakes, Crispy Rice, Instant Oatmeal, Frosted Shredded Wheat, Toasted Oats, Rice Squares, Corn Squares, Rice Hexagons, Corn Hexagons",
+      "B&G Foods Cream of Rice: Original, Instant, 2.5 Minute, Whole Grain Instant, Whole Grain 2.5 Minute",
+      "B&G Foods Cream of Wheat: Original, Instant, 10 Minute",
+      "General Mills Cheerios: Original, Multigrain, Oat Crunch Berry, Vanilla",
+      "General Mills Chex: Original, Corn, Rice, Wheat, Cinnamon, Vanilla",
+      "General Mills Fiber One: Original, Honey Clusters",
+      "General Mills Kix: Original, Berry Berry, Honey",
+      "General Mills Total: Whole Grain",
+      "General Mills Wheaties: Whole Grain",
+      "General Mills Toasted Oats: Original",
+      "Grain Berry Toasted Oats: Original, Apple Cinnamon, Honey, Cinnamon Frosted, Berry, MultiBran Flakes, Spice",
+      "Kellogg's Complete Bran: Original, Cinnamon",
+      "Kellogg's Corn Flakes: Original, Honey",
+      "Kellogg's Crispix: Original",
+      "Kellogg's Frosted Mini Wheats: Original, Bite Size, Strawberry, Blueberry, Filled Mixed Berry, Chocolate, Cinnamon Roll",
+      "Kellogg's Kashi: Pumpkin Spice, Honey Toasted, Warm Cinnamon, Golden Honey",
+      "Kellogg's Rice Krispies: Original",
+      "Kellogg's Special K: Original, Protein, Chocolate, Multi-Grain, Cinnamon, Crunchy Pecan",
+      "Malt-O-Meal Hot Wheat: Original",
+      "Malt-O-Meal CocoWheats",
+      "Malt-O-Meal Crispy Rice",
+      "Malt-O-Meal Farina",
+      "Malt-O-Meal Frosted Mini Spooners: Original, Strawberry Cream, Cinnamon, Vanilla",
+      "Post Great Grains: Banana Nut, Crunchy Pecan, Maple and Pecans, Vanilla",
+      "Post Honey Bunches of Oats: Almonds, Honey Roasted, Cinnamon, Strawberry Cream",
+      "Quaker Life: Original, Vanilla",
+      "Quaker Oat Bran",
+      "Quaker Oatmeal Squares: Brown Sugar, Cinnamon, Honey Nut",
+      "Quaker Grits: Original only",
+      "Quaker Instant Oatmeal: Original only"
+     ],
+     "sizes": "9 oz. – 36 oz. packages, in any combination (11.8 oz. and 23.7 oz. Instant Oatmeal allowed as an exception)",
+     "brands": [
+      "Best Choice",
+      "Essential Everyday",
+      "Food Club",
+      "Great Value",
+      "Hy-Top",
+      "IGA",
+      "Kiggins",
+      "Kroger",
+      "Meijer",
+      "Our Family",
+      "Shopper's Value",
+      "Schnucks",
+      "Shurfine",
+      "Signature Select",
+      "ValuTime"
+     ],
+     "confidence": "medium"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,975 @@
+{
+ "state": "Wisconsin",
+ "stateCode": "WI",
+ "tier": 2,
+ "sourceNote": "Wisconsin WIC Shopping Guide P-44578 — effective April 2026",
+ "sourceDate": "April 2026",
+ "groups": [
+  {
+   "name": "Fruits and Vegetables",
+   "items": [
+    {
+     "name": "Fresh Fruits, Vegetables & Herbs",
+     "plainGuidance": "Any brand is OK. Size: Any size. Any variety of fresh fruits, vegetables, or herbs (fresh garlic and ginger root allowed).",
+     "allowed": [
+      "Any variety of fresh fruits, vegetables, or herbs (fresh garlic and ginger root allowed)",
+      "May be whole, cut, bagged, or packaged",
+      "Organic allowed (per section intro)",
+      "Guide note: packaged fresh produce UPC barcodes change often; the MyWIC app or produce sold by the piece and weighed is the best option; check the printed receipt before approving the purchase.",
+      "You can pay the difference if the fruits and vegetables cost more than your benefit amount."
+     ],
+     "notAllowed": [
+      "Nuts",
+      "Bags of salads with topping/dressing",
+      "Items from the salad bar",
+      "Party trays with dips, nuts, or custom ordered",
+      "Fruit baskets",
+      "Dried fruit",
+      "Decorative fruits and vegetables",
+      "Herbs in a pot"
+     ],
+     "sizes": "Any size",
+     "confidence": "high"
+    },
+    {
+     "name": "Canned Fruits",
+     "plainGuidance": "Any brand is OK. Size: Any container type or size. Any variety of fruit.",
+     "allowed": [
+      "Any variety of fruit",
+      "Unsweetened applesauce (with cinnamon allowed)"
+     ],
+     "notAllowed": [
+      "With syrup, added sugar, artificial sweetener, or stevia"
+     ],
+     "sizes": "Any container type or size",
+     "confidence": "high"
+    },
+    {
+     "name": "Canned Vegetables",
+     "plainGuidance": "Any brand is OK. Size: Any container type or size.",
+     "allowed": [
+      "Any variety of vegetables, including green (sweet) peas, green/snap/wax/yellow beans, mixed vegetables with lima beans and sprouts",
+      "Whole, diced, crushed, or stewed tomatoes; tomato sauce, paste, or puree (with herbs or seasoning allowed)",
+      "Chopped garlic in water"
+     ],
+     "notAllowed": [
+      "With any oil or brine",
+      "Vinegar",
+      "Pickles and pickled vegetables (for example, sauerkraut)",
+      "Creamed vegetables (for example, cream-style corn)",
+      "Beans, peas, lentils (for example, black-eyed peas, lima, pinto, kidney, and butter beans) - these belong to the Beans, Peas, Lentils benefit",
+      "Baked beans, pork and beans, refried beans",
+      "Ketchup, relishes, olives",
+      "Pizza, lasagna, spaghetti sauce, or salsa"
+     ],
+     "sizes": "Any container type or size",
+     "confidence": "high"
+    },
+    {
+     "name": "Frozen Fruits",
+     "plainGuidance": "Any brand is OK. Size: Any container type or size. Any variety of fruit.",
+     "allowed": [
+      "Any variety of fruit"
+     ],
+     "notAllowed": [
+      "With syrup, added sugar, artificial sweetener, or stevia",
+      "Fruit bars",
+      "Smoothies containing other ingredients, for example, yogurt"
+     ],
+     "sizes": "Any container type or size",
+     "confidence": "high"
+    },
+    {
+     "name": "Frozen Vegetables",
+     "plainGuidance": "Any brand is OK. Size: Any container type or size. Any variety of vegetables.",
+     "allowed": [
+      "Any variety of vegetables",
+      "Any bean or mixture with beans or peas (for example, mixed vegetables with lima beans)"
+     ],
+     "notAllowed": [
+      "With added sugar (dextrose), butter, oil, sauces, or glaze",
+      "With pasta, noodles, nuts, rice, cheese, or meat",
+      "Sweet potato fries, french fries, or shaped potatoes"
+     ],
+     "sizes": "Any container type or size",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Juice",
+   "items": [
+    {
+     "name": "Non-Refrigerated Juice (100% Juice)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 64 ounce plastic bottle, not refrigerated. Must be 100% juice.",
+     "allowed": [
+      "Must be 100% juice",
+      "Any brand of 100% Orange, Grapefruit (white, pink, or red), or Pineapple Juice",
+      "Only the brands and flavors of other 100% juices listed",
+      "Any brand for 100% orange, grapefruit (white, pink, or red), or pineapple juice; only the listed brands/flavors for all other 100% juices.",
+      "Juicy Juice: all flavors",
+      "Langers: all flavors (except pomegranate blends)",
+      "Northland: all flavors",
+      "Welch's: grape: white, red & purple (except unfiltered, or light)",
+      "Tree Top: all flavors (except pure pressed)",
+      "Old Orchard: all flavors (except Tart Cherry, Plain Pomegranate and Kids)",
+      "Indian Summer: apple",
+      "Musselman's: apple (except with calcium)",
+      "Mott's: all flavors (except natural 100% apple, Mott's Tots, Mott's Mighty)",
+      "Apple & Eve: all flavors",
+      "Apple & Eve: all flavors",
+      "Ocean Spray: all flavors",
+      "V8: 100% vegetable juice - all flavors",
+      "Campbell's: tomato juice any variety (except organic)",
+      "Store brand apple, grape, and tomato/vegetable juice only: Always Save, Best Choice, Essential Everyday, Food Club, Freedom's Choice, Great Value, Hy-Vee, IGA, Kroger, Market Pantry, Meijer, Our Family, That's Smart, Tipton Grove, Life Every Day"
+     ],
+     "notAllowed": [
+      "Cocktails, beverages, drinks, sweetened juices, cider",
+      "Organic",
+      "Unpasteurized",
+      "Low-acid",
+      "Glass bottles",
+      "Light or reduced calorie"
+     ],
+     "sizes": "64 ounce plastic bottle, not refrigerated",
+     "brands": [
+      "Juicy Juice",
+      "Langers",
+      "Northland",
+      "Welch's",
+      "Tree Top",
+      "Old Orchard",
+      "Indian Summer",
+      "Musselman's",
+      "Mott's",
+      "Apple & Eve",
+      "Ocean Spray",
+      "V8",
+      "Campbell's",
+      "Always Save",
+      "Best Choice",
+      "Essential Everyday",
+      "Food Club",
+      "Freedom's Choice",
+      "Great Value",
+      "Hy-Vee",
+      "IGA",
+      "Kroger",
+      "Market Pantry",
+      "Meijer",
+      "Our Family",
+      "That's Smart",
+      "Tipton Grove",
+      "Life Every Day"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Refrigerated Orange Juice",
+     "plainGuidance": "Any brand is OK. Size: 59-64 oz only. Must be 100% juice.",
+     "allowed": [
+      "Must be 100% juice",
+      "With or without added calcium",
+      "Plastic or paper container",
+      "Any brand; the guide lists example brands that 'include but are not limited to' the 16 named.",
+      "Example brands (others may count too): Dairy Fresh, Dean's, Essential Everyday, Food Club, Good & Gather, Great Value, Hy-Vee, IGA, Kemps, Kroger, Land O Lakes, Minute Maid, Nature's Touch, Our Family, Prairie Farms, Tree Ripe"
+     ],
+     "sizes": "59-64 oz only",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Beans, Peas, Lentils",
+   "items": [
+    {
+     "name": "Beans, Peas, Lentils",
+     "plainGuidance": "Any brand is OK. Size: Canned: 15-16 oz cans only; Dried: 16 oz bag only. Plain or low sodium.",
+     "allowed": [
+      "Plain or low sodium",
+      "Purchased with the benefit that specifies canned or dried beans; the fruit and vegetable dollar benefit cannot be used to buy these items",
+      "Container equivalence (shared with Nut Butters, p.13): 4 cans of beans = 1 container; 1 can of beans = 0.25 container",
+      "REMEMBER box: 'Canned green beans and sweet peas cannot be bought with this benefit. Use your fruit and vegetable dollar benefit for those options.'",
+      "Kinds you can buy: Black, Black-eyed peas, Butter, Garbanzo (Chickpeas), Great Northern, Kidney (red or white), Lentils, Lima, Navy, Pink, Pinto, Red, Split peas, Fat-free refried beans only, Mixed types"
+     ],
+     "notAllowed": [
+      "Immature varieties such as canned green beans, snap beans, yellow beans, wax beans, and sweet peas",
+      "Fresh or frozen beans and peas (purchase allowed with the fruit and vegetable dollar benefit)",
+      "Added sugars (for example, baked beans)",
+      "Added fats, oils or meat (for example, pork and beans, refried beans with added fats)",
+      "Added sauces or flavors (for example, chilies, jalapeno, lime, garlic)",
+      "In brine",
+      "Organic",
+      "Soups",
+      "Dried varieties in bulk or store packaged"
+     ],
+     "sizes": "Canned: 15-16 oz cans only; Dried: 16 oz bag only",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Nut Butters",
+   "items": [
+    {
+     "name": "Peanut Butter",
+     "plainGuidance": "Any brand is OK. Size: 16-18 oz containers. Creamy, crunchy, extra crunchy, natural, or old-fashioned.",
+     "allowed": [
+      "Creamy, crunchy, extra crunchy, natural, or old-fashioned",
+      "Low sodium/salt, reduced/no sugar, Omega-3"
+     ],
+     "notAllowed": [
+      "Spread (for example Jif Natural, Skippy Natural, Peter Pan Natural)",
+      "Flavored",
+      "Reduced fat",
+      "Individual servings",
+      "Specialty (for example, whipped, organic, with flaxseed or added protein and vitamins)",
+      "From refrigerated section or health food, diet (for example, Fifty 50)"
+     ],
+     "sizes": "16-18 oz containers",
+     "confidence": "high"
+    },
+    {
+     "name": "Almond Butter and Cashew Butter",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 12-16 oz containers. Creamy, crunchy, extra crunchy, natural, or old-fashioned.",
+     "allowed": [
+      "Creamy, crunchy, extra crunchy, natural, or old-fashioned",
+      "Low sodium/salt, reduced/no sugar, Omega-3"
+     ],
+     "notAllowed": [
+      "Spread (for example Jif Natural, Skippy Natural, Peter Pan Natural)",
+      "Flavored",
+      "Reduced fat",
+      "Individual servings",
+      "Specialty (for example, whipped, organic, with flaxseed or added protein and vitamins)",
+      "From refrigerated section or health food, diet (for example, Fifty 50)"
+     ],
+     "sizes": "12-16 oz containers",
+     "brands": [
+      "Good & Gather",
+      "Great Value",
+      "Simple Truth",
+      "Hy-Vee",
+      "Field Day",
+      "Wild Harvest"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Cereals",
+   "items": [
+    {
+     "name": "Cold Cereals (named brands)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 ounce package or larger; boxes or bags. Combination of cold and hot.",
+     "allowed": [
+      "Combination of cold and hot",
+      "Only the brands and flavors listed",
+      "Honey Bunches of Oats: Honey Roasted (FA), Maple and Pecans (FA), Vanilla (FA), Almond (FA), Cinnamon, Bunches (FA), Strawberry (FA)",
+      "Chex: Blueberry (WG, GF), Cinnamon (WG, GF), Strawberry, Vanilla (WG, GF), Corn (WG, GF), Rice (WG, GF), Wheat (WG)",
+      "Frosted Mini Wheats: Original (WG, FA), Bite Size Strawberry (WG, FA), Blueberry Muffin (WG, FA), Cinnamon (WG, FA), Little Bites (WG, FA)",
+      "Cheerios: Original (WG, GF), Multi-Grain (WG, FA, GF), Hearty Nut Medley (WG, FA)",
+      "Great Grains: Banana Nut Crunch (WG), Crunchy Pecan (WG), Raisins, Dates, & Pecans (WG, FA), Cranberry Almond (WG, FA), Red Berry Almond (WG, FA)",
+      "Special K: Original (FA), Cinnamon & Pecan (WG), Protein (WG)",
+      "Crispix",
+      "Rice Krispies",
+      "Life: Original (WG), Mixed Berry (WG), Very Vanilla (WG)",
+      "Corn Flakes",
+      "Oatmeal Squares: Brown Sugar (WG), Honey Nut (WG), Cinnamon (WG)",
+      "Kix",
+      "Mott's: Apple Cinnamon (WG), Very Berry (WG)",
+      "Bluey",
+      "Fiber One: Honey Clusters (WG)",
+      "Wheaties",
+      "Grape Nuts: Original (WG), Flakes (WG)",
+      "Frosted Mini Spooners",
+      "Bran Flakes",
+      "Total",
+      "Raisin Bran",
+      "Raisin Bran",
+      "Raisin Bran"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "sizes": "8 ounce package or larger; boxes or bags",
+     "brands": [
+      "Honey Bunches of Oats",
+      "Chex",
+      "Frosted Mini Wheats",
+      "Cheerios",
+      "Great Grains",
+      "Special K",
+      "Crispix",
+      "Rice Krispies",
+      "Life",
+      "Corn Flakes",
+      "Oatmeal Squares",
+      "Kix",
+      "Mott's",
+      "Bluey",
+      "Fiber One",
+      "Wheaties",
+      "Grape Nuts",
+      "Frosted Mini Spooners",
+      "Bran Flakes",
+      "Total",
+      "Raisin Bran"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Cold Cereals (store brands)",
+     "plainGuidance": "Only certain brands count. Check the brand list below.",
+     "allowed": [
+      "Only the following store brands, and only for the three generic cereal types listed.",
+      "Store-brand kinds: Bran Flakes (WG), Tasteeos/Toasted Oats (WG), Frosted Mini Wheats Original (WG)"
+     ],
+     "brands": [
+      "Always Save",
+      "Best Choice",
+      "Best Yet",
+      "Essential Everyday",
+      "Food Club",
+      "Freedom's Choice",
+      "Great Value",
+      "Hy-Vee",
+      "IGA",
+      "Kiggins",
+      "Kroger",
+      "Life Everyday",
+      "Market Pantry",
+      "Meijer",
+      "Our Family",
+      "Shoppers Value",
+      "That's Smart"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Hot Cereals (named brands)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: Any size, except individual cups. Combination of cold and hot.",
+     "allowed": [
+      "Combination of cold and hot",
+      "Only the brands and flavors listed",
+      "Quaker Instant Oatmeal: Plain, packets (WG)",
+      "Quaker Instant Grits: Original, packets",
+      "Malt-O-Meal: Original Hot Wheat (plain)",
+      "Malt-O-Meal: Co Co Wheats",
+      "Cream of Rice: Instant (GF)",
+      "Cream of Wheat: Instant Regular, packets",
+      "Cream of Wheat: Whole Grain (WG)"
+     ],
+     "notAllowed": [
+      "Canisters",
+      "Organic"
+     ],
+     "sizes": "Any size, except individual cups",
+     "brands": [
+      "Quaker Instant Oatmeal",
+      "Quaker Instant Grits",
+      "Malt-O-Meal",
+      "Cream of Rice",
+      "Cream of Wheat"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Hot Cereals (store brands)",
+     "plainGuidance": "Only certain brands count. Check the brand list below.",
+     "allowed": [
+      "Only the following store brands, for plain instant oatmeal in packets only.",
+      "Store brand Instant Oatmeal: Plain, in packets only (WG)"
+     ],
+     "brands": [
+      "Store brand Instant Oatmeal",
+      "Best Choice",
+      "Best Yet",
+      "Essential Everyday",
+      "Food Club",
+      "Great Value",
+      "Hy-Vee",
+      "IGA",
+      "Kroger",
+      "Meijer",
+      "Our Family"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Whole Grains",
+   "items": [
+    {
+     "name": "Whole Wheat Bread Products",
+     "plainGuidance": "Any brand is OK. Size: 12-24 oz packages. 100% whole wheat bread, buns, rolls, bagels, English muffins, and pitas.",
+     "allowed": [
+      "100% whole wheat bread, buns, rolls, bagels, English muffins, and pitas",
+      "Label check: Step 1 - check the label says '100% Whole Wheat'; Step 2 - check the ounces in the product",
+      "Any brand labeled '100% whole wheat'."
+     ],
+     "notAllowed": [
+      "In-store bakery brand",
+      "Multigrain",
+      "Muffins",
+      "Frozen bread and rolls",
+      "Sugar-free or with Splenda",
+      "Double fiber",
+      "With flaxseed",
+      "Gluten-free",
+      "Organic"
+     ],
+     "sizes": "12-24 oz packages",
+     "confidence": "high"
+    },
+    {
+     "name": "Rice, Quinoa",
+     "plainGuidance": "Any brand is OK. Size: 12-32 oz package. Any brand, dry.",
+     "allowed": [
+      "Any brand, dry",
+      "Plain brown rice, wild rice, quinoa, or blends of these products",
+      "Regular, instant, and boil-in-bag type"
+     ],
+     "notAllowed": [
+      "White rice",
+      "Rice with flavors, herbs or seasonings",
+      "Rice with beans, lentils or pasta",
+      "Frozen, canned, microwavable packages",
+      "Organic",
+      "Store packaged"
+     ],
+     "sizes": "12-32 oz package",
+     "confidence": "high"
+    },
+    {
+     "name": "Whole Wheat Pasta",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 13-16 oz package. 100% whole wheat.",
+     "allowed": [
+      "100% whole wheat",
+      "Any shape"
+     ],
+     "notAllowed": [
+      "Pasta made from rice, quinoa, flax, corn, or vegetables",
+      "Organic",
+      "With added sugar, fats, oils, or salt"
+     ],
+     "sizes": "13-16 oz package",
+     "brands": [
+      "Barilla",
+      "DeCecco",
+      "Essential Everyday",
+      "Food Club",
+      "Gia Russa",
+      "Good & Gather",
+      "Great Value",
+      "Heartland",
+      "Hy-Vee",
+      "Kroger",
+      "Our Family",
+      "Racconto",
+      "Ronzoni 100% Whole Grain"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Oats/Oatmeal",
+     "plainGuidance": "Any brand is OK. Size: 16-42 oz packages. Quick.",
+     "allowed": [
+      "Quick",
+      "Old fashioned",
+      "Gluten free"
+     ],
+     "notAllowed": [
+      "Steel cut",
+      "Instant",
+      "Organic",
+      "Individual serving containers",
+      "Added sugar"
+     ],
+     "sizes": "16-42 oz packages",
+     "confidence": "high"
+    },
+    {
+     "name": "Tortillas/Wraps",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8-48 oz package. White or yellow soft corn.",
+     "allowed": [
+      "White or yellow soft corn",
+      "100% whole wheat",
+      "100% Whole Wheat: Best Choice, Chi-Chi's, Essential Everyday, Food Club, Frescados, Great Value, Guerrero, Hy-Vee, IGA, Kroger, La Banderita, Mission, Ortega, Our Family",
+      "Corn: Best Choice, Chi-Chi's, El Milagro, El Rey, Essential Everyday, Food Club, Frescados, Guerrero, Hy-Vee, IGA, La Banderita, La Espiga, La Tierra De Sabores, La Tortilla Factory, Mission, Our Family, The Kwikery"
+     ],
+     "notAllowed": [
+      "Hard corn tortillas/taco shells",
+      "Low-carb/carbohydrate",
+      "Organic"
+     ],
+     "sizes": "8-48 oz package",
+     "brands": [
+      "Best Choice",
+      "Chi-Chi's",
+      "Essential Everyday",
+      "Food Club",
+      "Frescados",
+      "Great Value",
+      "Guerrero",
+      "Hy-Vee",
+      "IGA",
+      "Kroger",
+      "La Banderita",
+      "Mission",
+      "Ortega",
+      "Our Family",
+      "El Milagro",
+      "El Rey",
+      "La Espiga",
+      "La Tierra De Sabores",
+      "La Tortilla Factory",
+      "The Kwikery"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Corn Masa Flour",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32-64 oz package. Any color, instant or regular, corn masa flour.",
+     "allowed": [
+      "Any color, instant or regular, corn masa flour"
+     ],
+     "sizes": "32-64 oz package",
+     "brands": [
+      "Maseca",
+      "Great Value",
+      "Goya",
+      "Maizada"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Milk",
+   "items": [
+    {
+     "name": "Milk",
+     "plainGuidance": "Any brand is OK. Sizes are listed below — check the size before you buy. White milk in gallon or half gallon container.",
+     "allowed": [
+      "Whole milk or reduced fat 2% milk - must be specified on your WIC Shopping List",
+      "Lactose-free, including calcium fortified - must be specified on your WIC Shopping List; half-gallon, 3 quart (96 oz), gallon, and quart container",
+      "Non-fat dry - must be specified on your WIC Shopping List; 25.6 oz (8 qt) boxes or pouches only",
+      "Evaporated - must be specified on your WIC Shopping List; 12 oz can",
+      "Kosher - must be specified on your WIC Shopping List",
+      "White milk in gallon or half gallon container",
+      "Plastic, cartons, bags",
+      "rBGH & rBGH-free, rBST & rBST-free",
+      "Receipt display: gallon = 1.0 gallon; 1/2 gallon = .5 gallon."
+     ],
+     "notAllowed": [
+      "Flavored",
+      "Goat's milk",
+      "Acidophilus",
+      "Buttermilk",
+      "Specialty (for example, organic or certified humane)",
+      "Nut or grain beverage (for example, almond, rice)",
+      "Low cholesterol",
+      "UHT",
+      "Milk with added ingredients (for example, Omega-3, EPA/DHA)",
+      "Protein-fortified",
+      "Filled evaporated milk",
+      "Ultra-filtered (for example, Fairlife)",
+      "A2 milk"
+     ],
+     "sizes": "Gallon or half gallon container (for the items that must be specified on the shopping list, see participant_conditions for their own container rules)",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Plant-Based Milk",
+   "items": [
+    {
+     "name": "Plant-Based Milk",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 48-64 oz, refrigerated container. Only the brands and flavors listed.",
+     "allowed": [
+      "Only if specified on your WIC Shopping List",
+      "Only the brands and flavors listed",
+      "8th Continent: Original Only",
+      "Silk: Original, Vanilla, Unsweet",
+      "Better Goods: Original only",
+      "Ripple Kids: Original, Unsweetened",
+      "Ripple: Original, Unsweetened"
+     ],
+     "sizes": "48-64 oz, refrigerated container",
+     "brands": [
+      "8th Continent",
+      "Silk",
+      "Better Goods",
+      "Ripple Kids",
+      "Ripple"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Yogurt",
+   "items": [
+    {
+     "name": "Whole Milk Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32 oz container, 4 oz 4-pack, 4 oz 8-pack. Regular or Greek.",
+     "allowed": [
+      "Regular or Greek",
+      "Only the type listed on your WIC shopping list (for example, non fat, low-fat or whole milk yogurt)",
+      "Only the brands and flavors listed",
+      "Best Choice: Greek (plain)",
+      "bettergoods: Greek (plain)",
+      "Brown Cow: Plain, Vanilla, Maple",
+      "Chobani: Greek (plain)",
+      "Dannon: Plain, Vanilla",
+      "Essential Everyday: Greek (plain)",
+      "Fage: 5% Greek (plain)",
+      "Good & Gather: Greek (plain)",
+      "Hy-Vee: Plain, Greek (plain)",
+      "Kroger: Plain, Greek (plain)",
+      "La Yogurt: Plain",
+      "Meijer: Plain, Greek (plain, vanilla)",
+      "Mountain High: Plain, Vanilla, Strawberry",
+      "Old Home: Plain, Greek (plain, vanilla)",
+      "Our Family: Greek (plain)"
+     ],
+     "notAllowed": [
+      "Organic",
+      "With artificial sweetener or stevia",
+      "With added cream",
+      "With mix-in ingredients like granola, candy, or nuts",
+      "Drinkable yogurts",
+      "Bottles or pouches",
+      "Dairy free"
+     ],
+     "sizes": "32 oz container, 4 oz 4-pack, 4 oz 8-pack",
+     "brands": [
+      "Best Choice",
+      "bettergoods",
+      "Brown Cow",
+      "Chobani",
+      "Dannon",
+      "Essential Everyday",
+      "Fage",
+      "Good & Gather",
+      "Hy-Vee",
+      "Kroger",
+      "La Yogurt",
+      "Meijer",
+      "Mountain High",
+      "Old Home",
+      "Our Family"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Low Fat Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32 oz container, 4 oz 4-pack, 4 oz 8-pack. Regular or Greek.",
+     "allowed": [
+      "Regular or Greek",
+      "Only the type listed on your WIC shopping list (for example, non fat, low-fat or whole milk yogurt)",
+      "Only the brands and flavors listed",
+      "Activia: All flavors",
+      "Essential Everyday: Plain",
+      "Meijer: Plain",
+      "Cabot: Greek (plain)",
+      "Fage: 2% Greek (plain)",
+      "Mountain High: Plain, Vanilla",
+      "Chobani: Greek (plain, vanilla and cinnamon)",
+      "Kroger: Plain",
+      "Yoplait: All flavors",
+      "Coburn Farms: Plain",
+      "La Yogurt: Plain, Vanilla",
+      "Dannon: Plain, Vanilla",
+      "Lala: Plain, Vanilla, Strawberry, Mango"
+     ],
+     "notAllowed": [
+      "Organic",
+      "With artificial sweetener or stevia",
+      "With added cream",
+      "With mix-in ingredients like granola, candy, or nuts",
+      "Drinkable yogurts",
+      "Bottles or pouches",
+      "Dairy free"
+     ],
+     "sizes": "32 oz container, 4 oz 4-pack, 4 oz 8-pack",
+     "brands": [
+      "Activia",
+      "Essential Everyday",
+      "Meijer",
+      "Cabot",
+      "Fage",
+      "Mountain High",
+      "Chobani",
+      "Kroger",
+      "Yoplait",
+      "Coburn Farms",
+      "La Yogurt",
+      "Dannon",
+      "Lala"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Nonfat Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32 oz container, 4 oz 4-pack, 4 oz 8-pack. Regular or Greek.",
+     "allowed": [
+      "Regular or Greek",
+      "Only the type listed on your WIC shopping list (for example, non fat, low-fat or whole milk yogurt)",
+      "Only the brands and flavors listed",
+      "Best Choice: Plain, Greek (plain)",
+      "Chobani: Greek (plain, vanilla, strawberry)",
+      "Coburn Farms: Greek (plain, vanilla)",
+      "Dannon: Plain",
+      "Essential Everyday: Plain, Greek (plain, vanilla)",
+      "Fage: 0% Greek (plain)",
+      "Food Club: Plain, Greek (plain)",
+      "Good & Gather: Greek (plain, vanilla)",
+      "Great Value: Plain, Greek (plain)",
+      "Hy-Vee: Plain, Greek (plain, vanilla, strawberry)",
+      "Kroger: Greek (plain)",
+      "La Yogurt: Plain",
+      "Meijer: Greek (vanilla, strawberry)",
+      "Mountain High: Plain",
+      "Old Home: Plain",
+      "Our Family: Plain, Greek (plain)",
+      "Yoplait: Plain"
+     ],
+     "notAllowed": [
+      "Organic",
+      "With artificial sweetener or stevia",
+      "With added cream",
+      "With mix-in ingredients like granola, candy, or nuts",
+      "Drinkable yogurts",
+      "Bottles or pouches",
+      "Dairy free"
+     ],
+     "sizes": "32 oz container, 4 oz 4-pack, 4 oz 8-pack",
+     "brands": [
+      "Best Choice",
+      "Chobani",
+      "Coburn Farms",
+      "Dannon",
+      "Essential Everyday",
+      "Fage",
+      "Food Club",
+      "Good & Gather",
+      "Great Value",
+      "Hy-Vee",
+      "Kroger",
+      "La Yogurt",
+      "Meijer",
+      "Mountain High",
+      "Old Home",
+      "Our Family",
+      "Yoplait"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Kosher Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32 oz container, 4 oz 4-pack, 4 oz 8-pack. Regular or Greek.",
+     "allowed": [
+      "Only if specified on your WIC shopping list",
+      "Regular or Greek",
+      "Only the type listed on your WIC shopping list (for example, non fat, low-fat or whole milk yogurt)",
+      "Only the brands and flavors listed",
+      "Mehadrin: Low fat (plain), Nonfat, Greek (plain)",
+      "Norman's: Reduced fat Greek (plain), Nonfat Greek (plain)"
+     ],
+     "notAllowed": [
+      "Organic",
+      "With artificial sweetener or stevia",
+      "With added cream",
+      "With mix-in ingredients like granola, candy, or nuts",
+      "Drinkable yogurts",
+      "Bottles or pouches",
+      "Dairy free"
+     ],
+     "sizes": "32 oz container, 4 oz 4-pack, 4 oz 8-pack",
+     "brands": [
+      "Mehadrin",
+      "Norman's"
+     ],
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "name": "Cheese, Tofu",
+   "items": [
+    {
+     "name": "Cheese",
+     "plainGuidance": "Any brand is OK. Size: 8 oz or 16 oz packages only. Block, shredded, sliced, cheese curds, string cheese (not individually wrapped).",
+     "allowed": [
+      "Block, shredded, sliced, cheese curds, string cheese (not individually wrapped)",
+      "Kosher (must be specified on shopping list)",
+      "Any brand, but only the listed types.",
+      "Kinds you can buy: American (block or sliced but not individually wrapped), Brick, Cheddar (all types), Colby, Monterey Jack, Mozzarella (except fresh), Muenster, Provolone, Swiss, Mixtures of cheese listed (such as cojack)"
+     ],
+     "notAllowed": [
+      "Packages not 8 oz or 16 oz",
+      "Crumbled, cubes, sticks, and other shapes",
+      "Fresh mozzarella",
+      "Cheese foods, spreads, products",
+      "Specialty",
+      "Cheese from deli",
+      "Goat cheese, smoked, herbed, flavored, imported, or organic",
+      "Reduced sodium, reduced cholesterol, lactose-free, dairy free",
+      "Kosher (unless specified on WIC Shopping List)"
+     ],
+     "sizes": "8 oz or 16 oz packages only",
+     "confidence": "high"
+    },
+    {
+     "name": "Tofu",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 10-16 oz package.",
+     "allowed": [],
+     "notAllowed": [
+      "Added fats, sugars, oils",
+      "Organic",
+      "Silken"
+     ],
+     "sizes": "10-16 oz package",
+     "brands": [
+      "Azumaya",
+      "Franklin Farms",
+      "House Foods"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Eggs, Fish",
+   "items": [
+    {
+     "name": "Eggs",
+     "plainGuidance": "Any brand is OK. Size: One dozen carton. White, any grade, any size.",
+     "allowed": [
+      "White, any grade, any size",
+      "Regular or cage free eggs"
+     ],
+     "notAllowed": [
+      "Brown eggs, vegetarian, organic, natural, free-range, or pasture raised",
+      "Low cholesterol, reduced fat",
+      "Increased vitamin E (for example, Eggland's Best) or any other modified or specialty eggs",
+      "Pasteurized in shell, hard-boiled, duck eggs and quail eggs"
+     ],
+     "sizes": "One dozen carton",
+     "confidence": "high"
+    },
+    {
+     "name": "Fish",
+     "plainGuidance": "Any brand is OK. Size: Any size cans, cups, or pouches. Any brand or type of chunk light tuna, pink salmon, mackerel, or sardines unless listed as DO NOT BUY.",
+     "allowed": [
+      "Any brand or type of chunk light tuna, pink salmon, mackerel, or sardines unless listed as DO NOT BUY",
+      "Any combination of types of fish and sizes",
+      "Packed in water or oil",
+      "Added sauce or flavorings, such as tomato sauce, mustard, lemon, herbs, etc. are allowed - except for salmon",
+      "May include bones or skin",
+      "With or without added sugar",
+      "Any brand or type of the listed fish, unless listed as DO NOT BUY (named gourmet/premium brands are excluded)."
+     ],
+     "notAllowed": [
+      "Albacore, white or yellowfin tuna",
+      "Red salmon",
+      "Jack or king mackerel",
+      "Fillet or brisling sardines",
+      "Gourmet or premium brands like Blue Harbor, Fishwife, King Oscar, Mina, Reese, Safecatch, Wild Planet",
+      "Organic",
+      "Packaged with beans, rice or pasta",
+      "Salad"
+     ],
+     "sizes": "Any size cans, cups, or pouches",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Infant Foods",
+   "items": [
+    {
+     "name": "Infant Fruits & Vegetables",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. Regular, natural or organic.",
+     "allowed": [
+      "Regular, natural or organic",
+      "Any plain variety of fruits or vegetables",
+      "Any mixture of fruits and/or vegetables"
+     ],
+     "notAllowed": [
+      "2-pack, 2 oz each",
+      "Squeeze pouch",
+      "Any with added cereal, granola, yogurt",
+      "Fruit and juice blend",
+      "Puddings",
+      "Cobbler",
+      "Meat or poultry, rice or pasta (for example, dinner, soup or stew)",
+      "Casseroles",
+      "Creamed vegetables",
+      "Beech Nut Naturals Immunity"
+     ],
+     "sizes": "4 oz containers (no squeeze pouches); 2-pack, 4 oz each (equals 8 oz); variety packs allowed",
+     "brands": [
+      "Gerber",
+      "Beech-Nut",
+      "Parent's Choice",
+      "Good & Gather",
+      "Wild Harvest",
+      "Tippy Toes",
+      "Meijer",
+      "Earth's Best",
+      "Happy Baby"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Cereals",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 or 16 oz containers. Regular or organic.",
+     "allowed": [
+      "Regular or organic",
+      "Any grain, mixed grains (except quinoa)",
+      "With added vitamins or minerals"
+     ],
+     "notAllowed": [
+      "Quinoa",
+      "Added DHA, prebiotics, probiotics",
+      "Added fruit, yogurt or formula",
+      "Jars, single serving packets",
+      "Lil' bits, hearty bits"
+     ],
+     "sizes": "8 or 16 oz containers",
+     "brands": [
+      "Gerber",
+      "Earth's Best"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Meats",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 2.5 oz containers. Regular or organic.",
+     "allowed": [
+      "Only for breastfed infant not receiving formula from WIC",
+      "Regular or organic",
+      "Any plain infant meat or poultry with broth or gravy"
+     ],
+     "notAllowed": [
+      "Added fruit, vegetables, rice or pasta (for example dinner, casseroles, soups or stews)",
+      "Meat or poultry sticks"
+     ],
+     "sizes": "2.5 oz containers",
+     "brands": [
+      "Gerber",
+      "Beech-Nut",
+      "Earth's Best Organics"
+     ],
+     "confidence": "high"
+    }
+   ]
+  }
+ ]
+}

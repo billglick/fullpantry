@@ -1,0 +1,591 @@
+"use strict";
+/* Full Pantry — Phase 1 prototype: browse + check + cart for IL / IN / WI.
+   No accounts, no tracking, nothing leaves the phone. */
+
+/* ------------------------------------------------------------- language */
+const STR = {
+  en: {
+    tagline: "Know what WIC can buy, before you check out.",
+    yourState: "Your state",
+    change: "Change",
+    detected: "You look like you're in {state}. If that's wrong, tap Change.",
+    pickStateFirst: "First, pick your state.",
+    checkItem: "Check an Item",
+    checkItemSub: "Scan a barcode or type the number",
+    browseFoods: "Browse Foods",
+    browseFoodsSub: "See what you can buy",
+    myCart: "My Cart",
+    items: "items",
+    item: "item",
+    pickState: "Pick your state",
+    stateNoteIL: "Illinois: exact barcode list — October 14, 2026",
+    stateNoteIN: "Indiana: food-list rules (no barcode list)",
+    stateNoteWI: "Wisconsin: food-list rules (no barcode list)",
+    findingState: "Finding your state…",
+    useLocation: "Use my location",
+    checkTitle: "Check an Item",
+    scanBtn: "Scan the barcode",
+    stopScan: "Stop camera",
+    scanUnsupported: "Camera scanning is not ready on this phone. You can type the number below.",
+    cameraProblem: "We could not use the camera. You can type the number below.",
+    orType: "…or type the number",
+    codeLabel: "Barcode number (or the PLU number on produce)",
+    codePlaceholder: "Type the numbers",
+    checkBtn: "Check it",
+    codeError: "Type the numbers from the barcode first.",
+    looking: "Looking it up…",
+    loadError: "We could not load the food list. Check your connection and try again.",
+    yesTitle: "You can buy this",
+    yesBasis: "It is on the {state} list — {date}.",
+    registerFinal: "The store register is the final word.",
+    noTitle: "Not on the {state} list we have",
+    noSub: "We could not find this number on the {state} list ({date}). It may be new, or it may not be a WIC food.",
+    noBrowse: "See foods you can buy",
+    pluNote: "That looks like a PLU number (the small sticker on fresh produce).",
+    tier2Title: "No barcode list for {state} yet",
+    tier2Sub: "{state} does not share a barcode list. We can still help. Tell us what kind of food it is:",
+    selfCheckBadge: "Probably — check the rules",
+    youCanBuyIf: "You can buy this if:",
+    notAllowed: "WIC does not pay for:",
+    sizesTitle: "Sizes that count",
+    brandsTitle: "Brands that count",
+    sourceLine: "Source:",
+    addToCart: "Add to cart",
+    added: "Added ✓",
+    browseTitle: "Browse Foods",
+    back: "← Back",
+    cartTitle: "My Cart",
+    cartEmpty: "Your cart is empty. Check an item or browse foods to add things.",
+    cartNote: "This cart does not check your WIC balance. It only keeps the foods you checked. Benefit balances come in a later version.",
+    remove: "Remove",
+    clearCart: "Clear the whole cart",
+    clearConfirm: "Take everything out of your cart?",
+    inYourCart: "in your cart",
+    verdictYes: "You can buy this",
+    verdictCheck: "Probably — check the rules",
+    verdictNo: "WIC doesn't pay for this one",
+    disclaimer: "Full Pantry is a free helper. It is NOT part of WIC or any state program. The store register is the final word.",
+    dataIL: "Illinois list: October 14, 2026",
+    dataIN: "Indiana food list: Food Card v1.4 (2024)",
+    dataWI: "Wisconsin food list: Shopping Guide (April 2026)",
+    home: "Home"
+  },
+  es: {
+    tagline: "Sepa qué puede comprar con WIC, antes de pagar.",
+    yourState: "Su estado",
+    change: "Cambiar",
+    detected: "Parece que está en {state}. Si no es así, toque Cambiar.",
+    pickStateFirst: "Primero, elija su estado.",
+    checkItem: "Revisar un producto",
+    checkItemSub: "Escanee el código de barras o escriba el número",
+    browseFoods: "Ver alimentos",
+    browseFoodsSub: "Vea qué puede comprar",
+    myCart: "Mi carrito",
+    items: "productos",
+    item: "producto",
+    pickState: "Elija su estado",
+    stateNoteIL: "Illinois: lista exacta de códigos de barras — 14 de octubre de 2026",
+    stateNoteIN: "Indiana: reglas de la lista de alimentos (sin lista de códigos)",
+    stateNoteWI: "Wisconsin: reglas de la lista de alimentos (sin lista de códigos)",
+    findingState: "Buscando su estado…",
+    useLocation: "Usar mi ubicación",
+    checkTitle: "Revisar un producto",
+    scanBtn: "Escanear el código de barras",
+    stopScan: "Apagar la cámara",
+    scanUnsupported: "La cámara no puede escanear en este teléfono. Puede escribir el número abajo.",
+    cameraProblem: "No pudimos usar la cámara. Puede escribir el número abajo.",
+    orType: "…o escriba el número",
+    codeLabel: "Número del código de barras (o el número PLU de las frutas y verduras)",
+    codePlaceholder: "Escriba los números",
+    checkBtn: "Revisar",
+    codeError: "Primero escriba los números del código de barras.",
+    looking: "Buscando…",
+    loadError: "No pudimos cargar la lista de alimentos. Revise su conexión e inténtelo de nuevo.",
+    yesTitle: "Puedes comprar esto",
+    yesBasis: "Está en la lista de {state} — {date}.",
+    registerFinal: "La caja registradora de la tienda tiene la última palabra.",
+    noTitle: "No está en la lista de {state} que tenemos",
+    noSub: "No encontramos este número en la lista de {state} ({date}). Puede ser nuevo, o puede que no sea un alimento de WIC.",
+    noBrowse: "Ver los alimentos que sí puede comprar",
+    pluNote: "Parece un número PLU (la etiqueta pequeña en las frutas y verduras frescas).",
+    tier2Title: "Todavía no hay lista de códigos para {state}",
+    tier2Sub: "{state} no comparte una lista de códigos de barras. Aun así podemos ayudar. Díganos qué tipo de alimento es:",
+    selfCheckBadge: "Probablemente — revise las reglas",
+    youCanBuyIf: "Puede comprarlo si:",
+    notAllowed: "WIC no paga por:",
+    sizesTitle: "Tamaños que cuentan",
+    brandsTitle: "Marcas que cuentan",
+    sourceLine: "Fuente:",
+    addToCart: "Agregar al carrito",
+    added: "Agregado ✓",
+    browseTitle: "Ver alimentos",
+    back: "← Atrás",
+    cartTitle: "Mi carrito",
+    cartEmpty: "Su carrito está vacío. Revise un producto o vea los alimentos para agregar cosas.",
+    cartNote: "Este carrito no revisa su saldo de WIC. Solo guarda los alimentos que revisó. Los saldos llegarán en una versión futura.",
+    remove: "Quitar",
+    clearCart: "Vaciar todo el carrito",
+    clearConfirm: "¿Sacar todo de su carrito?",
+    inYourCart: "en su carrito",
+    verdictYes: "Puedes comprar esto",
+    verdictCheck: "Probablemente — revise las reglas",
+    verdictNo: "WIC no paga por este",
+    disclaimer: "Full Pantry es una ayuda gratuita. NO es parte de WIC ni de ningún programa estatal. La caja registradora de la tienda tiene la última palabra.",
+    dataIL: "Lista de Illinois: 14 de octubre de 2026",
+    dataIN: "Lista de Indiana: Food Card v1.4 (2024)",
+    dataWI: "Lista de Wisconsin: Shopping Guide (abril de 2026)",
+    home: "Inicio"
+  }
+};
+
+const STATES = {
+  IL: { name: "Illinois", tier: 1, browseFile: "data/browse-il.json", noteKey: "stateNoteIL", dataKey: "dataIL" },
+  IN: { name: "Indiana", tier: 2, browseFile: "data/browse-in.json", noteKey: "stateNoteIN", dataKey: "dataIN" },
+  WI: { name: "Wisconsin", tier: 2, browseFile: "data/browse-wi.json", noteKey: "stateNoteWI", dataKey: "dataWI" }
+};
+/* Rough state boxes for on-device detection. Coordinates are used only in
+   this moment, on this phone — never stored, never sent anywhere. */
+const STATE_BOXES = [
+  { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
+  { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
+  { code: "IL", minLat: 36.9, maxLat: 42.65, minLng: -91.7, maxLng: -87.0 }
+];
+
+/* ------------------------------------------------------------- app state */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("fp_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("fp_" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+};
+let lang = store.get("lang", "en");
+let stateCode = store.get("state", null);
+let detectedOnce = store.get("detected", false);
+let cart = store.get("cart", []);
+const dataCache = {};   // browse packs by state code
+let aplPack = null;     // Illinois APL (loaded on first IL check)
+
+function t(key, vars) {
+  let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+  if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function saveCart() { store.set("cart", cart); }
+
+const view = document.getElementById("view");
+
+function setChrome() {
+  document.documentElement.lang = lang;
+  document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
+  document.getElementById("foot-disclaimer").textContent = t("disclaimer");
+  document.getElementById("foot-data").textContent =
+    stateCode ? t(STATES[stateCode].dataKey) : "";
+}
+document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; store.set("lang", lang); setChrome(); route(); });
+document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; store.set("lang", lang); setChrome(); route(); });
+
+/* ------------------------------------------------------------- data */
+async function loadBrowse(code) {
+  if (dataCache[code]) return dataCache[code];
+  const res = await fetch(STATES[code].browseFile);
+  if (!res.ok) throw new Error("browse " + code);
+  dataCache[code] = await res.json();
+  return dataCache[code];
+}
+async function loadApl() {
+  if (aplPack) return aplPack;
+  const res = await fetch("data/il-apl.json");
+  if (!res.ok) throw new Error("apl");
+  aplPack = await res.json();
+  return aplPack;
+}
+/* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
+function normalizeCode(raw) {
+  const digits = String(raw || "").replace(/\D/g, "").replace(/^0+/, "");
+  return digits || "0";
+}
+function lookupIL(pack, raw) {
+  const hit = pack.codes[normalizeCode(raw)];
+  if (!hit) return null;
+  const pair = pack.cats[hit[1]].split("||");
+  return { description: hit[0], category: pair[0], subcategory: pair[1] };
+}
+
+/* ------------------------------------------------------------- icons */
+function groupIcon(name) {
+  const n = String(name).toLowerCase();
+  if (n.includes("infant") || n.includes("baby")) return "👶";
+  if (n.includes("juice")) return "🧃";
+  if (n.includes("nut")) return "🥜";
+  if (n.includes("milk") || n.includes("yogurt") || n.includes("cheese") || n.includes("dairy")) return "🥛";
+  if (n.includes("grain") || n.includes("bread") || n.includes("cereal") || n.includes("tortilla")) return "🍞";
+  if (n.includes("fruit")) return "🍎";
+  if (n.includes("vegetable") || n.includes("veggie")) return "🥦";
+  if (n.includes("bean") || n.includes("legume") || n.includes("peas")) return "🫘";
+  if (n.includes("egg") || n.includes("fish") || n.includes("protein") || n.includes("meat")) return "🥚";
+  return "🛒";
+}
+
+/* ------------------------------------------------------------- routing */
+function route() {
+  stopScan();
+  const hash = location.hash.replace(/^#/, "") || "/";
+  const parts = hash.split("/").filter(Boolean);
+  if (!stateCode && parts[0] !== "state") return renderState(true);
+  if (parts.length === 0) return renderHome();
+  if (parts[0] === "state") return renderState(false);
+  if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
+  if (parts[0] === "check") return renderCheck();
+  if (parts[0] === "browse" && parts[1] != null) return renderGroupItems(+parts[1]);
+  if (parts[0] === "browse") return renderBrowse();
+  if (parts[0] === "item") return renderItem(+parts[1], +parts[2], parts[3] || "browse");
+  if (parts[0] === "cart") return renderCart();
+  return renderHome();
+}
+window.addEventListener("hashchange", route);
+
+function focusTitle() {
+  const h = view.querySelector("h1, h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  window.scrollTo(0, 0);
+}
+
+/* ------------------------------------------------------------- home */
+function renderHome() {
+  const st = STATES[stateCode];
+  const n = cart.length;
+  view.innerHTML = `
+    <h1>${esc(t("tagline"))}</h1>
+    ${detectedOnce ? `<div class="banner" role="status"><span class="grow">📍 ${esc(t("detected", { state: st.name }))}</span></div>` : ""}
+    <div class="card">
+      <p class="big" style="margin:0"><strong>${esc(t("yourState"))}:</strong> ${esc(st.name)}</p>
+      <p class="small muted" style="margin:4px 0 0">${esc(t(st.noteKey))}</p>
+      <a class="btn btn-small" href="#/state" style="margin-bottom:0">🔄 ${esc(t("change"))}</a>
+    </div>
+    <a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>
+    <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
+    <a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>`;
+  detectedOnce = false; store.set("detected", false);
+  focusTitle();
+}
+
+/* ------------------------------------------------------------- state select */
+function renderState(firstRun) {
+  const cards = Object.keys(STATES).map((code) => {
+    const st = STATES[code];
+    return `<button type="button" class="row-btn state-card" data-state="${code}" ${code === stateCode ? 'aria-current="true"' : ""}>
+      <span class="icon" aria-hidden="true">📍</span>
+      <span>${esc(st.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:#4d565b">${esc(t(st.noteKey))}</span></span>
+    </button>`;
+  }).join("");
+  view.innerHTML = `
+    <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
+    <div id="geo-note" class="small muted" aria-live="polite"></div>
+    ${cards}
+    <button type="button" id="geo-btn" class="btn btn-small">📍 ${esc(t("useLocation"))}</button>
+    ${stateCode ? `<a class="btn btn-small" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>` : ""}`;
+  view.querySelectorAll("[data-state]").forEach((b) =>
+    b.addEventListener("click", () => pickState(b.getAttribute("data-state"), false)));
+  document.getElementById("geo-btn").addEventListener("click", () => detectState(true));
+  focusTitle();
+  if (firstRun) detectState(false);
+}
+
+function pickState(code, wasDetected) {
+  stateCode = code;
+  store.set("state", code);
+  detectedOnce = !!wasDetected;
+  store.set("detected", detectedOnce);
+  setChrome();
+  location.hash = "#/";
+  if ((location.hash || "#/") === "#/") route();
+}
+
+function detectState(manual) {
+  const note = document.getElementById("geo-note");
+  if (!("geolocation" in navigator)) { if (note && manual) note.textContent = t("cameraProblem"); return; }
+  if (note) note.textContent = t("findingState");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords; // used here only; never stored or sent
+      const box = STATE_BOXES.find((b) => latitude >= b.minLat && latitude <= b.maxLat && longitude >= b.minLng && longitude <= b.maxLng);
+      if (box) pickState(box.code, true);
+      else if (note) note.textContent = "";
+    },
+    () => { if (note) note.textContent = ""; },
+    { timeout: 8000, maximumAge: 600000 }
+  );
+}
+
+/* ------------------------------------------------------------- check */
+let scanStream = null;
+let scanTimer = null;
+
+function stopScan() {
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach((tr) => tr.stop()); scanStream = null; }
+  const v = document.getElementById("scan-video");
+  if (v) { v.classList.add("hidden"); v.srcObject = null; }
+  const b = document.getElementById("scan-btn");
+  if (b) b.textContent = "📷 " + t("scanBtn");
+}
+
+function renderCheck() {
+  const st = STATES[stateCode];
+  if (st.tier === 2) return renderCheckTypes(true);
+  view.innerHTML = `
+    <h1>${esc(t("checkTitle"))} — ${esc(st.name)}</h1>
+    <button type="button" id="scan-btn" class="btn btn-primary">📷 ${esc(t("scanBtn"))}</button>
+    <p id="scan-note" class="small muted" aria-live="polite"></p>
+    <video id="scan-video" class="scanner hidden" playsinline muted aria-label="${esc(t("scanBtn"))}"></video>
+    <form id="check-form" novalidate>
+      <label class="flabel" for="code-input">${esc(t("codeLabel"))}</label>
+      <input class="code" id="code-input" inputmode="numeric" autocomplete="off"
+             placeholder="${esc(t("codePlaceholder"))}" aria-describedby="check-error">
+      <p id="check-error" class="small" style="color:var(--red);font-weight:700" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary">✅ ${esc(t("checkBtn"))}</button>
+    </form>
+    <div id="check-result" aria-live="polite"></div>
+    <a class="btn btn-small" href="#/browse">🛒 ${esc(t("browseFoods"))}</a>`;
+  document.getElementById("scan-btn").addEventListener("click", toggleScan);
+  document.getElementById("check-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runILCheck(document.getElementById("code-input").value);
+  });
+  focusTitle();
+}
+
+async function toggleScan() {
+  if (scanStream) { stopScan(); return; }
+  const note = document.getElementById("scan-note");
+  const video = document.getElementById("scan-video");
+  const btn = document.getElementById("scan-btn");
+  if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    note.textContent = t("scanUnsupported");
+    return;
+  }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    video.srcObject = scanStream;
+    video.classList.remove("hidden");
+    await video.play();
+    btn.textContent = "⏹ " + t("stopScan");
+    const detector = new BarcodeDetector({ formats: ["upc_a", "upc_e", "ean_13", "ean_8", "code_128", "code_39"] });
+    scanTimer = setInterval(async () => {
+      try {
+        const codes = await detector.detect(video);
+        if (codes && codes.length && codes[0].rawValue) {
+          const val = codes[0].rawValue;
+          stopScan();
+          document.getElementById("code-input").value = val;
+          runILCheck(val);
+        }
+      } catch (e) { /* keep trying */ }
+    }, 350);
+  } catch (e) {
+    stopScan();
+    note.textContent = t("cameraProblem");
+  }
+}
+
+async function runILCheck(raw) {
+  const err = document.getElementById("check-error");
+  const out = document.getElementById("check-result");
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) { err.textContent = t("codeError"); return; }
+  err.textContent = "";
+  out.innerHTML = `<p class="big">${esc(t("looking"))}</p>`;
+  let pack;
+  try { pack = await loadApl(); }
+  catch (e) { out.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  const hit = lookupIL(pack, digits);
+  const isPlu = digits.length >= 4 && digits.length <= 5;
+  if (hit) {
+    out.innerHTML = `
+      <div class="verdict verdict-yes">
+        <span class="vicon" aria-hidden="true">✅</span>
+        <span class="vtitle">${esc(t("yesTitle"))}</span>
+        <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
+        <p style="margin:4px 0">${esc(hit.category)} • ${esc(hit.subcategory)}</p>
+        <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: "Illinois", date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>`;
+    document.getElementById("add-hit").addEventListener("click", (e) => {
+      addToCart({ name: hit.description, detail: hit.category + " • " + hit.subcategory, verdict: "yes" });
+      e.target.textContent = t("added");
+    });
+  } else {
+    out.innerHTML = `
+      <div class="verdict verdict-no">
+        <span class="vicon" aria-hidden="true">❌</span>
+        <span class="vtitle">${esc(t("noTitle", { state: "Illinois" }))}</span>
+        <p style="margin:4px 0">${esc(t("noSub", { state: "Illinois", date: pack.sourceDate }))}</p>
+        ${isPlu ? `<p style="margin:4px 0">${esc(t("pluNote"))}</p>` : ""}
+        <p class="small" style="margin:4px 0">${esc(t("registerFinal"))}</p>
+      </div>
+      <button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToCart"))}</button>
+      <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
+    document.getElementById("add-miss").addEventListener("click", (e) => {
+      addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: "Illinois" }), verdict: "no" });
+      e.target.textContent = t("added");
+    });
+  }
+}
+
+/* Tier 2 (IN/WI): no barcode list exists — pick the kind of food instead. */
+async function renderCheckTypes(fromCheck) {
+  const st = STATES[stateCode];
+  view.innerHTML = `<h1>${esc(t("checkTitle"))} — ${esc(st.name)}</h1><p class="big">${esc(t("looking"))}</p>`;
+  let pack;
+  try { pack = await loadBrowse(stateCode); }
+  catch (e) { view.innerHTML = `<h1>${esc(t("checkTitle"))}</h1><p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  const rows = [];
+  pack.groups.forEach((g, gi) => {
+    g.items.forEach((it, ii) => {
+      rows.push(`<button type="button" class="row-btn" data-item="${gi}/${ii}">
+        <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
+        <span>${esc(it.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:#4d565b">${esc(g.name)}</span></span>
+        <span class="chev" aria-hidden="true">›</span></button>`);
+    });
+  });
+  view.innerHTML = `
+    <h1>${esc(t("tier2Title", { state: st.name }))}</h1>
+    <p class="big">${esc(t("tier2Sub", { state: st.name }))}</p>
+    ${rows.join("")}
+    <a class="btn btn-small" href="#/browse">🛒 ${esc(t("browseFoods"))}</a>`;
+  view.querySelectorAll("[data-item]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const [gi, ii] = b.getAttribute("data-item").split("/");
+      location.hash = `#/item/${gi}/${ii}/check`;
+    }));
+  focusTitle();
+}
+
+/* ------------------------------------------------------------- browse */
+async function renderBrowse() {
+  const st = STATES[stateCode];
+  view.innerHTML = `<h1>${esc(t("browseTitle"))} — ${esc(st.name)}</h1><p class="big">${esc(t("looking"))}</p>`;
+  let pack;
+  try { pack = await loadBrowse(stateCode); }
+  catch (e) { view.innerHTML = `<h1>${esc(t("browseTitle"))}</h1><p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  view.innerHTML = `
+    <h1>${esc(t("browseTitle"))} — ${esc(st.name)}</h1>
+    ${pack.groups.map((g, gi) => `
+      <button type="button" class="row-btn" data-group="${gi}">
+        <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
+        <span>${esc(g.name)}</span><span class="chev" aria-hidden="true">›</span>
+      </button>`).join("")}
+    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>`;
+  view.querySelectorAll("[data-group]").forEach((b) =>
+    b.addEventListener("click", () => { location.hash = "#/browse/" + b.getAttribute("data-group"); }));
+  focusTitle();
+}
+
+async function renderGroupItems(gi) {
+  const st = STATES[stateCode];
+  let pack;
+  try { pack = await loadBrowse(stateCode); }
+  catch (e) { view.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  const g = pack.groups[gi];
+  if (!g) return renderBrowse();
+  view.innerHTML = `
+    <a class="link-btn" href="#/browse">${esc(t("back"))}</a>
+    <h1>${groupIcon(g.name)} ${esc(g.name)}</h1>
+    ${g.items.map((it, ii) => `
+      <button type="button" class="row-btn" data-item="${ii}">
+        <span>${esc(it.name)}</span><span class="chev" aria-hidden="true">›</span>
+      </button>`).join("")}
+    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>`;
+  view.querySelectorAll("[data-item]").forEach((b) =>
+    b.addEventListener("click", () => { location.hash = `#/item/${gi}/${b.getAttribute("data-item")}/browse`; }));
+  focusTitle();
+}
+
+/* ------------------------------------------------------------- item detail */
+async function renderItem(gi, ii, from) {
+  let pack;
+  try { pack = await loadBrowse(stateCode); }
+  catch (e) { view.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  const g = pack.groups[gi];
+  const it = g && g.items[ii];
+  if (!it) return renderBrowse();
+  const backHref = from === "check" ? "#/check" : `#/browse/${gi}`;
+  view.innerHTML = `
+    <a class="link-btn" href="${backHref}">${esc(t("back"))}</a>
+    <h1>${groupIcon(g.name)} ${esc(it.name)}</h1>
+    <p><span class="badge badge-check">⚠️ ${esc(t("selfCheckBadge"))}</span></p>
+    <div class="card">
+      <p class="big" style="margin-top:0">${esc(it.plainGuidance)}</p>
+      ${it.sizes ? `<h2>📏 ${esc(t("sizesTitle"))}</h2><p>${esc(it.sizes)}</p>` : ""}
+      ${it.allowed && it.allowed.length ? `<h2>✅ ${esc(t("youCanBuyIf"))}</h2>
+        <ul class="checklist yes">${it.allowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+      ${it.brands && it.brands.length ? `<h2>🏷️ ${esc(t("brandsTitle"))}</h2>
+        <div class="chips">${it.brands.map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</div>` : ""}
+      ${it.notAllowed && it.notAllowed.length ? `<h2>🚫 ${esc(t("notAllowed"))}</h2>
+        <ul class="checklist no">${it.notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+    </div>
+    <button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>
+    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>`;
+  document.getElementById("add-item").addEventListener("click", (e) => {
+    addToCart({ name: it.name, detail: g.name + " • " + pack.state, verdict: "check" });
+    e.target.textContent = t("added");
+  });
+  focusTitle();
+}
+
+/* ------------------------------------------------------------- cart */
+function addToCart(entry) {
+  entry.id = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+  cart.push(entry);
+  saveCart();
+}
+function verdictBadge(v) {
+  if (v === "yes") return `<span class="badge badge-yes">✅ ${esc(t("verdictYes"))}</span>`;
+  if (v === "no") return `<span class="badge badge-no">❌ ${esc(t("verdictNo"))}</span>`;
+  return `<span class="badge badge-check">⚠️ ${esc(t("verdictCheck"))}</span>`;
+}
+function renderCart() {
+  const n = cart.length;
+  view.innerHTML = `
+    <h1>🧺 ${esc(t("cartTitle"))} — ${n} ${esc(n === 1 ? t("item") : t("items"))} ${esc(t("inYourCart"))}</h1>
+    ${n === 0 ? `<div class="card"><p class="big" style="margin:0">${esc(t("cartEmpty"))}</p></div>` :
+      cart.map((c) => `
+      <div class="card cart-row">
+        <div class="grow">
+          ${verdictBadge(c.verdict)}
+          <p style="margin:6px 0 0"><strong>${esc(c.name)}</strong></p>
+          ${c.detail ? `<p class="small muted" style="margin:2px 0 0">${esc(c.detail)}</p>` : ""}
+        </div>
+        <button type="button" class="remove-btn" data-remove="${esc(c.id)}">${esc(t("remove"))}</button>
+      </div>`).join("")}
+    <div class="card"><p style="margin:0">ℹ️ ${esc(t("cartNote"))}</p></div>
+    ${n > 0 ? `<button type="button" class="btn" id="clear-cart">🗑️ ${esc(t("clearCart"))}</button>` : ""}
+    <a class="btn btn-primary" href="#/check">📷 ${esc(t("checkItem"))}</a>`;
+  view.querySelectorAll("[data-remove]").forEach((b) =>
+    b.addEventListener("click", () => {
+      cart = cart.filter((c) => c.id !== b.getAttribute("data-remove"));
+      saveCart(); renderCart();
+    }));
+  const clearBtn = document.getElementById("clear-cart");
+  if (clearBtn) clearBtn.addEventListener("click", () => {
+    if (window.confirm(t("clearConfirm"))) { cart = []; saveCart(); renderCart(); }
+  });
+  focusTitle();
+}
+
+/* ------------------------------------------------------------- boot */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is a bonus */ });
+  });
+}
+setChrome();
+route();
+
+/* Exported for headless tests (harmless in the browser). */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { normalizeCode, lookupIL };
+}

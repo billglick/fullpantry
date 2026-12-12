@@ -1,0 +1,621 @@
+{
+ "state": "Illinois",
+ "stateCode": "IL",
+ "tier": 1,
+ "sourceNote": "Illinois WIC Authorized Food List — February 2026 (IDHS form 4870)",
+ "sourceDate": "February 2026",
+ "groups": [
+  {
+   "name": "Grains",
+   "items": [
+    {
+     "name": "100% Whole Wheat Bread, Buns, Bagels, English Muffins",
+     "plainGuidance": "Any brand is OK. Size: 12 oz or larger. Whole wheat flour must be the first ingredient listed.",
+     "allowed": [
+      "Whole wheat flour must be the first ingredient listed"
+     ],
+     "notAllowed": [
+      "Organic",
+      "bakery items"
+     ],
+     "sizes": "12 oz or larger",
+     "confidence": "high"
+    },
+    {
+     "name": "100% Whole Wheat Pasta",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz.",
+     "allowed": [],
+     "notAllowed": [
+      "Pasta made from rice, quinoa, flax, corn, or vegetables",
+      "organic",
+      "added sugars, fats, oils or salt"
+     ],
+     "sizes": "16 oz",
+     "brands": [
+      "America's Choice",
+      "Barilla",
+      "Colavita",
+      "Delallo",
+      "Essential Everyday",
+      "Fareway",
+      "Gia Russa",
+      "Good & Gather",
+      "Great Value",
+      "Hodgson Mill",
+      "Hy-Vee",
+      "Kroger",
+      "Luigi Vitelli",
+      "Mishpacha",
+      "Our Family",
+      "Racconto",
+      "Ronzoni",
+      "Schnucks",
+      "Signature Select"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Bulgur",
+     "plainGuidance": "Any brand is OK. Size: 16 oz or larger.",
+     "allowed": [],
+     "sizes": "16 oz or larger",
+     "confidence": "high"
+    },
+    {
+     "name": "Brown Rice",
+     "plainGuidance": "Any brand is OK. Size: 14 oz or larger. Plain, Regular or Instant.",
+     "allowed": [
+      "Plain, Regular or Instant"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "sizes": "14 oz or larger",
+     "confidence": "high"
+    },
+    {
+     "name": "Corn Masa Flour",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 22 oz or larger.",
+     "allowed": [],
+     "notAllowed": [
+      "Organic"
+     ],
+     "sizes": "22 oz or larger",
+     "brands": [
+      "Bob's Red Mill Golden",
+      "Great Value Instant",
+      "Maseca Antojitos",
+      "Maseca Instant",
+      "Maseca Nixta",
+      "Maseca Tamal",
+      "Maseca Yellow Instant"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Tortillas",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz.",
+     "allowed": [
+      "100% Whole Wheat: Best Choice, Celia's, Chi-Chi's, Don Pancho, Essential Everyday, Food Club, Frescados, Great Value, Guerrero, IGA, Kroger, La Banderita, Market Pantry, Meijer, Micasa, Mission, Ortega, Our Family, Roundy's, Schnucks, Signature Select, Tio Santi",
+      "Soft Corn - White or Yellow: Best Choice, Chi-Chi's, Don Marcos, Essential Everyday, Frescados, IGA, Kroger, La Banderita, Mission, Our Family"
+     ],
+     "notAllowed": [
+      "Hard corn tortillas/taco shells",
+      "low-carbohydrate",
+      "organic"
+     ],
+     "sizes": "16 oz",
+     "brands": [
+      "Best Choice",
+      "Celia's",
+      "Chi-Chi's",
+      "Don Pancho",
+      "Essential Everyday",
+      "Food Club",
+      "Frescados",
+      "Great Value",
+      "Guerrero",
+      "IGA",
+      "Kroger",
+      "La Banderita",
+      "Market Pantry",
+      "Meijer",
+      "Micasa",
+      "Mission",
+      "Ortega",
+      "Our Family",
+      "Roundy's",
+      "Schnucks",
+      "Signature Select",
+      "Tio Santi",
+      "Don Marcos"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Oatmeal",
+     "plainGuidance": "Any brand is OK. Size: 16 oz or larger. Traditional, Old Fashioned, Quick-Cook, or Rolled Oats.",
+     "allowed": [
+      "Traditional, Old Fashioned, Quick-Cook, or Rolled Oats"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "sizes": "16 oz or larger",
+     "confidence": "high"
+    },
+    {
+     "name": "Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 12 oz or larger.",
+     "allowed": [
+      "Store brands allowed only for these generic types: Corn Flakes, Crispy Rice, Toasted Oats, Bran Flakes, Frosted Shredded Wheat",
+      "General Mills Bluey",
+      "General Mills Chex: corn, rice, blueberry, wheat, cinnamon",
+      "General Mills Cheerios: original, multigrain",
+      "General Mills Cheerios Veggie Blends: apple strawberry, blueberry banana",
+      "General Mills Kix: original",
+      "B & G Foods Cream of Wheat: whole grain",
+      "Post Grape-nuts",
+      "Post Grape-nuts Flakes",
+      "Post Honey Bunches of Oats: cinnamon bunches, honey roasted, vanilla, with almonds, maple & pecans",
+      "Post Great Grains: crunchy pecan, banana nut crunch",
+      "Post Raisin Bran",
+      "Kellogg's Frosted Mini Wheats: original, little bites, cocoa",
+      "Kellogg's Corn Flakes: original",
+      "Kellogg's Raisin Bran",
+      "Kellogg's Rice Krispies: original",
+      "Quaker Life: original",
+      "Quaker Quaker Oatmeal Squares: brown sugar, cinnamon",
+      "Malt-O-Meal Mini Spooners: frosted, strawberry cream",
+      "Malt-O-Meal Malt-O-Meal: original, chocolate"
+     ],
+     "sizes": "12 oz or larger",
+     "brands": [
+      "Always Save",
+      "Best Choice",
+      "Dierbergs",
+      "Essential Everyday",
+      "Fareway",
+      "Food Club",
+      "Freedom's Choice",
+      "Great Value",
+      "Hy-Top",
+      "Hy-Vee",
+      "IGA",
+      "Kemach",
+      "Kiggens",
+      "Kroger",
+      "Market Pantry",
+      "Meijer",
+      "Our Family",
+      "Roundy's",
+      "Schnucks",
+      "Signature Select",
+      "That's Smart"
+     ],
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "name": "Protein Rich Foods",
+   "items": [
+    {
+     "name": "Beans, Peas & Lentils",
+     "plainGuidance": "Any brand is OK. Size: 16 oz dry or 15-16 oz canned. Any type or brand is OK.",
+     "allowed": [
+      "Any type or brand is OK"
+     ],
+     "notAllowed": [
+      "Organic",
+      "soups",
+      "seasonings",
+      "baked beans",
+      "added fats, oils, or meats",
+      "green beans*, wax beans*, snap beans*, or green peas* (*buy these foods with your fruit and vegetable dollar benefit)"
+     ],
+     "sizes": "16 oz dry or 15-16 oz canned",
+     "confidence": "high"
+    },
+    {
+     "name": "Peanut Butter",
+     "plainGuidance": "Any brand is OK. Size: 16-18 oz. Creamy, Crunchy, or Chunky.",
+     "allowed": [
+      "Creamy, Crunchy, or Chunky"
+     ],
+     "notAllowed": [
+      "Organic",
+      "spread",
+      "mixed with other ingredients"
+     ],
+     "sizes": "16-18 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Tofu",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 14 oz or larger. Any texture, regular or organic (organic is ALLOWED for tofu, unlike most items).",
+     "allowed": [
+      "Any texture, regular or organic (organic is ALLOWED for tofu, unlike most items)",
+      "Azumaya: Extra Firm, Firm",
+      "Franklin Farms: Extra Firm, Firm, Medium, Soft",
+      "House Foods: Extra Firm, Medium",
+      "Nasoya: Extra Firm, Super Firm",
+      "O Organics: Extra Firm, Firm"
+     ],
+     "notAllowed": [
+      "Added fats, sugars, sweeteners, oils, sodium, or seasonings"
+     ],
+     "sizes": "14 oz or larger",
+     "brands": [
+      "Azumaya",
+      "Franklin Farms",
+      "House Foods",
+      "Nasoya",
+      "O Organics"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Eggs",
+     "plainGuidance": "Any brand is OK. Size: 1 dozen. Large or Extra Large.",
+     "allowed": [
+      "Large or Extra Large",
+      "white shell only"
+     ],
+     "notAllowed": [
+      "Organic",
+      "vegetarian",
+      "cage free",
+      "free range",
+      "pasture raised",
+      "low cholesterol",
+      "pasteurized",
+      "fortified",
+      "enriched",
+      "or any other modified or specialty egg"
+     ],
+     "sizes": "1 dozen",
+     "confidence": "high"
+    },
+    {
+     "name": "Canned Fish",
+     "plainGuidance": "Any brand is OK. Size: 2.5 oz or larger. Chunk Light Tuna, Pink Salmon, or Sardines only.",
+     "allowed": [
+      "Chunk Light Tuna, Pink Salmon, or Sardines only",
+      "Oil or water packed; cans or pouches",
+      "Added sauce or flavorings such as tomato, mustard, lemon, and herbs allowed for tuna and sardines"
+     ],
+     "notAllowed": [
+      "Organic",
+      "Albacore, white, or yellow fin tuna",
+      "Red Salmon",
+      "Fillet or Brisling Sardines",
+      "premium brands"
+     ],
+     "sizes": "2.5 oz or larger",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Infant Foods",
+   "items": [
+    {
+     "name": "Infant Formula",
+     "plainGuidance": "Buy the exact brand, type, and size written on your family's WIC list. As printed on your Family Shopping List.",
+     "allowed": [
+      "As printed on your Family Shopping List"
+     ],
+     "confidence": "low"
+    },
+    {
+     "name": "Infant Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 or 16 oz. Oatmeal, Barley, Whole Wheat, or Mixed Grain.",
+     "allowed": [
+      "Oatmeal, Barley, Whole Wheat, or Mixed Grain"
+     ],
+     "notAllowed": [
+      "Organic",
+      "rice",
+      "cereals with added fruit",
+      "formula",
+      "DHA/ARA",
+      "or other non-cereal ingredients"
+     ],
+     "sizes": "8 or 16 oz",
+     "brands": [
+      "Gerber",
+      "Store Brands"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Meats",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 2.5 oz. Plain with broth or gravy.",
+     "allowed": [
+      "Plain with broth or gravy"
+     ],
+     "notAllowed": [
+      "Organic",
+      "added fruit, vegetables, rice or pasta",
+      "added sugars or salt",
+      "meat or poultry sticks",
+      "pouches"
+     ],
+     "sizes": "2.5 oz",
+     "brands": [
+      "Beech-Nut",
+      "Gerber",
+      "Store Brands"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Fruits and Vegetables",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 4 oz containers, or 2-pack of 4 oz each (equals 8 oz). Any plain variety fruits or vegetables.",
+     "allowed": [
+      "Any plain variety fruits or vegetables",
+      "Any mixture of plain fruits or vegetables"
+     ],
+     "notAllowed": [
+      "Organic",
+      "pouches",
+      "added cereal, meat, starches, sugar, salt or DHA",
+      "dinners",
+      "desserts",
+      "yogurt blends",
+      "2-packs of 2 oz each"
+     ],
+     "sizes": "4 oz containers, or 2-pack of 4 oz each (equals 8 oz)",
+     "brands": [
+      "Beech-Nut",
+      "Gerber",
+      "Pic Select Fresh",
+      "Store Brands"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Fruit & Vegetables",
+   "items": [
+    {
+     "name": "Fresh Fruits & Vegetables",
+     "plainGuidance": "Any brand is OK. Any variety of fresh fruits or vegetables, fresh herbs.",
+     "allowed": [
+      "Bought with the Fruit & Vegetable dollar benefit (Cash Value Benefit): buy any combination of fresh, frozen or canned; you can go over the amount and pay the difference.",
+      "Any variety of fresh fruits or vegetables, fresh herbs"
+     ],
+     "notAllowed": [
+      "Potted herb plants",
+      "dried herbs or spices",
+      "dried fruits or vegetables",
+      "party trays or platters",
+      "baskets",
+      "salad bar items",
+      "bags of salads with topping or dressing",
+      "ornamental or decorative fruits or vegetables"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Frozen Fruits & Vegetables",
+     "plainGuidance": "Any brand is OK. Any brand or package size/type.",
+     "allowed": [
+      "Bought with the Fruit & Vegetable dollar benefit (Cash Value Benefit).",
+      "Any brand or package size/type"
+     ],
+     "notAllowed": [
+      "Added sugar, artificial sweetener, or stevia",
+      "breading, butter, sauce, fat, oil, salt, or seasoning",
+      "added rice, pasta or meat",
+      "fries or other shaped potatoes"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Canned Fruit",
+     "plainGuidance": "Any brand is OK. Any variety packed in juice or water.",
+     "allowed": [
+      "Bought with the Fruit & Vegetable dollar benefit (Cash Value Benefit).",
+      "Any variety packed in juice or water",
+      "unsweetened applesauce (with cinnamon allowed)"
+     ],
+     "notAllowed": [
+      "Added sugar, artificial sweetener, stevia",
+      "pouches"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Canned Vegetables",
+     "plainGuidance": "Any brand is OK. Any variety including green peas, green/snap/wax/yellow beans.",
+     "allowed": [
+      "Bought with the Fruit & Vegetable dollar benefit (Cash Value Benefit).",
+      "Any variety including green peas, green/snap/wax/yellow beans",
+      "Whole, diced, crushed, or stewed tomatoes; tomato sauce, paste or puree (with herbs or seasoning allowed); salsa or picante"
+     ],
+     "notAllowed": [
+      "With any oil or brine",
+      "vinegar",
+      "pickles or pickled vegetables",
+      "creamed vegetables",
+      "added fats or oils",
+      "pizza or pasta sauce",
+      "added sugars or artificial sweeteners"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Juice",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 64 oz. 100% Fruit or Vegetable Juice.",
+     "allowed": [
+      "100% Fruit or Vegetable Juice",
+      "Single Flavor",
+      "Must have at least 72mg (80%) or more Vitamin C",
+      "Store brands allowed for Apple, Grape, Pineapple, Tomato/Vegetable juices",
+      "Apple: Everfresh, Indian Summer, Juicy Juice, Langers, Mott's, Mussleman's, Old Orchard, Tree Top",
+      "Orange, Grapefruit: Most brands are OK",
+      "Grape: Langers (grape, red, or white), Old Orchard (grape and white grape), Welch's (grape, white and red grape)",
+      "Pineapple: Langers",
+      "Tomato: Campbell's, Langers",
+      "Vegetable: Langers (100% Vegetable, Low Sodium), V8 (100% Vegetable, Low Sodium, Spicy)"
+     ],
+     "notAllowed": [
+      "Organic",
+      "juice cocktails",
+      "light or reduced calorie",
+      "low acid",
+      "fruit juice blends",
+      "added sugar",
+      "artificial sweetener",
+      "or stevia"
+     ],
+     "sizes": "64 oz",
+     "brands": [
+      "Everfresh",
+      "Indian Summer",
+      "Juicy Juice",
+      "Langers",
+      "Mott's",
+      "Mussleman's",
+      "Old Orchard",
+      "Tree Top",
+      "Langers (grape, red, or white)",
+      "Old Orchard (grape and white grape)",
+      "Welch's (grape, white and red grape)",
+      "Campbell's",
+      "Langers (100% Vegetable, Low Sodium)",
+      "V8 (100% Vegetable, Low Sodium, Spicy)",
+      "Always Save",
+      "Best Choice",
+      "Dierbergs",
+      "Essential Everyday",
+      "Fareway",
+      "Food Club",
+      "Freedom's Choice",
+      "Gold Emblem",
+      "Great Value",
+      "Harvest Classic",
+      "Hy-Top",
+      "Hy-Vee",
+      "IGA",
+      "Kedem",
+      "Kroger",
+      "Liebers",
+      "Market Pantry",
+      "Meijer",
+      "Nature's Nectar",
+      "Our Family",
+      "Roundy's",
+      "Sam's Choice",
+      "Schnucks",
+      "Shurfine",
+      "Signature Select",
+      "Tipton Grove"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Dairy",
+   "items": [
+    {
+     "name": "Cow's Milk & Lactose-Free Milk",
+     "plainGuidance": "Any brand is OK. Whole - for children 12-23 months of age.",
+     "allowed": [
+      "Whole - for children 12-23 months of age",
+      "1% or Skim - for children over age 2 and women",
+      "Only allowed when printed on family shopping list: Kosher, UHT"
+     ],
+     "notAllowed": [
+      "Organic",
+      "2%",
+      "flavored",
+      "buttermilk",
+      "rice, goat, nut or grain beverages",
+      "specialty or other milk alternatives",
+      "glass bottles"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Soy Milk",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 64 oz. Plain or Original.",
+     "allowed": [
+      "Plain or Original"
+     ],
+     "sizes": "64 oz",
+     "brands": [
+      "8th Continent",
+      "Bettergoods",
+      "Silk"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32 oz. Plain or Flavored (except plain-only brands below).",
+     "allowed": [
+      "Plain or Flavored (except plain-only brands below)",
+      "Whole Milk Yogurt - only for 1-year old children: Brown Cow, Dannon, Essential Everyday, Kroger, Mountain High, Prairie Farms, Stonyfield Organic",
+      "Low Fat and Nonfat Yogurt: Best Choice, Dannon, Essential Everyday, Food Club, Great Value, Kroger, LALA, Mountain High, Our Family, Prairie Farms, Stonyfield Organic, Yoplait",
+      "Plain Only (within Low Fat/Nonfat): Hy-Vee, Lucerne, Market Pantry, Mehadrin, Meijer, Old Home, Schnucks"
+     ],
+     "notAllowed": [
+      "Greek",
+      "artificial sweeteners or stevia",
+      "drinkable yogurt",
+      "mix in ingredients",
+      "yogurt with more than 16g added sugar per cup"
+     ],
+     "sizes": "32 oz",
+     "brands": [
+      "Brown Cow",
+      "Dannon",
+      "Essential Everyday",
+      "Kroger",
+      "Mountain High",
+      "Prairie Farms",
+      "Stonyfield Organic",
+      "Best Choice",
+      "Food Club",
+      "Great Value",
+      "LALA",
+      "Our Family",
+      "Yoplait",
+      "Hy-Vee",
+      "Lucerne",
+      "Market Pantry",
+      "Mehadrin",
+      "Meijer",
+      "Old Home",
+      "Schnucks"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Cheese",
+     "plainGuidance": "Any brand is OK. Size: 16 oz or 8 oz. Sliced or Block.",
+     "allowed": [
+      "Sliced or Block",
+      "Whole fat, low fat or fat free",
+      "Types listed, or combinations of them (e.g. Colby-Jack)",
+      "Kinds you can buy: Natural Cheddar, Muenster, Mozzarella, Colby, Provolone, Monterey Jack, Swiss"
+     ],
+     "notAllowed": [
+      "Organic",
+      "cheese from deli area",
+      "cheese food, spread, product, imitation",
+      "added flavors or ingredients",
+      "individually wrapped cheese slices"
+     ],
+     "sizes": "16 oz or 8 oz",
+     "confidence": "high"
+    }
+   ]
+  }
+ ]
+}
