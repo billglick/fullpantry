@@ -36,10 +36,11 @@ const STR = {
     looking: "Looking it up…",
     loadError: "We could not load the food list. Check your connection and try again.",
     yesTitle: "You can buy this",
-    yesBasis: "It is on the {state} list — {date}.",
+    yesBasis: "It is in the {state} barcode list — {date}.",
     registerFinal: "The store register is the final word.",
-    noTitle: "Not on the {state} list we have",
-    noSub: "We could not find this number on the {state} list ({date}). It may be new, or it may not be a WIC food.",
+    noTitle: "Not in the {state} barcode list we have",
+    noSub: "We could not find this number in the {state} barcode list ({date}). It may be new, or it may not be a WIC food.",
+    ilListsNote: "Illinois has two lists. This page uses the food list (February 2026). Barcode checks use the barcode list (October 14, 2026).",
     noBrowse: "See foods you can buy",
     pluNote: "That looks like a PLU number (the small sticker on fresh produce).",
     tier2Title: "No barcode list for {state} yet",
@@ -102,10 +103,11 @@ const STR = {
     looking: "Buscando…",
     loadError: "No pudimos cargar la lista de alimentos. Revise su conexión e inténtelo de nuevo.",
     yesTitle: "Puedes comprar esto",
-    yesBasis: "Está en la lista de {state} — {date}.",
+    yesBasis: "Está en la lista de códigos de barras de {state} — {date}.",
     registerFinal: "La caja registradora de la tienda tiene la última palabra.",
-    noTitle: "No está en la lista de {state} que tenemos",
-    noSub: "No encontramos este número en la lista de {state} ({date}). Puede ser nuevo, o puede que no sea un alimento de WIC.",
+    noTitle: "No está en la lista de códigos de barras de {state} que tenemos",
+    noSub: "No encontramos este número en la lista de códigos de barras de {state} ({date}). Puede ser nuevo, o puede que no sea un alimento de WIC.",
+    ilListsNote: "Illinois tiene dos listas. Esta página usa la lista de alimentos (febrero de 2026). La revisión de códigos usa la lista de códigos de barras (14 de octubre de 2026).",
     noBrowse: "Ver los alimentos que sí puede comprar",
     pluNote: "Parece un número PLU (la etiqueta pequeña en las frutas y verduras frescas).",
     tier2Title: "Todavía no hay lista de códigos para {state}",
@@ -486,7 +488,8 @@ async function renderBrowse() {
         <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
         <span>${esc(gname(g))}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
-    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>`;
+    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
+    ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
   view.querySelectorAll("[data-group]").forEach((b) =>
     b.addEventListener("click", () => { location.hash = "#/browse/" + b.getAttribute("data-group"); }));
   focusTitle();
@@ -506,7 +509,8 @@ async function renderGroupItems(gi) {
       <button type="button" class="row-btn" data-item="${ii}">
         <span>${esc(it.name)}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
-    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>`;
+    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
+    ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
   view.querySelectorAll("[data-item]").forEach((b) =>
     b.addEventListener("click", () => { location.hash = `#/item/${gi}/${b.getAttribute("data-item")}/browse`; }));
   focusTitle();
@@ -536,7 +540,8 @@ async function renderItem(gi, ii, from) {
         <ul class="checklist no">${it.notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
     </div>
     ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>` : ""}
-    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>`;
+    <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>
+    ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
   const addItem = document.getElementById("add-item");
   if (addItem) addItem.addEventListener("click", (e) => {
     addToCart({ name: it.name, detail: g.name + " • " + pack.state, verdict: "check" });
