@@ -1,6 +1,6 @@
 /* Full Pantry service worker — cache-first so the whole app works offline
    after the first visit, including in the store with no signal. */
-const CACHE = "fullpantry-v4";
+const CACHE = "fullpantry-v5";
 const PRECACHE = [
   "./",
   "index.html",
@@ -10,6 +10,7 @@ const PRECACHE = [
   "assets/brand/app-icon.svg",
   "assets/brand/app-icon-640.png",
   "assets/brand/lockup.svg",
+  "assets/brand/lockup-dark.svg",
   "assets/brand/mark-color.svg",
   "assets/brand/mark-onecolor.svg",
   "data/il-apl.json",

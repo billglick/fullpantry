@@ -1,6 +1,7 @@
 /* Full Pantry — mobile-first, big targets, plain and warm.
    Brand: Pantry Green #0B6B34, Warm Cream #FBEED0, Harvest Orange #F59C2E (accent), Ink #22282A. */
 :root {
+  color-scheme: light dark;
   --green: #0B6B34;
   --green-dark: #084C25;
   --cream: #FBEED0;
@@ -144,4 +145,42 @@ ul.no li::before { content: "🚫"; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
+}
+
+/* Dark mode follows the device setting automatically — no toggle, nothing
+   stored (same approach as Bill's other sites). Palette stays on-brand:
+   deep green-charcoal surfaces, warm cream text, brighter green accents
+   where the Pantry Green would be too dark to read. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cream: #1D2B21;
+    --cream-bg: #131F17;
+    --card: #223128;
+    --ink: #F2EAD6;
+    --green-bg: #1B3524;
+    --red-bg: #3E211D;
+    --amber-bg: #3A2C12;
+  }
+  .card { box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .topbar { border-bottom-color: #3FA463; }
+  .muted, .foot { color: #A9B4AB; }
+  .btn { background: var(--card); border-color: #3FA463; }
+  .btn:not(.btn-primary) .sub { color: #A9B4AB; }
+  .row-btn { background: var(--card); border-color: #3A4F3E; }
+  .row-btn .chev { color: #8FD0A8; }
+  .state-card { border-color: #3FA463; }
+  .lang-toggle { border-color: #3FA463; }
+  .lang-toggle button { background: var(--card); color: #8FD0A8; }
+  .lang-toggle button[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .link-btn { color: #8FD0A8; }
+  .banner { border-color: #3FA463; }
+  input.code { background: var(--card); color: var(--ink); border-color: #3FA463; }
+  .verdict-yes { border-color: #3FA463; }
+  .verdict-no { border-color: #E0655E; }
+  ul.checklist li { border-bottom-color: #33413A; }
+  .chip { border-color: #3FA463; }
+  .badge-yes { color: #8FD0A8; border-color: #3FA463; }
+  .badge-no { color: #F0938C; border-color: #E0655E; }
+  .badge-check { color: #F5C877; }
+  .remove-btn { background: var(--card); color: #F0938C; border-color: #E0655E; }
 }
