@@ -531,7 +531,14 @@ async function renderBrowse() {
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
     ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
   view.querySelectorAll("[data-group]").forEach((b) =>
-    b.addEventListener("click", () => { location.hash = "#/browse/" + b.getAttribute("data-group"); }));
+    b.addEventListener("click", () => {
+      const gi2 = +b.getAttribute("data-group");
+      const grp = pack.groups[gi2];
+      /* A category with only one subcategory skips the list and goes
+         straight to that subcategory's details (Bill, 2026-12-12). */
+      location.hash = (grp && grp.items.length === 1)
+        ? `#/item/${gi2}/0/browse` : "#/browse/" + gi2;
+    }));
   focusTitle();
 }
 
@@ -542,6 +549,7 @@ async function renderGroupItems(gi) {
   catch (e) { view.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
   const g = pack.groups[gi];
   if (!g) return renderBrowse();
+  if (g.items.length === 1) { location.replace(`#/item/${gi}/0/browse`); return; }
   view.innerHTML = `
     <a class="link-btn" href="#/browse">${esc(t("back"))}</a>
     <h1>${groupIcon(g.name)} ${esc(gname(g))}</h1>
@@ -564,7 +572,8 @@ async function renderItem(gi, ii, from) {
   const g = pack.groups[gi];
   const it = g && g.items[ii];
   if (!it) return renderBrowse();
-  const backHref = from === "check" ? "#/check" : `#/browse/${gi}`;
+  const backHref = from === "check" ? "#/check"
+    : (g.items.length === 1 ? "#/browse" : `#/browse/${gi}`);
   view.innerHTML = `
     <a class="link-btn" href="${backHref}">${esc(t("back"))}</a>
     <h1>${groupIcon(g.name)} ${esc(it.name)}</h1>
