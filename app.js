@@ -308,7 +308,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.23";
+const APP_VERSION = "v0.1.24";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION;
@@ -470,8 +470,12 @@ function renderStore() {
 const STORE_NAME_PATTERNS = [
   ["walmart", "walmart"], ["kroger", "kroger"], ["mariano", "kroger"],
   ["pick 'n save", "kroger"], ["pick n save", "kroger"], ["dillons", "kroger"],
+  ["baker's", "kroger"], ["bakers", "kroger"],
   ["schnucks", "schnucks"], ["meijer", "meijer"], ["hy-vee", "hyvee"], ["hyvee", "hyvee"],
   ["target", "target"], ["aldi", "aldi"], ["dollar general", "dollargeneral"], ["iga", "independent"],
+  ["cub foods", "cub"], ["cub", "cub"], ["coborn", "coborns"], ["cash wise", "coborns"],
+  ["giant eagle", "gianteagle"], ["food lion", "foodlion"], ["food city", "foodcity"],
+  ["harps", "harps"], ["giant food", "giantfood"], ["giant", "giantfood"],
 ];
 function chainForStoreName(name) {
   const n = String(name || "").toLowerCase();
@@ -838,7 +842,7 @@ const CONCEPTS = [
    lists, so a shopper can filter to what their store actually carries. */
 const STORES = [
   { id: "walmart", name: "Walmart", brands: ["Great Value", "Marketside", "Equate"] },
-  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save", brands: ["Kroger", "Simple Truth", "Private Selection"] },
+  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save, Dillons, Baker's", brands: ["Kroger", "Simple Truth", "Private Selection"] },
   { id: "schnucks", name: "Schnucks", brands: ["Schnucks"] },
   { id: "meijer", name: "Meijer", brands: ["Meijer", "True Goodness"] },
   { id: "hyvee", name: "Hy-Vee", brands: ["Hy-Vee", "That's Smart"] },
@@ -846,6 +850,13 @@ const STORES = [
   { id: "aldi", name: "Aldi", brands: ["Millville", "Friendly Farms", "Happy Farms", "Simply Nature", "Baker's Corner"] },
   { id: "dollargeneral", name: "Dollar General", brands: ["Clover Valley"] },
   { id: "independent", name: "IGA & local stores", brands: ["IGA", "Food Club", "Essential Everyday", "Our Family", "Best Choice", "Always Save"] },
+  { id: "cub", name: "Cub Foods", brands: ["Cub", "Essential Everyday", "Wild Harvest"] },
+  { id: "coborns", name: "Coborn's & Cash Wise", brands: ["Coborn's", "Cash Wise"] },
+  { id: "gianteagle", name: "Giant Eagle", brands: ["Giant Eagle", "Nature's Basket"] },
+  { id: "foodlion", name: "Food Lion", brands: ["Food Lion", "Nature's Promise", "Taste of Inspirations"] },
+  { id: "giantfood", name: "Giant Food", brands: ["Giant", "Nature's Promise"] },
+  { id: "foodcity", name: "Food City", brands: ["Food City"] },
+  { id: "harps", name: "Harps", brands: ["Harps", "Best Choice", "Always Save"] },
 ];
 let storeId = prefs.store || "";
 function currentStore() { return STORES.find((s) => s.id === storeId) || null; }

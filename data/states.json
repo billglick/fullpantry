@@ -1,5 +1,14 @@
 [
  {
+  "code": "AR",
+  "name": "Arkansas",
+  "tier": 1,
+  "browseFile": "data/browse-ar.json",
+  "sourceNote": "Arkansas WIC Approved Food List — effective October 1, 2021 (Arkansas Department of Health)",
+  "sourceDate": "October 1, 2021",
+  "aplDate": "August 28, 2025"
+ },
+ {
   "code": "IL",
   "name": "Illinois",
   "tier": 1,
@@ -25,6 +34,14 @@
   "sourceDate": "April 2026"
  },
  {
+  "code": "KS",
+  "name": "Kansas",
+  "tier": 2,
+  "browseFile": "data/browse-ks.json",
+  "sourceNote": "Kansas WIC Approved Food List — effective July 1, 2026 (Kansas Department of Health and Environment)",
+  "sourceDate": "July 1, 2026"
+ },
+ {
   "code": "KY",
   "name": "Kentucky",
   "tier": 2,
@@ -42,12 +59,71 @@
   "aplDate": "December 7, 2026"
  },
  {
+  "code": "MN",
+  "name": "Minnesota",
+  "tier": 1,
+  "browseFile": "data/browse-mn.json",
+  "sourceNote": "Minnesota WIC Shopping Guide — effective 2026 (Minnesota Department of Health)",
+  "sourceDate": "2026",
+  "aplDate": "December 2026"
+ },
+ {
   "code": "MO",
   "name": "Missouri",
   "tier": 2,
   "browseFile": "data/browse-mo.json",
   "sourceNote": "Missouri WIC Approved Food List — effective October 1, 2026 (Missouri DHSS)",
   "sourceDate": "October 1, 2026"
+ },
+ {
+  "code": "NE",
+  "name": "Nebraska",
+  "tier": 1,
+  "browseFile": "data/browse-ne.json",
+  "sourceNote": "Nebraska WIC Approved Food List — effective October 1, 2025 (Nebraska DHHS)",
+  "sourceDate": "October 1, 2025",
+  "aplDate": "December 2026"
+ },
+ {
+  "code": "OH",
+  "name": "Ohio",
+  "tier": 2,
+  "browseFile": "data/browse-oh.json",
+  "sourceNote": "Ohio WIC Authorized Food List — October 2026 (Ohio Department of Health)",
+  "sourceDate": "October 2026"
+ },
+ {
+  "code": "SD",
+  "name": "South Dakota",
+  "tier": 2,
+  "browseFile": "data/browse-sd.json",
+  "sourceNote": "South Dakota WIC Approved Food Guide — updated December 2025 (South Dakota Department of Health)",
+  "sourceDate": "December 2025"
+ },
+ {
+  "code": "TN",
+  "name": "Tennessee",
+  "tier": 2,
+  "browseFile": "data/browse-tn.json",
+  "sourceNote": "Tennessee WIC Food List — October 1, 2022 – September 30, 2024 (Tennessee Department of Health)",
+  "sourceDate": "October 1, 2022"
+ },
+ {
+  "code": "VA",
+  "name": "Virginia",
+  "tier": 1,
+  "browseFile": "data/browse-va.json",
+  "sourceNote": "Virginia WIC Food List 2024 (Virginia Department of Health)",
+  "sourceDate": "2024",
+  "aplDate": "December 2026"
+ },
+ {
+  "code": "WV",
+  "name": "West Virginia",
+  "tier": 2,
+  "browseFile": "data/browse-wv.json",
+  "sourceNote": "West Virginia WIC Approved Shopping Guide — effective April 1, 2026 (WV DHHR)",
+  "sourceDate": "April 1, 2026"
  },
  {
   "code": "WI",
