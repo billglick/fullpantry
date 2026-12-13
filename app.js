@@ -176,6 +176,10 @@ const STR = {
     saveHowBtn: "Show me how",
     saveClose: "Close",
     saveLink: "Save to home screen",
+    stageTest: "TEST BUILD — this is not the real Covered Cart",
+    stageDev: "DEV BUILD — work in progress, not the real Covered Cart",
+    stageTagTest: "TEST BUILD",
+    stageTagDev: "DEV BUILD",
     saveStepsTitle: "How to save Covered Cart",
     saveAlready: "Covered Cart is already saved on this phone.",
     iosStep1: "Tap the Share button",
@@ -363,6 +367,10 @@ const STR = {
     saveHowBtn: "Muéstrame cómo",
     saveClose: "Cerrar",
     saveLink: "Guardar en la pantalla de inicio",
+    stageTest: "VERSIÓN DE PRUEBA — este no es el Covered Cart real",
+    stageDev: "VERSIÓN EN DESARROLLO — trabajo en curso, no es el Covered Cart real",
+    stageTagTest: "VERSIÓN DE PRUEBA",
+    stageTagDev: "VERSIÓN EN DESARROLLO",
     saveStepsTitle: "Cómo guardar Covered Cart",
     saveAlready: "Covered Cart ya está guardado en este teléfono.",
     iosStep1: "Toque el botón Compartir",
@@ -411,16 +419,30 @@ const STATE_BOXES = [
 ];
 
 /* ------------------------------------------------------------- app state */
+/* Stage identity: the same code is served at / (production), /test/ and
+   /dev/ on one origin. The stage is read from the URL path itself, so a
+   promoted build can never carry another stage's label, settings, or
+   cache — there is no stage setting in the code or data to get wrong.
+   STAGE is "" on production. */
+const STAGE = (() => {
+  const seg = location.pathname.split("/").filter(Boolean)[0] || "";
+  return seg === "dev" || seg === "test" ? seg : "";
+})();
+const LS_PREFIX = "fp_" + (STAGE ? STAGE + "_" : "");
+
 /* Cart contents live in localStorage (data, not a setting). */
 const store = {
-  get(k, d) { try { const v = localStorage.getItem("fp_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("fp_" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  get(k, d) { try { const v = localStorage.getItem(LS_PREFIX + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(LS_PREFIX + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 };
 
 /* All user settings (language, state, and future preferences) live in ONE
    cookie named "fullpantry" holding a small JSON object. localStorage
-   mirrors it as a fallback for browsers that block cookies. */
-const PREFS_COOKIE = "fullpantry";
+   mirrors it as a fallback for browsers that block cookies. Non-production
+   stages use their own cookie name and storage prefix (above), so a
+   stage's saved state never leaks into another stage on the shared
+   origin. */
+const PREFS_COOKIE = STAGE ? "fullpantry-" + STAGE : "fullpantry";
 function loadPrefs() {
   try {
     const m = document.cookie.match(new RegExp("(?:^|; )" + PREFS_COOKIE + "=([^;]*)"));
@@ -429,7 +451,7 @@ function loadPrefs() {
   const p = {};
   try {
     for (const k of ["lang", "state", "detected", "store", "saveDismissed", "installed"]) {
-      const v = localStorage.getItem("fp_" + k);
+      const v = localStorage.getItem(LS_PREFIX + k);
       if (v !== null) p[k] = JSON.parse(v);
     }
   } catch (e) { /* private mode */ }
@@ -442,7 +464,7 @@ function savePrefs() {
       "; max-age=15552000; path=/; SameSite=Lax";
   } catch (e) { /* cookies blocked — the localStorage mirror below still saves */ }
   try {
-    for (const k of Object.keys(prefs)) localStorage.setItem("fp_" + k, JSON.stringify(prefs[k]));
+    for (const k of Object.keys(prefs)) localStorage.setItem(LS_PREFIX + k, JSON.stringify(prefs[k]));
   } catch (e) { /* private mode */ }
 }
 /* First-visit language: the device's own language. A saved choice in the
@@ -480,10 +502,27 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.26";
+const APP_VERSION = "v0.1.27";
+/* Stage banner: on dev/test a fixed banner across the very top names the
+   stage, and the footer version line carries the stage tag. Production
+   (STAGE "") renders neither. Text follows the app's language. */
+function renderStageBanner() {
+  let b = document.getElementById("stage-banner");
+  if (!STAGE) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "stage-banner";
+    b.setAttribute("role", "note");
+    document.body.prepend(b);
+  }
+  b.dataset.stage = STAGE;
+  b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev");
+}
 function setChrome() {
   document.documentElement.lang = lang;
-  document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION;
+  renderStageBanner();
+  document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION +
+    (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");

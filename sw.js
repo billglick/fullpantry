@@ -2,7 +2,19 @@
    so fixes reach phones on the next open whenever there is signal; data
    packs and assets are stale-while-revalidate. Everything still works
    fully offline after the first visit, including in the store. */
-const CACHE = "fullpantry-v0.1.26";
+/* Stage identity, mirroring app.js: this worker is served from /, /test/
+   or /dev/ on one origin, and the stage comes from the script's own path,
+   so each stage keeps its own offline cache and a promotion can never
+   mislabel it. Production keeps the plain cache name. */
+const STAGE = (() => {
+  const seg = self.location.pathname.split("/").filter(Boolean)[0] || "";
+  return seg === "dev" || seg === "test" ? seg : "";
+})();
+const CACHE = "fullpantry-v0.1.27" + (STAGE ? "-" + STAGE : "");
+function ownCache(k) {
+  if (!k.startsWith("fullpantry-")) return false;
+  return STAGE ? k.endsWith("-" + STAGE) : !/-(dev|test)$/.test(k);
+}
 const PRECACHE = [
   "./",
   "index.html",
@@ -38,7 +50,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ownCache(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

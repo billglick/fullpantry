@@ -112,6 +112,17 @@ a.row-btn, button.row-btn { color: var(--ink); }
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .banner .grow { flex: 1 1 200px; }
+
+/* stage banner (dev/test only; app.js renders it from the URL path, and
+   production never gets one). Colors are named explicitly per stage and
+   are the same in light and dark mode. */
+#stage-banner {
+  padding: 10px 14px; text-align: center;
+  font-weight: 800; font-size: 15px; line-height: 1.35;
+}
+#stage-banner[data-stage="test"] { background: #F59C2E; color: #22282A; }
+#stage-banner[data-stage="dev"] { background: #5B21B6; color: #FFFFFF; }
+
 .link-btn {
   font: inherit; font-weight: 800; color: var(--green);
   background: none; border: none; text-decoration: underline; cursor: pointer;
