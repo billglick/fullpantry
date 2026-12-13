@@ -37,6 +37,7 @@ const STR = {
     foodListMatches: "From the food list",
     notInList: "\"{q}\" is not in the {state} barcode list.",
     similarNames: "Similar names in the list — these are different products, check carefully:",
+    relatedCovered: "Similar covered foods to try:",
     moreResults: "…and {n} more. Try a longer or more exact name.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state} data: the exact state barcode list ({date}). It can say yes or no for a barcode.",
@@ -123,6 +124,7 @@ const STR = {
     foodListMatches: "De la lista de alimentos",
     notInList: "\"{q}\" no está en la lista de códigos de barras de {state}.",
     similarNames: "Nombres parecidos en la lista — son productos diferentes, revise bien:",
+    relatedCovered: "Alimentos parecidos que sí están cubiertos:",
     moreResults: "…y {n} más. Pruebe un nombre más largo o exacto.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista exacta de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
@@ -278,7 +280,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.17";
+const APP_VERSION = "v0.1.18";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -672,13 +674,34 @@ function resultRow(r) {
   </button>`;
 }
 
+/* Concept map: things families search for that WIC does not cover, mapped
+   to the covered foods in the same family (Bill, 2026-12-12 — e.g. a
+   Pedialyte search should surface nutrient drinks and juice). */
+const CONCEPTS = [
+  { terms: ["pedialyte", "pedialite", "electrolyte", "gatorade", "powerade", "sports drink", "rehydrat"],
+    aplCatTerms: ["nutritional", "medical", "juice"], browseTerms: ["juice"] },
+  { terms: ["soda", "coke", "cola", "pepsi", "sprite", "soft drink"],
+    aplCatTerms: ["juice"], browseTerms: ["juice"] },
+  { terms: ["ensure", "supplement", "nutrient drink", "nutritional drink", "protein shake", "protein drink"],
+    aplCatTerms: ["nutritional", "medical"], browseTerms: [] },
+];
+
+function matchConcept(ql) {
+  return CONCEPTS.find((c) => c.terms.some((term) =>
+    ql === term || (term.length >= 4 && ql.includes(term)) || (ql.length >= 4 && term.includes(ql))));
+}
+
 async function runSearch(q) {
   const box = document.getElementById("search-results");
   if (!box) return;
   if (!q) { box.innerHTML = ""; return; }
   const st = STATES[stateCode];
   const ql = q.toLowerCase();
+  const concept = matchConcept(ql);
+  const shownItems = new Set();
   let html = "";
+  let notFound = false;
+  let relatedShown = false;
   if (st.tier === 1) {
     let pack = null;
     try { pack = await loadApl(); } catch (e) { /* barcode section skipped */ }
@@ -696,6 +719,7 @@ async function runSearch(q) {
         html += `</div>`;
         if (exact.length > 25) html += `<p class="small muted">${esc(t("moreResults", { n: exact.length - 25 }))}</p>`;
       } else {
+        notFound = true;
         html += `<p class="big">🚫 ${esc(t("notInList", { q, state: st.name }))}</p>`;
         const maxD = ql.length >= 7 ? 2 : 1;
         const similar = [];
@@ -712,10 +736,32 @@ async function runSearch(q) {
           }
           if (similar.length >= 40) break;
         }
+        const shownCodes = new Set(similar.map((s) => s.code));
         if (similar.length) {
           html += `<h2>${esc(t("similarNames"))}</h2><div class="state-list">`;
           html += similar.slice(0, 10).map(resultRow).join("");
           html += `</div>`;
+        }
+        if (concept) {
+          const related = [];
+          for (const term of concept.aplCatTerms) {
+            let perTerm = 0;
+            for (const [code, v] of entries) {
+              if (perTerm >= 4) break;
+              if (shownCodes.has(code)) continue;
+              if (pack.cats[v[1]].toLowerCase().includes(term)) {
+                related.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+                shownCodes.add(code);
+                perTerm++;
+              }
+            }
+          }
+          if (related.length) {
+            relatedShown = true;
+            html += `<h2>${esc(t("relatedCovered"))}</h2><div class="state-list">`;
+            html += related.slice(0, 8).map(resultRow).join("");
+            html += `</div>`;
+          }
         }
       }
     }
@@ -723,8 +769,28 @@ async function runSearch(q) {
   let pack2 = null;
   try { pack2 = await loadBrowse(stateCode); } catch (e) { /* food-list section skipped */ }
   if (pack2) {
+    if (concept && concept.browseTerms.length && (notFound || st.tier !== 1)) {
+      const rel = [];
+      pack2.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
+        if (concept.browseTerms.some((term) => it.name.toLowerCase().includes(term))) {
+          rel.push({ gi, ii, it, g });
+          shownItems.add(gi + ":" + ii);
+        }
+      }));
+      if (rel.length) {
+        if (!relatedShown) html += `<h2>${esc(t("relatedCovered"))}</h2>`;
+        html += `<div class="state-list">`;
+        html += rel.slice(0, 6).map((h) => `
+          <a class="result-row" href="#/item/${h.gi}/${h.ii}/search">
+            <span class="state-name">${esc(iname(h.it))}</span>
+            <span class="small muted">${esc(gname(h.g))}</span>
+          </a>`).join("");
+        html += `</div>`;
+      }
+    }
     const hits = [];
     pack2.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
+      if (shownItems.has(gi + ":" + ii)) return;
       let score = 0;
       const name = (it.name + " " + (it.nameEs || "")).toLowerCase();
       if (name.includes(ql)) score = 3;
