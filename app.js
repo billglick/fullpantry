@@ -39,6 +39,8 @@ const STR = {
     similarNames: "Similar names in the list — these are different products, check carefully:",
     relatedCovered: "Similar covered foods to try:",
     yourStore: "Your store",
+    stateLabel: "State",
+    storeLabel: "Store",
     anyStore: "Any store",
     pickStore: "Where are you shopping?",
     storeNote: "Pick your store and we will mark that store's own brands with a ⭐, so you can spot the ones your store carries.",
@@ -137,6 +139,8 @@ const STR = {
     similarNames: "Nombres parecidos en la lista — son productos diferentes, revise bien:",
     relatedCovered: "Alimentos parecidos que sí están cubiertos:",
     yourStore: "Su tienda",
+    stateLabel: "Estado",
+    storeLabel: "Tienda",
     anyStore: "Cualquier tienda",
     pickStore: "¿Dónde hace sus compras?",
     storeNote: "Elija su tienda y marcaremos las marcas propias de esa tienda con una ⭐, para que encuentre rápido las que su tienda vende.",
@@ -302,7 +306,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.20";
+const APP_VERSION = "v0.1.21";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -412,21 +416,16 @@ function renderHome() {
   view.innerHTML = `
     <h1>${esc(t("tagline"))}</h1>
     ${detectedOnce ? `<div class="banner" role="status"><span class="grow">📍 ${esc(t("detected", { state: st.name }))}</span></div>` : ""}
-    <a class="card state-card" href="#/state" aria-label="${esc(t("yourState"))}: ${esc(st.name)}. ${esc(t("change"))}">
-      <span class="grow">
-        <span class="small muted">${esc(t("yourState"))}</span><br>
-        <strong class="big">${esc(st.name)}</strong><br>
-        <span class="small muted">${esc(st.sourceNote)}</span>
-      </span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="card state-card" href="#/store" aria-label="${esc(t("yourStore"))}: ${esc(currentStore() ? currentStore().name : t("anyStore"))}. ${esc(t("change"))}">
-      <span class="grow">
-        <span class="small muted">${esc(t("yourStore"))}</span><br>
+    <div class="card where-card">
+      <a class="where-half" href="#/state" aria-label="${esc(t("yourState"))}: ${esc(st.name)}. ${esc(t("change"))}">
+        <span class="small muted">${esc(t("stateLabel"))}</span>
+        <strong>${esc(st.name)}</strong>
+      </a>
+      <a class="where-half" href="#/store" aria-label="${esc(t("yourStore"))}: ${esc(currentStore() ? currentStore().name : t("anyStore"))}. ${esc(t("change"))}">
+        <span class="small muted">${esc(t("storeLabel"))}</span>
         <strong>${esc(currentStore() ? currentStore().name : t("anyStore"))}</strong>
-      </span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
+      </a>
+    </div>
     <a class="btn btn-primary" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
     ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>

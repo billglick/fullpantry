@@ -96,6 +96,13 @@ a.row-btn, button.row-btn { color: var(--ink); }
 .row-btn .icon { font-size: 1.6rem; }
 .row-btn .chev { margin-left: auto; color: var(--green); font-weight: 900; }
 .state-card { border-color: var(--green); }
+/* Compact state + store bar on the home screen (Bill, 2026-12-12): one
+   slim card, two tappable halves, instead of two full cards. */
+.where-card { display: flex; padding: 0; overflow: hidden; }
+.where-half { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+  padding: 9px 14px; color: var(--ink); text-decoration: none; }
+.where-half strong { font-size: 1.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.where-half + .where-half { border-left: 1.5px solid var(--green); }
 .state-card[aria-current="true"] { background: var(--green-bg); }
 
 /* state banner */
@@ -193,6 +200,7 @@ ul.no li::before { content: "🚫"; }
   a.row-btn, button.row-btn { color: #FFFFFF; }
   .row-btn .chev { color: #8FD0A8; }
   .state-card { border-color: #3FA463; }
+  .where-half + .where-half { border-left-color: #3FA463; }
   .lang-toggle { border-color: #3FA463; }
   .lang-toggle button { background: var(--card); color: #FFFFFF; }
   .lang-toggle button[aria-pressed="true"] { background: var(--green); color: #fff; }
