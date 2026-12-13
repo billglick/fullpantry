@@ -1,5 +1,5 @@
 "use strict";
-/* Full Pantry — Phase 1 prototype: browse + check + cart for IL / IN / WI.
+/* Covered Cart — Phase 1 prototype: browse + check + cart for IL / IN / WI.
    No accounts, no tracking, nothing leaves the phone. */
 
 /* ------------------------------------------------------------- language */
@@ -99,7 +99,7 @@ const STR = {
     verdictYes: "You can buy this",
     verdictCheck: "Probably — check the rules",
     verdictNo: "WIC doesn't pay for this one",
-    disclaimer: "Full Pantry is a free helper. It is NOT part of WIC or any state program. The store register is the final word.",
+    disclaimer: "Covered Cart is a free helper. It is NOT part of WIC or any state program. The store register is the final word.",
     dataIL: "Illinois list: October 14, 2026",
     dataIN: "Indiana food list: Food Card v1.4 (2024)",
     dataWI: "Wisconsin food list: Shopping Guide (April 2026)",
@@ -200,7 +200,7 @@ const STR = {
     verdictYes: "Puedes comprar esto",
     verdictCheck: "Probablemente — revise las reglas",
     verdictNo: "WIC no paga por este",
-    disclaimer: "Full Pantry es una ayuda gratuita. NO es parte de WIC ni de ningún programa estatal. La caja registradora de la tienda tiene la última palabra.",
+    disclaimer: "Covered Cart es una ayuda gratuita. NO es parte de WIC ni de ningún programa estatal. La caja registradora de la tienda tiene la última palabra.",
     dataIL: "Lista de Illinois: 14 de octubre de 2026",
     dataIN: "Lista de Indiana: Food Card v1.4 (2024)",
     dataWI: "Lista de Wisconsin: Shopping Guide (abril de 2026)",
@@ -308,10 +308,10 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.22";
+const APP_VERSION = "v0.1.23";
 function setChrome() {
   document.documentElement.lang = lang;
-  document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
+  document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION;
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");

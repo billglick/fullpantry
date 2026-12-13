@@ -1,8 +1,8 @@
-/* Full Pantry service worker — the app shell (HTML/JS/CSS) is network-first
+/* Covered Cart service worker — the app shell (HTML/JS/CSS) is network-first
    so fixes reach phones on the next open whenever there is signal; data
    packs and assets are stale-while-revalidate. Everything still works
    fully offline after the first visit, including in the store. */
-const CACHE = "fullpantry-v0.1.22";
+const CACHE = "fullpantry-v0.1.23";
 const PRECACHE = [
   "./",
   "index.html",
