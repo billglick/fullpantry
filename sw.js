@@ -2,7 +2,7 @@
    so fixes reach phones on the next open whenever there is signal; data
    packs and assets are stale-while-revalidate. Everything still works
    fully offline after the first visit, including in the store. */
-const CACHE = "fullpantry-v0.1.21";
+const CACHE = "fullpantry-v0.1.22";
 const PRECACHE = [
   "./",
   "index.html",

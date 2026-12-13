@@ -46,6 +46,7 @@ const STR = {
     storeNote: "Pick your store and we will mark that store's own brands with a ⭐, so you can spot the ones your store carries.",
     storeBrandNote: "⭐ = a {store} brand",
     storeBrandTag: "{store} brand",
+    storeWicNote: "Most locations of these chains accept WIC, but not all — check that your store does.",
     storeGeoWorking: "Finding stores near you…",
     storeGeoNone: "We couldn't spot a store near you. Pick from the list below.",
     storeGeoImprecise: "Your location isn't precise enough to spot the store. Pick from the list below.",
@@ -146,6 +147,7 @@ const STR = {
     storeNote: "Elija su tienda y marcaremos las marcas propias de esa tienda con una ⭐, para que encuentre rápido las que su tienda vende.",
     storeBrandNote: "⭐ = marca de {store}",
     storeBrandTag: "marca de {store}",
+    storeWicNote: "La mayoría de las tiendas de estas cadenas aceptan WIC, pero no todas — confirme que la suya sí.",
     storeGeoWorking: "Buscando tiendas cerca de usted…",
     storeGeoNone: "No pudimos encontrar una tienda cerca de usted. Elija de la lista de abajo.",
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
@@ -306,7 +308,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.21";
+const APP_VERSION = "v0.1.22";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -447,6 +449,7 @@ function renderStore() {
   view.innerHTML = `
     <h1>${esc(t("pickStore"))}</h1>
     <p class="muted">${esc(t("storeNote"))}</p>
+    <p class="small muted">${esc(t("storeWicNote"))}</p>
     <button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
     <div id="store-geo-note" class="small muted" aria-live="polite"></div>
     <div id="store-suggest"></div>
