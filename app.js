@@ -38,6 +38,12 @@ const STR = {
     notInList: "\"{q}\" is not in the {state} barcode list.",
     similarNames: "Similar names in the list — these are different products, check carefully:",
     relatedCovered: "Similar covered foods to try:",
+    yourStore: "Your store",
+    anyStore: "Any store",
+    pickStore: "Where are you shopping?",
+    storeNote: "Pick your store and we will mark that store's own brands with a ⭐, so you can spot the ones your store carries.",
+    storeBrandNote: "⭐ = a {store} brand",
+    storeBrandTag: "{store} brand",
     moreResults: "…and {n} more. Try a longer or more exact name.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state} data: the exact state barcode list ({date}). It can say yes or no for a barcode.",
@@ -125,6 +131,12 @@ const STR = {
     notInList: "\"{q}\" no está en la lista de códigos de barras de {state}.",
     similarNames: "Nombres parecidos en la lista — son productos diferentes, revise bien:",
     relatedCovered: "Alimentos parecidos que sí están cubiertos:",
+    yourStore: "Su tienda",
+    anyStore: "Cualquier tienda",
+    pickStore: "¿Dónde hace sus compras?",
+    storeNote: "Elija su tienda y marcaremos las marcas propias de esa tienda con una ⭐, para que encuentre rápido las que su tienda vende.",
+    storeBrandNote: "⭐ = marca de {store}",
+    storeBrandTag: "marca de {store}",
     moreResults: "…y {n} más. Pruebe un nombre más largo o exacto.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista exacta de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
@@ -228,7 +240,7 @@ function loadPrefs() {
   } catch (e) { /* fall through to migration */ }
   const p = {};
   try {
-    for (const k of ["lang", "state", "detected"]) {
+    for (const k of ["lang", "state", "detected", "store"]) {
       const v = localStorage.getItem("fp_" + k);
       if (v !== null) p[k] = JSON.parse(v);
     }
@@ -280,7 +292,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.18";
+const APP_VERSION = "v0.1.19";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -365,6 +377,7 @@ function route() {
   /* States without barcode details (Tier 2) get no Check option at all
      (Bill, 2026-12-12) — the route bounces home. */
   if (parts[0] === "search") return renderSearch();
+  if (parts[0] === "store") return renderStore();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -397,11 +410,43 @@ function renderHome() {
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </a>
+    <a class="card state-card" href="#/store" aria-label="${esc(t("yourStore"))}: ${esc(currentStore() ? currentStore().name : t("anyStore"))}. ${esc(t("change"))}">
+      <span class="grow">
+        <span class="small muted">${esc(t("yourStore"))}</span><br>
+        <strong>${esc(currentStore() ? currentStore().name : t("anyStore"))}</strong>
+      </span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>
     <a class="btn btn-primary" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
     ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
   detectedOnce = false; prefs.detected = false; savePrefs();
+  focusTitle();
+}
+
+/* ------------------------------------------------------------- store select */
+function renderStore() {
+  const rows = [`<button type="button" class="state-row" data-store="">
+      <span class="state-name">${esc(t("anyStore"))}</span>
+      ${!storeId ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
+    </button>`]
+    .concat(STORES.map((s) => `<button type="button" class="state-row" data-store="${s.id}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
+      <span class="state-name">${esc(s.name)}</span>
+      ${s.id === storeId ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
+    </button>`)).join("");
+  view.innerHTML = `
+    <h1>${esc(t("pickStore"))}</h1>
+    <p class="muted">${esc(t("storeNote"))}</p>
+    <div class="state-list">${rows}</div>
+    <a class="btn" href="#/">← ${esc(t("back"))}</a>`;
+  view.querySelectorAll("[data-store]").forEach((b) =>
+    b.addEventListener("click", () => {
+      storeId = b.getAttribute("data-store") || "";
+      prefs.store = storeId;
+      savePrefs();
+      location.hash = "#/";
+    }));
   focusTitle();
 }
 
@@ -569,6 +614,7 @@ async function runILCheck(raw) {
         <span class="vicon" aria-hidden="true">✅</span>
         <span class="vtitle">${esc(t("yesTitle"))}</span>
         <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
+        ${isStoreBrand(hit.description) ? `<p style="margin:4px 0">⭐ ${esc(t("storeBrandTag", { store: currentStore().name }))}</p>` : ""}
         <p style="margin:4px 0">${esc(lang === "es" ? hit.categoryEs : hit.category)} • ${esc(lang === "es" ? hit.subcategoryEs : hit.subcategory)}</p>
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
@@ -582,8 +628,8 @@ async function runILCheck(raw) {
     out.innerHTML = `
       <div class="verdict verdict-no">
         <span class="vicon" aria-hidden="true">❌</span>
-        <span class="vtitle">${esc(t("noTitle", { state: "Illinois" }))}</span>
-        <p style="margin:4px 0">${esc(t("noSub", { state: "Illinois", date: pack.sourceDate }))}</p>
+        <span class="vtitle">${esc(t("noTitle", { state: pack.state }))}</span>
+        <p style="margin:4px 0">${esc(t("noSub", { state: pack.state, date: pack.sourceDate }))}</p>
         ${isPlu ? `<p style="margin:4px 0">${esc(t("pluNote"))}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("registerFinal"))}</p>
       </div>
@@ -591,7 +637,7 @@ async function runILCheck(raw) {
       <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
     const addMiss = document.getElementById("add-miss");
     if (addMiss) addMiss.addEventListener("click", (e) => {
-      addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: "Illinois" }), verdict: "no" });
+      addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no" });
       e.target.textContent = t("added");
     });
   }
@@ -670,7 +716,7 @@ function resultRow(r) {
   const label = parts[1] ? parts[0] + " • " + parts[1] : parts[0];
   return `<button type="button" class="result-row" data-code="${esc(r.code)}">
     <span class="state-name">${esc(r.desc)}</span>
-    <span class="small muted">${esc(label)}</span>
+    <span class="small muted">${esc(label)}${isStoreBrand(r.desc) ? ` · ⭐ ${esc(t("storeBrandTag", { store: currentStore().name }))}` : ""}</span>
   </button>`;
 }
 
@@ -685,6 +731,32 @@ const CONCEPTS = [
   { terms: ["ensure", "supplement", "nutrient drink", "nutritional drink", "protein shake", "protein drink"],
     aplCatTerms: ["nutritional", "medical"], browseTerms: [] },
 ];
+
+/* Store brands (Bill, 2026-12-12): each chain's own brands, matched against
+   the brand chips in the food lists and the product names in the barcode
+   lists, so a shopper can filter to what their store actually carries. */
+const STORES = [
+  { id: "walmart", name: "Walmart", brands: ["Great Value", "Marketside", "Equate"] },
+  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save", brands: ["Kroger", "Simple Truth", "Private Selection"] },
+  { id: "schnucks", name: "Schnucks", brands: ["Schnucks"] },
+  { id: "meijer", name: "Meijer", brands: ["Meijer", "True Goodness"] },
+  { id: "hyvee", name: "Hy-Vee", brands: ["Hy-Vee", "That's Smart"] },
+  { id: "target", name: "Target", brands: ["Market Pantry", "Good & Gather", "Favorite Day"] },
+  { id: "aldi", name: "Aldi", brands: ["Millville", "Friendly Farms", "Happy Farms", "Simply Nature", "Baker's Corner"] },
+  { id: "dollargeneral", name: "Dollar General", brands: ["Clover Valley"] },
+  { id: "independent", name: "IGA & local stores", brands: ["IGA", "Food Club", "Essential Everyday", "Our Family", "Best Choice", "Always Save"] },
+];
+let storeId = prefs.store || "";
+function currentStore() { return STORES.find((s) => s.id === storeId) || null; }
+function isStoreBrand(text) {
+  const s = currentStore();
+  if (!s || !text) return false;
+  const tl = String(text).toLowerCase();
+  return s.brands.some((b) => {
+    const bl = b.toLowerCase();
+    return tl.startsWith(bl) || tl.slice(0, 30).includes(bl);
+  });
+}
 
 function matchConcept(ql) {
   return CONCEPTS.find((c) => c.terms.some((term) =>
@@ -896,7 +968,8 @@ async function renderItem(gi, ii, from) {
       ${allowed.length ? `<h2>✅ ${esc(t("youCanBuyIf"))}</h2>
         <ul class="checklist yes">${allowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
       ${it.brands && it.brands.length ? `<h2>🏷️ ${esc(t("brandsTitle"))}</h2>
-        <div class="chips">${it.brands.map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</div>` : ""}
+        ${it.brands.some((b) => isStoreBrand(b)) ? `<p class="small muted">${esc(t("storeBrandNote", { store: currentStore().name }))}</p>` : ""}
+        <div class="chips">${[...it.brands].sort((a, b) => (isStoreBrand(b) ? 1 : 0) - (isStoreBrand(a) ? 1 : 0)).map((b) => `<span class="chip${isStoreBrand(b) ? " chip-store" : ""}">${isStoreBrand(b) ? "⭐ " : ""}${esc(b)}</span>`).join("")}</div>` : ""}
       ${notAllowed.length ? `<h2>🚫 ${esc(t("notAllowed"))}</h2>
         <ul class="checklist no">${notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
     </div>

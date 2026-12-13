@@ -138,6 +138,9 @@ ul.checklist li:last-child { border-bottom: none; }
 ul.checklist li::before { position: absolute; left: 2px; top: 8px; font-size: 1.1rem; }
 ul.yes li::before { content: "✅"; }
 ul.no li::before { content: "🚫"; }
+/* Store-brand chip: the selected store's own brands. Explicit colors in
+   both schemes (the iOS link-blue lesson) — white on Pantry Green is 6.0:1. */
+.chip-store { background: #0B6B34; border-color: #0B6B34; color: #FFFFFF; font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .chip { background: var(--green-bg); border: 1.5px solid var(--green); color: var(--ink);
   border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 1rem; }
@@ -201,6 +204,7 @@ ul.no li::before { content: "🚫"; }
   .verdict-check { border-color: #F5C877; }
   ul.checklist li { border-bottom-color: #33413A; }
   .chip { border-color: #3FA463; }
+  .chip-store { background: #1E5631; border-color: #3FA463; color: #FFFFFF; }
   .badge-yes { color: #8FD0A8; border-color: #3FA463; }
   .badge-no { color: #F0938C; border-color: #E0655E; }
   .badge-check { color: #F5C877; }
