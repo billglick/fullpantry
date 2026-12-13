@@ -7,6 +7,7 @@
  "groups": [
   {
    "name": "Infant Foods",
+   "nameEs": "Alimentos para bebés",
    "items": [
     {
      "name": "Infant Formula",
@@ -15,6 +16,7 @@
       "Brand, type, and size specified on benefits balance",
       "No substitutions"
      ],
+     "nameEs": "Fórmula para bebés",
      "confidence": "low"
     },
     {
@@ -24,6 +26,7 @@
       "Includes single ingredient or combination of fruits and/or vegetables (e.g. apple-bananas, sweet potato-apple)",
       "Organic allowed"
      ],
+     "nameEs": "Comida para bebés — Frutas y verduras",
      "notAllowed": [
       "Pouches",
       "mixtures with cereal",
@@ -53,6 +56,7 @@
       "Available types: turkey, beef, chicken, or ham",
       "Organic allowed"
      ],
+     "nameEs": "Comida para bebés — Carnes",
      "notAllowed": [
       "Pouches",
       "mixtures with cereal",
@@ -77,6 +81,7 @@
      "allowed": [
       "Any grain, multigrain, or organic"
      ],
+     "nameEs": "Cereal para bebés",
      "notAllowed": [
       "Canned",
       "variety packs",
@@ -95,11 +100,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Alimentos para bebés"
+   ]
   },
   {
    "name": "Milk, Yogurt & Cheese",
+   "nameEs": "Leche, yogur y queso",
    "items": [
     {
      "name": "Fluid Milk",
@@ -110,6 +115,7 @@
       "Fat classes: Whole or Vitamin D; Reduced-fat (2%); Low-fat (1/2% or 1%) or fat-free (skim) — type as listed on benefits balance",
       "WIC pays for the least expensive brand — pick the one with the lowest shelf price."
      ],
+     "nameEs": "Leche líquida",
      "sizes": "As listed on benefits balance",
      "confidence": "high"
     },
@@ -119,6 +125,7 @@
      "allowed": [
       "Plain or original only"
      ],
+     "nameEs": "Leche de soya",
      "notAllowed": [
       "Flavored",
       "glass bottles"
@@ -138,6 +145,7 @@
       "As listed on benefits balance",
       "Types: evaporated, lactose-free, UHT, powdered"
      ],
+     "nameEs": "Leche especial",
      "notAllowed": [
       "Organic",
       "flavored",
@@ -160,6 +168,7 @@
       "Greek yogurt allowed",
       "No more than 40 grams of sugar per cup"
      ],
+     "nameEs": "Yogur",
      "notAllowed": [
       "Organic",
       "premium",
@@ -210,6 +219,7 @@
       "Forms: sliced, shredded, cubed, crumbled, block, string (up to 16 oz), queso oaxaca",
       "Kinds you can buy: American (pasteurized processed), Cheddar, Colby, Colby-Jack, Monterey Jack, Mozzarella, Muenster, Provolone, Queso, Swiss"
      ],
+     "nameEs": "Queso",
      "notAllowed": [
       "Organic",
       "cheese from deli area",
@@ -223,11 +233,11 @@
      "sizes": "8 oz. or 16 oz., U.S. made, prepackaged",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Leche, yogur y queso"
+   ]
   },
   {
    "name": "Protein Foods",
+   "nameEs": "Alimentos con proteína",
    "items": [
     {
      "name": "Eggs",
@@ -237,6 +247,7 @@
       "Printed line (verbatim, meaning ambiguous): 'CAGE FREE/RANGE FREE'",
       "WIC pays for the least expensive brand — pick the one with the lowest shelf price."
      ],
+     "nameEs": "Huevos",
      "notAllowed": [
       "Organic or premium",
       "jumbo",
@@ -251,6 +262,7 @@
      "allowed": [
       "Any texture, regular or organic"
      ],
+     "nameEs": "Tofu",
      "notAllowed": [
       "Added fats, sugars, sweeteners, oils, sodium, seasoning",
       "fried tofu"
@@ -275,6 +287,7 @@
      "allowed": [
       "Natural, creamy, crunchy, or extra crunchy"
      ],
+     "nameEs": "Mantequilla de maní",
      "notAllowed": [
       "Peanut spreads",
       "freshly ground or whipped peanut butter",
@@ -296,6 +309,7 @@
       "Sardines: cans in water, oil, or brine; added flavors tomato, mustard, or lemon",
       "Mackerel: cans in water, oil, or brine"
      ],
+     "nameEs": "Pescado",
      "notAllowed": [
       "Organic",
       "Albacore or Yellow Fin",
@@ -314,6 +328,7 @@
      "allowed": [
       "Any type (dry or canned)"
      ],
+     "nameEs": "Frijoles, guisantes y lentejas",
      "notAllowed": [
       "Organic",
       "boxed",
@@ -325,11 +340,11 @@
      "sizes": "Dry: 1 lb. bag (16 oz.); Canned: 15 oz. – 64 oz.",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Alimentos con proteína"
+   ]
   },
   {
    "name": "Fruits & Vegetables",
+   "nameEs": "Frutas y verduras",
    "items": [
     {
      "name": "Fruits & Vegetables (Cash Value Benefit)",
@@ -342,6 +357,7 @@
       "Canned: any brand; fruits in 100% fruit juice or water; regular, low sodium, or no salt added vegetables",
       "Produce is PLU-centric in Indiana: the card prints 'Generic PLU 4469' in this section, and Indiana's APL embeds the full IFPS PLU list; the INWIC app cannot scan fresh-produce UPCs, only PLUs."
      ],
+     "nameEs": "Frutas y verduras (beneficio en efectivo)",
      "notAllowed": [
       "Frozen: any type of frozen potato; products with added sweetener, oils, fats, herbs or spices; creams, sauces, or breading",
       "Fresh: pickled vegetables, olives, herbs or spices, nuts, salad bar items, edible blossoms, ornamental or decorative pumpkins, party trays with dip, dressing, or croutons",
@@ -349,11 +365,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Frutas y verduras"
+   ]
   },
   {
    "name": "Juice",
+   "nameEs": "Jugo",
    "items": [
     {
      "name": "Juice — Frozen Concentrate & Shelf Stable (women)",
@@ -364,6 +380,7 @@
       "100% juice (fruit or vegetable) and at least 72 mg or 120% Vitamin C",
       "Any flavor or blend"
      ],
+     "nameEs": "Jugo — concentrado congelado y de larga duración (mujeres)",
      "notAllowed": [
       "Organic or premium"
      ],
@@ -419,6 +436,7 @@
       "100% juice (fruit or vegetable) and at least 72 mg or 120% Vitamin C",
       "Any flavor or blend"
      ],
+     "nameEs": "Jugo — 64 oz (niños)",
      "notAllowed": [
       "Organic or premium"
      ],
@@ -479,11 +497,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Jugo"
+   ]
   },
   {
    "name": "Whole Grains & Cereal",
+   "nameEs": "Granos integrales y cereal",
    "items": [
     {
      "name": "Bread and Buns",
@@ -496,6 +514,7 @@
       "Roman Meal: Sungrain 100% Whole Wheat",
       "Sara Lee: Classic 100% Whole Wheat"
      ],
+     "nameEs": "Pan y bollos",
      "notAllowed": [
       "Rolls",
       "bagels",
@@ -553,6 +572,7 @@
       "Also on the list: Corn 5-1/2 in. (the card does not name a brand for this one)",
       "Also on the list: 8 in. Whole Grain (the card does not name a brand for this one)"
      ],
+     "nameEs": "Tortillas",
      "sizes": "16 oz. only",
      "brands": [
       "Best Choice",
@@ -583,6 +603,7 @@
      "allowed": [
       "Any shape whole wheat pasta"
      ],
+     "nameEs": "Pasta integral",
      "notAllowed": [
       "Organic"
      ],
@@ -614,6 +635,7 @@
      "allowed": [
       "Any brand; quick, rolled, gluten free, or old fashioned oats"
      ],
+     "nameEs": "Avena",
      "notAllowed": [
       "Organic",
       "steel-cut oats",
@@ -628,6 +650,7 @@
      "allowed": [
       "Plain, boxes or bags, instant, quick, or regular"
      ],
+     "nameEs": "Cebada integral",
      "notAllowed": [
       "Organic",
       "added fats, oils, sodium, or seasonings"
@@ -641,6 +664,7 @@
      "allowed": [
       "Plain, boxes or bags, instant, quick, or regular"
      ],
+     "nameEs": "Bulgur",
      "notAllowed": [
       "Organic",
       "added fats, oils, sodium, or seasonings"
@@ -654,6 +678,7 @@
      "allowed": [
       "Any brand, plain, boxes or bags, instant, quick, or regular"
      ],
+     "nameEs": "Arroz integral",
      "notAllowed": [
       "Organic"
      ],
@@ -696,6 +721,7 @@
       "Quaker Grits: Original only",
       "Quaker Instant Oatmeal: Original only"
      ],
+     "nameEs": "Cereal de desayuno",
      "sizes": "9 oz. – 36 oz. packages, in any combination (11.8 oz. and 23.7 oz. Instant Oatmeal allowed as an exception)",
      "brands": [
       "Best Choice",
@@ -716,8 +742,7 @@
      ],
      "confidence": "medium"
     }
-   ],
-   "nameEs": "Granos integrales y cereal"
+   ]
   }
  ]
 }

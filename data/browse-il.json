@@ -7,6 +7,7 @@
  "groups": [
   {
    "name": "Grains",
+   "nameEs": "Granos",
    "items": [
     {
      "name": "100% Whole Wheat Bread, Buns, Bagels, English Muffins",
@@ -14,6 +15,7 @@
      "allowed": [
       "Whole wheat flour must be the first ingredient listed"
      ],
+     "nameEs": "Pan, bollos, bagels y muffins ingleses 100% integrales",
      "notAllowed": [
       "Organic",
       "bakery items"
@@ -25,6 +27,7 @@
      "name": "100% Whole Wheat Pasta",
      "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz.",
      "allowed": [],
+     "nameEs": "Pasta 100% integral",
      "notAllowed": [
       "Pasta made from rice, quinoa, flax, corn, or vegetables",
       "organic",
@@ -58,6 +61,7 @@
      "name": "Bulgur",
      "plainGuidance": "Any brand is OK. Size: 16 oz or larger.",
      "allowed": [],
+     "nameEs": "Bulgur",
      "sizes": "16 oz or larger",
      "confidence": "high"
     },
@@ -67,6 +71,7 @@
      "allowed": [
       "Plain, Regular or Instant"
      ],
+     "nameEs": "Arroz integral",
      "notAllowed": [
       "Organic"
      ],
@@ -77,6 +82,7 @@
      "name": "Corn Masa Flour",
      "plainGuidance": "Only certain brands count. Check the brand list below. Size: 22 oz or larger.",
      "allowed": [],
+     "nameEs": "Harina de masa de maíz",
      "notAllowed": [
       "Organic"
      ],
@@ -99,6 +105,7 @@
       "100% Whole Wheat: Best Choice, Celia's, Chi-Chi's, Don Pancho, Essential Everyday, Food Club, Frescados, Great Value, Guerrero, IGA, Kroger, La Banderita, Market Pantry, Meijer, Micasa, Mission, Ortega, Our Family, Roundy's, Schnucks, Signature Select, Tio Santi",
       "Soft Corn - White or Yellow: Best Choice, Chi-Chi's, Don Marcos, Essential Everyday, Frescados, IGA, Kroger, La Banderita, Mission, Our Family"
      ],
+     "nameEs": "Tortillas",
      "notAllowed": [
       "Hard corn tortillas/taco shells",
       "low-carbohydrate",
@@ -138,6 +145,7 @@
      "allowed": [
       "Traditional, Old Fashioned, Quick-Cook, or Rolled Oats"
      ],
+     "nameEs": "Avena",
      "notAllowed": [
       "Organic"
      ],
@@ -169,6 +177,7 @@
       "Malt-O-Meal Mini Spooners: frosted, strawberry cream",
       "Malt-O-Meal Malt-O-Meal: original, chocolate"
      ],
+     "nameEs": "Cereal",
      "sizes": "12 oz or larger",
      "brands": [
       "Always Save",
@@ -195,11 +204,11 @@
      ],
      "confidence": "medium"
     }
-   ],
-   "nameEs": "Granos"
+   ]
   },
   {
    "name": "Protein Rich Foods",
+   "nameEs": "Alimentos con proteína",
    "items": [
     {
      "name": "Beans, Peas & Lentils",
@@ -207,6 +216,7 @@
      "allowed": [
       "Any type or brand is OK"
      ],
+     "nameEs": "Frijoles, guisantes y lentejas",
      "notAllowed": [
       "Organic",
       "soups",
@@ -224,6 +234,7 @@
      "allowed": [
       "Creamy, Crunchy, or Chunky"
      ],
+     "nameEs": "Mantequilla de maní",
      "notAllowed": [
       "Organic",
       "spread",
@@ -243,6 +254,7 @@
       "Nasoya: Extra Firm, Super Firm",
       "O Organics: Extra Firm, Firm"
      ],
+     "nameEs": "Tofu",
      "notAllowed": [
       "Added fats, sugars, sweeteners, oils, sodium, or seasonings"
      ],
@@ -263,6 +275,7 @@
       "Large or Extra Large",
       "white shell only"
      ],
+     "nameEs": "Huevos",
      "notAllowed": [
       "Organic",
       "vegetarian",
@@ -286,6 +299,7 @@
       "Oil or water packed; cans or pouches",
       "Added sauce or flavorings such as tomato, mustard, lemon, and herbs allowed for tuna and sardines"
      ],
+     "nameEs": "Pescado enlatado",
      "notAllowed": [
       "Organic",
       "Albacore, white, or yellow fin tuna",
@@ -296,11 +310,11 @@
      "sizes": "2.5 oz or larger",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Alimentos con proteína"
+   ]
   },
   {
    "name": "Infant Foods",
+   "nameEs": "Alimentos para bebés",
    "items": [
     {
      "name": "Infant Formula",
@@ -308,6 +322,7 @@
      "allowed": [
       "As printed on your Family Shopping List"
      ],
+     "nameEs": "Fórmula para bebés",
      "confidence": "low"
     },
     {
@@ -316,6 +331,7 @@
      "allowed": [
       "Oatmeal, Barley, Whole Wheat, or Mixed Grain"
      ],
+     "nameEs": "Cereal para bebés",
      "notAllowed": [
       "Organic",
       "rice",
@@ -337,6 +353,7 @@
      "allowed": [
       "Plain with broth or gravy"
      ],
+     "nameEs": "Carnes para bebés",
      "notAllowed": [
       "Organic",
       "added fruit, vegetables, rice or pasta",
@@ -359,6 +376,7 @@
       "Any plain variety fruits or vegetables",
       "Any mixture of plain fruits or vegetables"
      ],
+     "nameEs": "Frutas y verduras para bebés",
      "notAllowed": [
       "Organic",
       "pouches",
@@ -377,11 +395,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Alimentos para bebés"
+   ]
   },
   {
    "name": "Fruit & Vegetables",
+   "nameEs": "Frutas y verduras",
    "items": [
     {
      "name": "Fresh Fruits & Vegetables",
@@ -390,6 +408,7 @@
       "Bought with the Fruit & Vegetable dollar benefit (Cash Value Benefit): buy any combination of fresh, frozen or canned; you can go over the amount and pay the difference.",
       "Any variety of fresh fruits or vegetables, fresh herbs"
      ],
+     "nameEs": "Frutas y verduras frescas",
      "notAllowed": [
       "Potted herb plants",
       "dried herbs or spices",
@@ -409,6 +428,7 @@
       "Bought with the Fruit & Vegetable dollar benefit (Cash Value Benefit).",
       "Any brand or package size/type"
      ],
+     "nameEs": "Frutas y verduras congeladas",
      "notAllowed": [
       "Added sugar, artificial sweetener, or stevia",
       "breading, butter, sauce, fat, oil, salt, or seasoning",
@@ -425,6 +445,7 @@
       "Any variety packed in juice or water",
       "unsweetened applesauce (with cinnamon allowed)"
      ],
+     "nameEs": "Fruta enlatada",
      "notAllowed": [
       "Added sugar, artificial sweetener, stevia",
       "pouches"
@@ -439,6 +460,7 @@
       "Any variety including green peas, green/snap/wax/yellow beans",
       "Whole, diced, crushed, or stewed tomatoes; tomato sauce, paste or puree (with herbs or seasoning allowed); salsa or picante"
      ],
+     "nameEs": "Verduras enlatadas",
      "notAllowed": [
       "With any oil or brine",
       "vinegar",
@@ -465,6 +487,7 @@
       "Tomato: Campbell's, Langers",
       "Vegetable: Langers (100% Vegetable, Low Sodium), V8 (100% Vegetable, Low Sodium, Spicy)"
      ],
+     "nameEs": "Jugo",
      "notAllowed": [
       "Organic",
       "juice cocktails",
@@ -520,11 +543,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Frutas y verduras"
+   ]
   },
   {
    "name": "Dairy",
+   "nameEs": "Lácteos",
    "items": [
     {
      "name": "Cow's Milk & Lactose-Free Milk",
@@ -534,6 +557,7 @@
       "1% or Skim - for children over age 2 and women",
       "Only allowed when printed on family shopping list: Kosher, UHT"
      ],
+     "nameEs": "Leche de vaca y leche sin lactosa",
      "notAllowed": [
       "Organic",
       "2%",
@@ -551,6 +575,7 @@
      "allowed": [
       "Plain or Original"
      ],
+     "nameEs": "Leche de soya",
      "sizes": "64 oz",
      "brands": [
       "8th Continent",
@@ -568,6 +593,7 @@
       "Low Fat and Nonfat Yogurt: Best Choice, Dannon, Essential Everyday, Food Club, Great Value, Kroger, LALA, Mountain High, Our Family, Prairie Farms, Stonyfield Organic, Yoplait",
       "Plain Only (within Low Fat/Nonfat): Hy-Vee, Lucerne, Market Pantry, Mehadrin, Meijer, Old Home, Schnucks"
      ],
+     "nameEs": "Yogur",
      "notAllowed": [
       "Greek",
       "artificial sweeteners or stevia",
@@ -609,6 +635,7 @@
       "Types listed, or combinations of them (e.g. Colby-Jack)",
       "Kinds you can buy: Natural Cheddar, Muenster, Mozzarella, Colby, Provolone, Monterey Jack, Swiss"
      ],
+     "nameEs": "Queso",
      "notAllowed": [
       "Organic",
       "cheese from deli area",
@@ -619,8 +646,7 @@
      "sizes": "16 oz or 8 oz",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Lácteos"
+   ]
   }
  ]
 }

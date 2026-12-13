@@ -220,7 +220,7 @@ function saveCart() { store.set("cart", cart); }
 
 const view = document.getElementById("view");
 
-const APP_VERSION = "v13";
+const APP_VERSION = "v14";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -262,6 +262,7 @@ function lookupIL(pack, raw) {
 
 /* ------------------------------------------------------------- icons */
 function gname(g) { return lang === "es" && g.nameEs ? g.nameEs : g.name; }
+function iname(it) { return lang === "es" && it.nameEs ? it.nameEs : it.name; }
 function groupIcon(name) {
   const n = String(name).toLowerCase();
   if (n.includes("infant") || n.includes("baby")) return "👶";
@@ -502,7 +503,7 @@ async function renderCheckTypes(fromCheck) {
     g.items.forEach((it, ii) => {
       rows.push(`<button type="button" class="row-btn" data-item="${gi}/${ii}">
         <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
-        <span>${esc(it.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:var(--sub-ink)">${esc(gname(g))}</span></span>
+        <span>${esc(iname(it))}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:var(--sub-ink)">${esc(gname(g))}</span></span>
         <span class="chev" aria-hidden="true">›</span></button>`);
     });
   });
@@ -560,7 +561,7 @@ async function renderGroupItems(gi) {
     <h1>${groupIcon(g.name)} ${esc(gname(g))}</h1>
     ${g.items.map((it, ii) => `
       <button type="button" class="row-btn" data-item="${ii}">
-        <span>${esc(it.name)}</span><span class="chev" aria-hidden="true">›</span>
+        <span>${esc(iname(it))}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
     ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
@@ -581,7 +582,7 @@ async function renderItem(gi, ii, from) {
     : (g.items.length === 1 ? "#/browse" : `#/browse/${gi}`);
   view.innerHTML = `
     <a class="link-btn" href="${backHref}">${esc(t("back"))}</a>
-    <h1>${groupIcon(g.name)} ${esc(it.name)}</h1>
+    <h1>${groupIcon(g.name)} ${esc(iname(it))}</h1>
     <p><span class="badge badge-check">⚠️ ${esc(t("selfCheckBadge"))}</span></p>
     <div class="card">
       <p class="big" style="margin-top:0">${esc(it.plainGuidance)}</p>

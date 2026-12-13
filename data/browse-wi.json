@@ -7,6 +7,7 @@
  "groups": [
   {
    "name": "Fruits and Vegetables",
+   "nameEs": "Frutas y verduras",
    "items": [
     {
      "name": "Fresh Fruits, Vegetables & Herbs",
@@ -18,6 +19,7 @@
       "Guide note: packaged fresh produce UPC barcodes change often; the MyWIC app or produce sold by the piece and weighed is the best option; check the printed receipt before approving the purchase.",
       "You can pay the difference if the fruits and vegetables cost more than your benefit amount."
      ],
+     "nameEs": "Frutas, verduras y hierbas frescas",
      "notAllowed": [
       "Nuts",
       "Bags of salads with topping/dressing",
@@ -38,6 +40,7 @@
       "Any variety of fruit",
       "Unsweetened applesauce (with cinnamon allowed)"
      ],
+     "nameEs": "Frutas enlatadas",
      "notAllowed": [
       "With syrup, added sugar, artificial sweetener, or stevia"
      ],
@@ -52,6 +55,7 @@
       "Whole, diced, crushed, or stewed tomatoes; tomato sauce, paste, or puree (with herbs or seasoning allowed)",
       "Chopped garlic in water"
      ],
+     "nameEs": "Verduras enlatadas",
      "notAllowed": [
       "With any oil or brine",
       "Vinegar",
@@ -71,6 +75,7 @@
      "allowed": [
       "Any variety of fruit"
      ],
+     "nameEs": "Frutas congeladas",
      "notAllowed": [
       "With syrup, added sugar, artificial sweetener, or stevia",
       "Fruit bars",
@@ -86,6 +91,7 @@
       "Any variety of vegetables",
       "Any bean or mixture with beans or peas (for example, mixed vegetables with lima beans)"
      ],
+     "nameEs": "Verduras congeladas",
      "notAllowed": [
       "With added sugar (dextrose), butter, oil, sauces, or glaze",
       "With pasta, noodles, nuts, rice, cheese, or meat",
@@ -94,11 +100,11 @@
      "sizes": "Any container type or size",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Frutas y verduras"
+   ]
   },
   {
    "name": "Juice",
+   "nameEs": "Jugo",
    "items": [
     {
      "name": "Non-Refrigerated Juice (100% Juice)",
@@ -124,6 +130,7 @@
       "Campbell's: tomato juice any variety (except organic)",
       "Store brand apple, grape, and tomato/vegetable juice only: Always Save, Best Choice, Essential Everyday, Food Club, Freedom's Choice, Great Value, Hy-Vee, IGA, Kroger, Market Pantry, Meijer, Our Family, That's Smart, Tipton Grove, Life Every Day"
      ],
+     "nameEs": "Jugo sin refrigerar (100% jugo)",
      "notAllowed": [
       "Cocktails, beverages, drinks, sweetened juices, cider",
       "Organic",
@@ -175,14 +182,15 @@
       "Any brand; the guide lists example brands that 'include but are not limited to' the 16 named.",
       "Example brands (others may count too): Dairy Fresh, Dean's, Essential Everyday, Food Club, Good & Gather, Great Value, Hy-Vee, IGA, Kemps, Kroger, Land O Lakes, Minute Maid, Nature's Touch, Our Family, Prairie Farms, Tree Ripe"
      ],
+     "nameEs": "Jugo de naranja refrigerado",
      "sizes": "59-64 oz only",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Jugo"
+   ]
   },
   {
    "name": "Beans, Peas, Lentils",
+   "nameEs": "Frijoles, guisantes y lentejas",
    "items": [
     {
      "name": "Beans, Peas, Lentils",
@@ -194,6 +202,7 @@
       "REMEMBER box: 'Canned green beans and sweet peas cannot be bought with this benefit. Use your fruit and vegetable dollar benefit for those options.'",
       "Kinds you can buy: Black, Black-eyed peas, Butter, Garbanzo (Chickpeas), Great Northern, Kidney (red or white), Lentils, Lima, Navy, Pink, Pinto, Red, Split peas, Fat-free refried beans only, Mixed types"
      ],
+     "nameEs": "Frijoles, guisantes y lentejas",
      "notAllowed": [
       "Immature varieties such as canned green beans, snap beans, yellow beans, wax beans, and sweet peas",
       "Fresh or frozen beans and peas (purchase allowed with the fruit and vegetable dollar benefit)",
@@ -208,11 +217,11 @@
      "sizes": "Canned: 15-16 oz cans only; Dried: 16 oz bag only",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Frijoles, guisantes y lentejas"
+   ]
   },
   {
    "name": "Nut Butters",
+   "nameEs": "Mantequillas de nueces",
    "items": [
     {
      "name": "Peanut Butter",
@@ -221,6 +230,7 @@
       "Creamy, crunchy, extra crunchy, natural, or old-fashioned",
       "Low sodium/salt, reduced/no sugar, Omega-3"
      ],
+     "nameEs": "Mantequilla de maní",
      "notAllowed": [
       "Spread (for example Jif Natural, Skippy Natural, Peter Pan Natural)",
       "Flavored",
@@ -239,6 +249,7 @@
       "Creamy, crunchy, extra crunchy, natural, or old-fashioned",
       "Low sodium/salt, reduced/no sugar, Omega-3"
      ],
+     "nameEs": "Mantequilla de almendra y de anacardo",
      "notAllowed": [
       "Spread (for example Jif Natural, Skippy Natural, Peter Pan Natural)",
       "Flavored",
@@ -258,11 +269,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Mantequillas de nueces"
+   ]
   },
   {
    "name": "Cereals",
+   "nameEs": "Cereales",
    "items": [
     {
      "name": "Cold Cereals (named brands)",
@@ -294,6 +305,7 @@
       "Raisin Bran",
       "Raisin Bran"
      ],
+     "nameEs": "Cereales fríos (marcas conocidas)",
      "notAllowed": [
       "Organic"
      ],
@@ -330,6 +342,7 @@
       "Only the following store brands, and only for the three generic cereal types listed.",
       "Store-brand kinds: Bran Flakes (WG), Tasteeos/Toasted Oats (WG), Frosted Mini Wheats Original (WG)"
      ],
+     "nameEs": "Cereales fríos (marcas de la tienda)",
      "brands": [
       "Always Save",
       "Best Choice",
@@ -365,6 +378,7 @@
       "Cream of Wheat: Instant Regular, packets",
       "Cream of Wheat: Whole Grain (WG)"
      ],
+     "nameEs": "Cereales calientes (marcas conocidas)",
      "notAllowed": [
       "Canisters",
       "Organic"
@@ -386,6 +400,7 @@
       "Only the following store brands, for plain instant oatmeal in packets only.",
       "Store brand Instant Oatmeal: Plain, in packets only (WG)"
      ],
+     "nameEs": "Cereales calientes (marcas de la tienda)",
      "brands": [
       "Store brand Instant Oatmeal",
       "Best Choice",
@@ -401,11 +416,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Cereales"
+   ]
   },
   {
    "name": "Whole Grains",
+   "nameEs": "Granos integrales",
    "items": [
     {
      "name": "Whole Wheat Bread Products",
@@ -415,6 +430,7 @@
       "Label check: Step 1 - check the label says '100% Whole Wheat'; Step 2 - check the ounces in the product",
       "Any brand labeled '100% whole wheat'."
      ],
+     "nameEs": "Productos de pan integral",
      "notAllowed": [
       "In-store bakery brand",
       "Multigrain",
@@ -437,6 +453,7 @@
       "Plain brown rice, wild rice, quinoa, or blends of these products",
       "Regular, instant, and boil-in-bag type"
      ],
+     "nameEs": "Arroz y quinua",
      "notAllowed": [
       "White rice",
       "Rice with flavors, herbs or seasonings",
@@ -455,6 +472,7 @@
       "100% whole wheat",
       "Any shape"
      ],
+     "nameEs": "Pasta integral",
      "notAllowed": [
       "Pasta made from rice, quinoa, flax, corn, or vegetables",
       "Organic",
@@ -486,6 +504,7 @@
       "Old fashioned",
       "Gluten free"
      ],
+     "nameEs": "Avena",
      "notAllowed": [
       "Steel cut",
       "Instant",
@@ -505,6 +524,7 @@
       "100% Whole Wheat: Best Choice, Chi-Chi's, Essential Everyday, Food Club, Frescados, Great Value, Guerrero, Hy-Vee, IGA, Kroger, La Banderita, Mission, Ortega, Our Family",
       "Corn: Best Choice, Chi-Chi's, El Milagro, El Rey, Essential Everyday, Food Club, Frescados, Guerrero, Hy-Vee, IGA, La Banderita, La Espiga, La Tierra De Sabores, La Tortilla Factory, Mission, Our Family, The Kwikery"
      ],
+     "nameEs": "Tortillas y wraps",
      "notAllowed": [
       "Hard corn tortillas/taco shells",
       "Low-carb/carbohydrate",
@@ -541,6 +561,7 @@
      "allowed": [
       "Any color, instant or regular, corn masa flour"
      ],
+     "nameEs": "Harina de masa de maíz",
      "sizes": "32-64 oz package",
      "brands": [
       "Maseca",
@@ -550,11 +571,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Granos integrales"
+   ]
   },
   {
    "name": "Milk",
+   "nameEs": "Leche",
    "items": [
     {
      "name": "Milk",
@@ -570,6 +591,7 @@
       "rBGH & rBGH-free, rBST & rBST-free",
       "Receipt display: gallon = 1.0 gallon; 1/2 gallon = .5 gallon."
      ],
+     "nameEs": "Leche",
      "notAllowed": [
       "Flavored",
       "Goat's milk",
@@ -588,11 +610,11 @@
      "sizes": "Gallon or half gallon container (for the items that must be specified on the shopping list, see participant_conditions for their own container rules)",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Leche"
+   ]
   },
   {
    "name": "Plant-Based Milk",
+   "nameEs": "Leche de origen vegetal",
    "items": [
     {
      "name": "Plant-Based Milk",
@@ -606,6 +628,7 @@
       "Ripple Kids: Original, Unsweetened",
       "Ripple: Original, Unsweetened"
      ],
+     "nameEs": "Leche de origen vegetal",
      "sizes": "48-64 oz, refrigerated container",
      "brands": [
       "8th Continent",
@@ -616,11 +639,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Leche de origen vegetal"
+   ]
   },
   {
    "name": "Yogurt",
+   "nameEs": "Yogur",
    "items": [
     {
      "name": "Whole Milk Yogurt",
@@ -645,6 +668,7 @@
       "Old Home: Plain, Greek (plain, vanilla)",
       "Our Family: Greek (plain)"
      ],
+     "nameEs": "Yogur de leche entera",
      "notAllowed": [
       "Organic",
       "With artificial sweetener or stevia",
@@ -695,6 +719,7 @@
       "Dannon: Plain, Vanilla",
       "Lala: Plain, Vanilla, Strawberry, Mango"
      ],
+     "nameEs": "Yogur bajo en grasa",
      "notAllowed": [
       "Organic",
       "With artificial sweetener or stevia",
@@ -747,6 +772,7 @@
       "Our Family: Plain, Greek (plain)",
       "Yoplait: Plain"
      ],
+     "nameEs": "Yogur sin grasa",
      "notAllowed": [
       "Organic",
       "With artificial sweetener or stevia",
@@ -789,6 +815,7 @@
       "Mehadrin: Low fat (plain), Nonfat, Greek (plain)",
       "Norman's: Reduced fat Greek (plain), Nonfat Greek (plain)"
      ],
+     "nameEs": "Yogur kosher",
      "notAllowed": [
       "Organic",
       "With artificial sweetener or stevia",
@@ -805,11 +832,11 @@
      ],
      "confidence": "medium"
     }
-   ],
-   "nameEs": "Yogur"
+   ]
   },
   {
    "name": "Cheese, Tofu",
+   "nameEs": "Queso y tofu",
    "items": [
     {
      "name": "Cheese",
@@ -820,6 +847,7 @@
       "Any brand, but only the listed types.",
       "Kinds you can buy: American (block or sliced but not individually wrapped), Brick, Cheddar (all types), Colby, Monterey Jack, Mozzarella (except fresh), Muenster, Provolone, Swiss, Mixtures of cheese listed (such as cojack)"
      ],
+     "nameEs": "Queso",
      "notAllowed": [
       "Packages not 8 oz or 16 oz",
       "Crumbled, cubes, sticks, and other shapes",
@@ -838,6 +866,7 @@
      "name": "Tofu",
      "plainGuidance": "Only certain brands count. Check the brand list below. Size: 10-16 oz package.",
      "allowed": [],
+     "nameEs": "Tofu",
      "notAllowed": [
       "Added fats, sugars, oils",
       "Organic",
@@ -851,11 +880,11 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Queso y tofu"
+   ]
   },
   {
    "name": "Eggs, Fish",
+   "nameEs": "Huevos y pescado",
    "items": [
     {
      "name": "Eggs",
@@ -864,6 +893,7 @@
       "White, any grade, any size",
       "Regular or cage free eggs"
      ],
+     "nameEs": "Huevos",
      "notAllowed": [
       "Brown eggs, vegetarian, organic, natural, free-range, or pasture raised",
       "Low cholesterol, reduced fat",
@@ -885,6 +915,7 @@
       "With or without added sugar",
       "Any brand or type of the listed fish, unless listed as DO NOT BUY (named gourmet/premium brands are excluded)."
      ],
+     "nameEs": "Pescado",
      "notAllowed": [
       "Albacore, white or yellowfin tuna",
       "Red salmon",
@@ -898,11 +929,11 @@
      "sizes": "Any size cans, cups, or pouches",
      "confidence": "high"
     }
-   ],
-   "nameEs": "Huevos y pescado"
+   ]
   },
   {
    "name": "Infant Foods",
+   "nameEs": "Alimentos para bebés",
    "items": [
     {
      "name": "Infant Fruits & Vegetables",
@@ -912,6 +943,7 @@
       "Any plain variety of fruits or vegetables",
       "Any mixture of fruits and/or vegetables"
      ],
+     "nameEs": "Frutas y verduras para bebés",
      "notAllowed": [
       "2-pack, 2 oz each",
       "Squeeze pouch",
@@ -946,6 +978,7 @@
       "Any grain, mixed grains (except quinoa)",
       "With added vitamins or minerals"
      ],
+     "nameEs": "Cereales para bebés",
      "notAllowed": [
       "Quinoa",
       "Added DHA, prebiotics, probiotics",
@@ -968,6 +1001,7 @@
       "Regular or organic",
       "Any plain infant meat or poultry with broth or gravy"
      ],
+     "nameEs": "Carnes para bebés",
      "notAllowed": [
       "Added fruit, vegetables, rice or pasta (for example dinner, casseroles, soups or stews)",
       "Meat or poultry sticks"
@@ -980,8 +1014,7 @@
      ],
      "confidence": "high"
     }
-   ],
-   "nameEs": "Alimentos para bebés"
+   ]
   }
  ]
 }
