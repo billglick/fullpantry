@@ -27,6 +27,8 @@ const STR = {
     useThisState: "Use this state",
     tierShort1: "exact barcode list",
     tierShort2: "food-list rules",
+    searchStates: "Search states",
+    noStateMatch: "No state matches your search.",
     dataTier1: "{state} data: the exact state barcode list ({date}). It can say yes or no for a barcode.",
     dataTier2: "{state} data: the state food list ({date}). It gives rules to check, not barcodes.",
     checkTitle: "Check an Item",
@@ -101,6 +103,8 @@ const STR = {
     useThisState: "Usar este estado",
     tierShort1: "lista exacta de códigos de barras",
     tierShort2: "reglas de la lista de alimentos",
+    searchStates: "Buscar estados",
+    noStateMatch: "Ningún estado coincide con su búsqueda.",
     dataTier1: "Datos de {state}: la lista exacta de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
     dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
     checkTitle: "Revisar un producto",
@@ -254,7 +258,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.15";
+const APP_VERSION = "v0.1.16";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -362,11 +366,14 @@ function renderHome() {
   view.innerHTML = `
     <h1>${esc(t("tagline"))}</h1>
     ${detectedOnce ? `<div class="banner" role="status"><span class="grow">📍 ${esc(t("detected", { state: st.name }))}</span></div>` : ""}
-    <div class="card">
-      <p class="big" style="margin:0"><strong>${esc(t("yourState"))}:</strong> ${esc(st.name)}</p>
-      <p class="small muted" style="margin:4px 0 0">${esc(t(st.noteKey))}</p>
-      <a class="btn btn-small" href="#/state" style="margin-bottom:0">🔄 ${esc(t("change"))}</a>
-    </div>
+    <a class="card state-card" href="#/state" aria-label="${esc(t("yourState"))}: ${esc(st.name)}. ${esc(t("change"))}">
+      <span class="grow">
+        <span class="small muted">${esc(t("yourState"))}</span><br>
+        <strong class="big">${esc(st.name)}</strong><br>
+        <span class="small muted">${esc(st.sourceNote)}</span>
+      </span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>
     ${st.tier === 1 ? `<a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
@@ -377,25 +384,38 @@ function renderHome() {
 /* ------------------------------------------------------------- state select */
 function renderState(firstRun) {
   const codes = Object.keys(STATES).sort((a, b) => STATES[a].name.localeCompare(STATES[b].name));
-  const options = codes.map((code) => {
+  const rows = codes.map((code) => {
     const st = STATES[code];
-    return `<option value="${code}" ${code === stateCode ? "selected" : ""}>${esc(st.name)} — ${esc(t(st.tier === 1 ? "tierShort1" : "tierShort2"))}</option>`;
+    const cur = code === stateCode;
+    return `<button type="button" class="state-row" data-code="${code}"${cur ? " aria-current=\"true\"" : ""}>
+      <span class="state-name">${esc(st.name)}</span>
+      <span class="badge ${st.tier === 1 ? "badge-t1" : "badge-t2"}">${esc(t(st.tier === 1 ? "tierShort1" : "tierShort2"))}</span>
+      ${cur ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
+    </button>`;
   }).join("");
   view.innerHTML = `
     <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
     <div id="geo-note" class="small muted" aria-live="polite"></div>
-    <label class="fld"><span>${esc(t("stateLabel"))}</span>
-      <select id="state-sel">${options}</select></label>
-    <p id="state-note" class="small muted" aria-live="polite"></p>
-    <button type="button" id="state-go" class="btn btn-primary">${esc(t("useThisState"))}</button>
-    <button type="button" id="geo-btn" class="btn btn-small">📍 ${esc(t("useLocation"))}</button>
+    <button type="button" id="geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    <label class="fld"><span>${esc(t("searchStates"))}</span>
+      <input type="search" id="state-search" autocomplete="off" placeholder="${esc(t("searchStates"))}"></label>
+    <div class="state-list">${rows}</div>
+    <p id="state-none" class="small muted" hidden>${esc(t("noStateMatch"))}</p>
     ${stateCode ? `<a class="btn btn-small" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>` : ""}`;
-  const sel = document.getElementById("state-sel");
-  const note = document.getElementById("state-note");
-  const showNote = () => { const st = STATES[sel.value]; note.textContent = st ? st.sourceNote : ""; };
-  sel.addEventListener("change", showNote);
-  showNote();
-  document.getElementById("state-go").addEventListener("click", () => pickState(sel.value, false));
+  const search = document.getElementById("state-search");
+  const none = document.getElementById("state-none");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    let visible = 0;
+    view.querySelectorAll(".state-row").forEach((r) => {
+      const show = r.querySelector(".state-name").textContent.toLowerCase().includes(q);
+      r.hidden = !show;
+      if (show) visible++;
+    });
+    none.hidden = visible > 0;
+  });
+  view.querySelectorAll(".state-row").forEach((r) =>
+    r.addEventListener("click", () => pickState(r.getAttribute("data-code"), false)));
   document.getElementById("geo-btn").addEventListener("click", () => detectState(true));
   focusTitle();
   if (firstRun) detectState(false);
