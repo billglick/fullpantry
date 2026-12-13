@@ -23,6 +23,12 @@ const STR = {
     stateNoteWI: "Wisconsin: food-list rules (no barcode list)",
     findingState: "Finding your state…",
     useLocation: "Use my location",
+    stateLabel: "State",
+    useThisState: "Use this state",
+    tierShort1: "exact barcode list",
+    tierShort2: "food-list rules",
+    dataTier1: "{state} data: the exact state barcode list ({date}). It can say yes or no for a barcode.",
+    dataTier2: "{state} data: the state food list ({date}). It gives rules to check, not barcodes.",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
     stopScan: "Stop camera",
@@ -41,6 +47,7 @@ const STR = {
     noTitle: "Not in the {state} barcode list we have",
     noSub: "We could not find this number in the {state} barcode list ({date}). It may be new, or it may not be a WIC food.",
     ilListsNote: "Illinois has two lists. This page uses the food list (February 2026). Barcode checks use the barcode list (October 14, 2026).",
+    twoListsNote: "{state} has two lists. This page uses the food list ({foodDate}). Barcode checks use the barcode list ({aplDate}).",
     noBrowse: "See foods you can buy",
     pluNote: "That looks like a PLU number (the small sticker on fresh produce).",
     tier2Title: "No barcode list for {state} yet",
@@ -90,6 +97,12 @@ const STR = {
     stateNoteWI: "Wisconsin: reglas de la lista de alimentos (sin lista de códigos)",
     findingState: "Buscando su estado…",
     useLocation: "Usar mi ubicación",
+    stateLabel: "Estado",
+    useThisState: "Usar este estado",
+    tierShort1: "lista exacta de códigos de barras",
+    tierShort2: "reglas de la lista de alimentos",
+    dataTier1: "Datos de {state}: la lista exacta de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
+    dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
     stopScan: "Apagar la cámara",
@@ -108,6 +121,7 @@ const STR = {
     noTitle: "No está en la lista de códigos de barras de {state} que tenemos",
     noSub: "No encontramos este número en la lista de códigos de barras de {state} ({date}). Puede ser nuevo, o puede que no sea un alimento de WIC.",
     ilListsNote: "Illinois tiene dos listas. Esta página usa la lista de alimentos (febrero de 2026). La revisión de códigos usa la lista de códigos de barras (14 de octubre de 2026).",
+    twoListsNote: "{state} tiene dos listas. Esta página usa la lista de alimentos ({foodDate}). La revisión de códigos usa la lista de códigos de barras ({aplDate}).",
     noBrowse: "Ver los alimentos que sí puede comprar",
     pluNote: "Parece un número PLU (la etiqueta pequeña en las frutas y verduras frescas).",
     tier2Title: "Todavía no hay lista de códigos para {state}",
@@ -140,17 +154,34 @@ const STR = {
   }
 };
 
-const STATES = {
-  IL: { name: "Illinois", tier: 1, browseFile: "data/browse-il.json", noteKey: "stateNoteIL", dataKey: "dataIL" },
-  IN: { name: "Indiana", tier: 2, browseFile: "data/browse-in.json", noteKey: "stateNoteIN", dataKey: "dataIN" },
-  WI: { name: "Wisconsin", tier: 2, browseFile: "data/browse-wi.json", noteKey: "stateNoteWI", dataKey: "dataWI" }
+/* The state index is loaded from data/states.json at boot (built from the
+   data packs by build_data.py). This built-in copy is only a fallback for a
+   failed first fetch. */
+let STATES = {
+  IL: { name: "Illinois", tier: 1, browseFile: "data/browse-il.json", sourceNote: "Illinois WIC APL - October 2026 (IDHS informational file)", sourceDate: "October 14, 2026", aplDate: "October 14, 2026" },
+  IN: { name: "Indiana", tier: 2, browseFile: "data/browse-in.json", sourceNote: "Indiana WIC Food Card v1.4 — effective October 30, 2024 (Indiana Department of Health)", sourceDate: "October 30, 2024" },
+  WI: { name: "Wisconsin", tier: 2, browseFile: "data/browse-wi.json", sourceNote: "Wisconsin WIC Shopping Guide P-44578 — effective April 2026", sourceDate: "April 2026" }
 };
+async function loadStates() {
+  try {
+    const res = await fetch("data/states.json");
+    if (!res.ok) return;
+    const list = await res.json();
+    const map = {};
+    list.forEach((s) => { map[s.code] = { name: s.name, tier: s.tier, browseFile: s.browseFile, sourceNote: s.sourceNote, sourceDate: s.sourceDate, aplDate: s.aplDate }; });
+    if (Object.keys(map).length) STATES = map;
+  } catch (e) { /* fallback STATES stay */ }
+}
 /* Rough state boxes for on-device detection. Coordinates are used only in
    this moment, on this phone — never stored, never sent anywhere. */
 const STATE_BOXES = [
   { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
   { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
-  { code: "IL", minLat: 36.9, maxLat: 42.65, minLng: -91.7, maxLng: -87.0 }
+  { code: "IL", minLat: 36.9, maxLat: 42.65, minLng: -91.7, maxLng: -87.0 },
+  { code: "MI", minLat: 41.6, maxLat: 48.3, minLng: -90.5, maxLng: -82.3 },
+  { code: "IA", minLat: 40.3, maxLat: 43.5, minLng: -96.6, maxLng: -90.0 },
+  { code: "KY", minLat: 36.5, maxLat: 39.2, minLng: -89.6, maxLng: -81.9 },
+  { code: "MO", minLat: 35.9, maxLat: 40.7, minLng: -95.8, maxLng: -89.0 }
 ];
 
 /* ------------------------------------------------------------- app state */
@@ -205,7 +236,7 @@ savePrefs();
    Known bug to fix on revival: "Clear the whole cart" did not work for Bill. */
 const CART_ENABLED = false;
 const dataCache = {};   // browse packs by state code
-let aplPack = null;     // Illinois APL (loaded on first IL check)
+const aplPacks = {};    // per-state APL packs (loaded on first check)
 
 function t(key, vars) {
   let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
@@ -223,7 +254,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.14";
+const APP_VERSION = "v0.1.15";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -231,7 +262,10 @@ function setChrome() {
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
   document.getElementById("foot-data").textContent =
-    stateCode ? t(STATES[stateCode].dataKey) : "";
+    stateCode && STATES[stateCode]
+      ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
+          { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
+      : "";
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
@@ -245,11 +279,12 @@ async function loadBrowse(code) {
   return dataCache[code];
 }
 async function loadApl() {
-  if (aplPack) return aplPack;
-  const res = await fetch("data/il-apl.json");
+  const code = stateCode;
+  if (aplPacks[code]) return aplPacks[code];
+  const res = await fetch(`data/${code.toLowerCase()}-apl.json`);
   if (!res.ok) throw new Error("apl");
-  aplPack = await res.json();
-  return aplPack;
+  aplPacks[code] = await res.json();
+  return aplPacks[code];
 }
 /* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
 function normalizeCode(raw) {
@@ -268,6 +303,11 @@ function lookupIL(pack, raw) {
 /* ------------------------------------------------------------- icons */
 function gname(g) { return lang === "es" && g.nameEs ? g.nameEs : g.name; }
 function iname(it) { return lang === "es" && it.nameEs ? it.nameEs : it.name; }
+function twoListsHtml(pack) {
+  const st = STATES[stateCode];
+  if (!st || st.tier !== 1 || !st.aplDate) return "";
+  return `<p class="small muted">${esc(t("twoListsNote", { state: st.name, foodDate: pack.sourceDate, aplDate: st.aplDate }))}</p>`;
+}
 function esField(it, esKey, key) { return lang === "es" && it[esKey] ? it[esKey] : it[key]; }
 function esList(it, esKey, key) {
   const en = it[key] || [];
@@ -336,21 +376,26 @@ function renderHome() {
 
 /* ------------------------------------------------------------- state select */
 function renderState(firstRun) {
-  const cards = Object.keys(STATES).map((code) => {
+  const codes = Object.keys(STATES).sort((a, b) => STATES[a].name.localeCompare(STATES[b].name));
+  const options = codes.map((code) => {
     const st = STATES[code];
-    return `<button type="button" class="row-btn state-card" data-state="${code}" ${code === stateCode ? 'aria-current="true"' : ""}>
-      <span class="icon" aria-hidden="true">📍</span>
-      <span>${esc(st.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:var(--sub-ink)">${esc(t(st.noteKey))}</span></span>
-    </button>`;
+    return `<option value="${code}" ${code === stateCode ? "selected" : ""}>${esc(st.name)} — ${esc(t(st.tier === 1 ? "tierShort1" : "tierShort2"))}</option>`;
   }).join("");
   view.innerHTML = `
     <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
     <div id="geo-note" class="small muted" aria-live="polite"></div>
-    ${cards}
+    <label class="fld"><span>${esc(t("stateLabel"))}</span>
+      <select id="state-sel">${options}</select></label>
+    <p id="state-note" class="small muted" aria-live="polite"></p>
+    <button type="button" id="state-go" class="btn btn-primary">${esc(t("useThisState"))}</button>
     <button type="button" id="geo-btn" class="btn btn-small">📍 ${esc(t("useLocation"))}</button>
     ${stateCode ? `<a class="btn btn-small" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>` : ""}`;
-  view.querySelectorAll("[data-state]").forEach((b) =>
-    b.addEventListener("click", () => pickState(b.getAttribute("data-state"), false)));
+  const sel = document.getElementById("state-sel");
+  const note = document.getElementById("state-note");
+  const showNote = () => { const st = STATES[sel.value]; note.textContent = st ? st.sourceNote : ""; };
+  sel.addEventListener("change", showNote);
+  showNote();
+  document.getElementById("state-go").addEventListener("click", () => pickState(sel.value, false));
   document.getElementById("geo-btn").addEventListener("click", () => detectState(true));
   focusTitle();
   if (firstRun) detectState(false);
@@ -375,7 +420,7 @@ function detectState(manual) {
     (pos) => {
       const { latitude, longitude } = pos.coords; // used here only; never stored or sent
       const box = STATE_BOXES.find((b) => latitude >= b.minLat && latitude <= b.maxLat && longitude >= b.minLng && longitude <= b.maxLng);
-      if (box) pickState(box.code, true);
+      if (box && STATES[box.code]) pickState(box.code, true);
       else if (note) note.textContent = "";
     },
     () => { if (note) note.textContent = ""; },
@@ -475,7 +520,7 @@ async function runILCheck(raw) {
         <span class="vtitle">${esc(t("yesTitle"))}</span>
         <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
         <p style="margin:4px 0">${esc(lang === "es" ? hit.categoryEs : hit.category)} • ${esc(lang === "es" ? hit.subcategoryEs : hit.subcategory)}</p>
-        <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: "Illinois", date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
+        <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
       ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}`;
     const addHit = document.getElementById("add-hit");
@@ -546,7 +591,7 @@ async function renderBrowse() {
         <span>${esc(gname(g))}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
-    ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
+    ${twoListsHtml(pack)}`;
   view.querySelectorAll("[data-group]").forEach((b) =>
     b.addEventListener("click", () => {
       const gi2 = +b.getAttribute("data-group");
@@ -575,7 +620,7 @@ async function renderGroupItems(gi) {
         <span>${esc(iname(it))}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
-    ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
+    ${twoListsHtml(pack)}`;
   view.querySelectorAll("[data-item]").forEach((b) =>
     b.addEventListener("click", () => { location.hash = `#/item/${gi}/${b.getAttribute("data-item")}/browse`; }));
   focusTitle();
@@ -611,7 +656,7 @@ async function renderItem(gi, ii, from) {
     </div>
     ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>` : ""}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>
-    ${stateCode === "IL" ? `<p class="small muted">${esc(t("ilListsNote"))}</p>` : ""}`;
+    ${twoListsHtml(pack)}`;
   const addItem = document.getElementById("add-item");
   if (addItem) addItem.addEventListener("click", (e) => {
     addToCart({ name: it.name, detail: g.name + " • " + pack.state, verdict: "check" });
@@ -685,7 +730,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-route();
+loadStates().then(() => { setChrome(); route(); });
 
 /* Exported for headless tests (harmless in the browser). */
 if (typeof module !== "undefined" && module.exports) {

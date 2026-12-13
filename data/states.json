@@ -1,0 +1,60 @@
+[
+ {
+  "code": "IL",
+  "name": "Illinois",
+  "tier": 1,
+  "browseFile": "data/browse-il.json",
+  "sourceNote": "Illinois WIC Authorized Food List — February 2026 (IDHS form 4870)",
+  "sourceDate": "February 2026",
+  "aplDate": "October 14, 2026"
+ },
+ {
+  "code": "IN",
+  "name": "Indiana",
+  "tier": 2,
+  "browseFile": "data/browse-in.json",
+  "sourceNote": "Indiana WIC Food Card v1.4 — effective October 30, 2024 (Indiana Department of Health)",
+  "sourceDate": "October 30, 2024"
+ },
+ {
+  "code": "IA",
+  "name": "Iowa",
+  "tier": 2,
+  "browseFile": "data/browse-ia.json",
+  "sourceNote": "Iowa WIC Approved Foods List — April 2026 (Iowa HHS)",
+  "sourceDate": "April 2026"
+ },
+ {
+  "code": "KY",
+  "name": "Kentucky",
+  "tier": 2,
+  "browseFile": "data/browse-ky.json",
+  "sourceNote": "Kentucky WIC-Approved Foods — April 20, 2026 – March 31, 2027 (Cabinet for Health and Family Services)",
+  "sourceDate": "April 20, 2026"
+ },
+ {
+  "code": "MI",
+  "name": "Michigan",
+  "tier": 1,
+  "browseFile": "data/browse-mi.json",
+  "sourceNote": "Michigan WIC Food Guide — effective March 1, 2026 (Michigan DHHS)",
+  "sourceDate": "March 1, 2026",
+  "aplDate": "December 7, 2026"
+ },
+ {
+  "code": "MO",
+  "name": "Missouri",
+  "tier": 2,
+  "browseFile": "data/browse-mo.json",
+  "sourceNote": "Missouri WIC Approved Food List — effective October 1, 2026 (Missouri DHSS)",
+  "sourceDate": "October 1, 2026"
+ },
+ {
+  "code": "WI",
+  "name": "Wisconsin",
+  "tier": 2,
+  "browseFile": "data/browse-wi.json",
+  "sourceNote": "Wisconsin WIC Shopping Guide P-44578 — effective April 2026",
+  "sourceDate": "April 2026"
+ }
+]
