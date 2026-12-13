@@ -220,7 +220,7 @@ function saveCart() { store.set("cart", cart); }
 
 const view = document.getElementById("view");
 
-const APP_VERSION = "v11";
+const APP_VERSION = "v12";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -397,7 +397,7 @@ function renderCheck() {
       <label class="flabel" for="code-input">${esc(t("codeLabel"))}</label>
       <input class="code" id="code-input" inputmode="numeric" autocomplete="off"
              placeholder="${esc(t("codePlaceholder"))}" aria-describedby="check-error">
-      <p id="check-error" class="small" style="color:var(--red);font-weight:700" aria-live="polite"></p>
+      <p id="check-error" class="small error-text" aria-live="polite"></p>
       <button type="submit" class="btn btn-primary">✅ ${esc(t("checkBtn"))}</button>
     </form>
     <div id="check-result" aria-live="polite"></div>
@@ -453,7 +453,7 @@ async function runILCheck(raw) {
   out.innerHTML = `<p class="big">${esc(t("looking"))}</p>`;
   let pack;
   try { pack = await loadApl(); }
-  catch (e) { out.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  catch (e) { out.innerHTML = `<p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   const hit = lookupIL(pack, digits);
   const isPlu = digits.length >= 4 && digits.length <= 5;
   if (hit) {
@@ -496,7 +496,7 @@ async function renderCheckTypes(fromCheck) {
   view.innerHTML = `<h1>${esc(t("checkTitle"))} — ${esc(st.name)}</h1><p class="big">${esc(t("looking"))}</p>`;
   let pack;
   try { pack = await loadBrowse(stateCode); }
-  catch (e) { view.innerHTML = `<h1>${esc(t("checkTitle"))}</h1><p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  catch (e) { view.innerHTML = `<h1>${esc(t("checkTitle"))}</h1><p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   const rows = [];
   pack.groups.forEach((g, gi) => {
     g.items.forEach((it, ii) => {
@@ -525,7 +525,7 @@ async function renderBrowse() {
   view.innerHTML = `<h1>${esc(t("browseTitle"))} — ${esc(st.name)}</h1><p class="big">${esc(t("looking"))}</p>`;
   let pack;
   try { pack = await loadBrowse(stateCode); }
-  catch (e) { view.innerHTML = `<h1>${esc(t("browseTitle"))}</h1><p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  catch (e) { view.innerHTML = `<h1>${esc(t("browseTitle"))}</h1><p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   view.innerHTML = `
     <h1>${esc(t("browseTitle"))} — ${esc(st.name)}</h1>
     ${pack.groups.map((g, gi) => `
@@ -551,7 +551,7 @@ async function renderGroupItems(gi) {
   const st = STATES[stateCode];
   let pack;
   try { pack = await loadBrowse(stateCode); }
-  catch (e) { view.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  catch (e) { view.innerHTML = `<p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   const g = pack.groups[gi];
   if (!g) return renderBrowse();
   if (g.items.length === 1) { location.replace(`#/item/${gi}/0/browse`); return; }
@@ -573,7 +573,7 @@ async function renderGroupItems(gi) {
 async function renderItem(gi, ii, from) {
   let pack;
   try { pack = await loadBrowse(stateCode); }
-  catch (e) { view.innerHTML = `<p class="big" style="color:var(--red)">${esc(t("loadError"))}</p>`; return; }
+  catch (e) { view.innerHTML = `<p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   const g = pack.groups[gi];
   const it = g && g.items[ii];
   if (!it) return renderBrowse();

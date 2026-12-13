@@ -9,6 +9,9 @@
   --orange: #F59C2E;
   --ink: #22282A;
   --red: #B3261E;
+  --red-text: #B3261E;
+  --focus: #9A5B00;
+  --row-border: #8A7D5C;
   --red-bg: #FBEAE8;
   --green-bg: #E4F2E9;
   --amber-bg: #FDF0DA;
@@ -29,6 +32,10 @@ body {
 .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
 main.wrap { padding-top: 16px; padding-bottom: 32px; min-height: 60vh; }
 main:focus { outline: none; }
+/* Never let a browser substitute its default link blue (iOS did this to
+   link rows, Bill's screenshot 2026-12-12) — every link/button names
+   its own color through its class, and this is the safety net. */
+a, a:visited, button { color: inherit; }
 
 /* header */
 .topbar {
@@ -71,7 +78,7 @@ p { margin: 8px 0; }
 .btn:active { transform: scale(0.99); }
 .btn-small { min-height: 52px; font-size: 1.1rem; padding: 10px 14px; }
 button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 4px solid var(--orange); outline-offset: 2px;
+  outline: 4px solid var(--focus); outline-offset: 2px;
 }
 
 /* cards & rows */
@@ -83,7 +90,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   /* Explicit color is REQUIRED: rows rendered as <a> otherwise take the
      browser's default link blue on iOS (Bill's screenshot, 2026-12-12). */
   color: var(--ink); text-decoration: none;
-  background: #fff; border: 2px solid #d8cfba; border-radius: var(--radius); cursor: pointer;
+  background: var(--card); border: 2px solid var(--row-border); border-radius: var(--radius); cursor: pointer;
 }
 a.row-btn, button.row-btn { color: var(--ink); }
 .row-btn .icon { font-size: 1.6rem; }
@@ -108,8 +115,10 @@ a.row-btn, button.row-btn { color: var(--ink); }
 input.code {
   width: 100%; font: inherit; font-size: 1.5rem; font-weight: 700;
   padding: 14px; border: 3px solid var(--green); border-radius: var(--radius);
-  background: #fff; letter-spacing: 1px;
+  background: var(--card); color: var(--ink); letter-spacing: 1px;
 }
+input.code::placeholder { color: var(--sub-ink); opacity: 1; }
+.error-text { color: var(--red-text); font-weight: 700; }
 label.flabel { display: block; font-weight: 800; margin: 16px 0 6px; font-size: 1.15rem; }
 video.scanner { width: 100%; border-radius: var(--radius); background: #000; margin: 12px 0; }
 .hidden { display: none !important; }
@@ -120,7 +129,7 @@ video.scanner { width: 100%; border-radius: var(--radius); background: #000; mar
 .verdict .vtitle { font-size: 1.6rem; font-weight: 900; display: block; margin: 8px 0; }
 .verdict-yes { background: var(--green-bg); border-color: var(--green); }
 .verdict-no { background: var(--red-bg); border-color: var(--red); }
-.verdict-check { background: var(--amber-bg); border-color: var(--orange); }
+.verdict-check { background: var(--amber-bg); border-color: #9A5B00; }
 
 /* lists */
 ul.checklist { list-style: none; padding: 0; margin: 8px 0; }
@@ -166,6 +175,9 @@ ul.no li::before { content: "🚫"; }
     --red-bg: #3E211D;
     --amber-bg: #3A2C12;
     --sub-ink: #B7C2B9;
+    --red-text: #F0938C;
+    --focus: #F59C2E;
+    --row-border: #6B9577;
   }
   .card { box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .topbar { border-bottom-color: #3FA463; }
@@ -174,7 +186,7 @@ ul.no li::before { content: "🚫"; }
   .btn .sub { color: #EDE6D6; }
   .btn-primary { background: var(--green); color: #FFFFFF; }
   .btn-primary .sub { color: #FBEED0; }
-  .row-btn { background: var(--card); border-color: #4A6B52; color: #FFFFFF; }
+  .row-btn { background: var(--card); border-color: var(--row-border); color: #FFFFFF; }
   a.row-btn, button.row-btn { color: #FFFFFF; }
   .row-btn .chev { color: #8FD0A8; }
   .state-card { border-color: #3FA463; }
@@ -186,6 +198,7 @@ ul.no li::before { content: "🚫"; }
   input.code { background: var(--card); color: var(--ink); border-color: #3FA463; }
   .verdict-yes { border-color: #3FA463; }
   .verdict-no { border-color: #E0655E; }
+  .verdict-check { border-color: #F5C877; }
   ul.checklist li { border-bottom-color: #33413A; }
   .chip { border-color: #3FA463; }
   .badge-yes { color: #8FD0A8; border-color: #3FA463; }
