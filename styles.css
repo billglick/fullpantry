@@ -13,6 +13,7 @@
   --green-bg: #E4F2E9;
   --amber-bg: #FDF0DA;
   --card: #FFFFFF;
+  --sub-ink: #4d565b;
   --radius: 16px;
 }
 * { box-sizing: border-box; }
@@ -51,7 +52,7 @@ h2 { font-size: 1.35rem; font-weight: 800; margin: 20px 0 8px; }
 p { margin: 8px 0; }
 .big { font-size: 1.25rem; }
 .small { font-size: 0.95rem; }
-.muted { color: #4d565b; }
+.muted { color: var(--sub-ink); }
 .center { text-align: center; }
 
 /* buttons */
@@ -64,9 +65,9 @@ p { margin: 8px 0; }
   margin: 12px 0; text-decoration: none;
 }
 .btn .icon { font-size: 1.8rem; line-height: 1; }
-.btn .sub { display: block; font-size: 1rem; font-weight: 700; color: #4d565b; }
+.btn .sub { display: block; font-size: 1rem; font-weight: 700; color: var(--sub-ink); }
 .btn-primary { background: var(--green); color: #fff; }
-.btn-primary .sub { color: var(--cream); }
+.btn-primary .sub { color: #FBEED0; }
 .btn:active { transform: scale(0.99); }
 .btn-small { min-height: 52px; font-size: 1.1rem; padding: 10px 14px; }
 button:focus-visible, a:focus-visible, input:focus-visible {
@@ -140,7 +141,7 @@ ul.no li::before { content: "🚫"; }
   border: 2px solid var(--red); border-radius: 12px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
 
 /* footer */
-.foot { padding-top: 8px; padding-bottom: 28px; font-size: 0.9rem; color: #4d565b; }
+.foot { padding-top: 8px; padding-bottom: 28px; font-size: 0.9rem; color: var(--sub-ink); }
 .foot p { margin: 6px 0; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -155,18 +156,17 @@ ul.no li::before { content: "🚫"; }
   :root {
     --cream: #1D2B21;
     --cream-bg: #131F17;
-    --card: #223128;
+    --card: #26382C;
     --ink: #F2EAD6;
     --green-bg: #1B3524;
     --red-bg: #3E211D;
     --amber-bg: #3A2C12;
+    --sub-ink: #B7C2B9;
   }
   .card { box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .topbar { border-bottom-color: #3FA463; }
-  .muted, .foot { color: #A9B4AB; }
   .btn { background: var(--card); border-color: #3FA463; }
-  .btn:not(.btn-primary) .sub { color: #A9B4AB; }
-  .row-btn { background: var(--card); border-color: #3A4F3E; }
+  .row-btn { background: var(--card); border-color: #4A6B52; }
   .row-btn .chev { color: #8FD0A8; }
   .state-card { border-color: #3FA463; }
   .lang-toggle { border-color: #3FA463; }

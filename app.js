@@ -282,6 +282,9 @@ function route() {
   if (!stateCode && parts[0] !== "state") return renderState(true);
   if (parts.length === 0) return renderHome();
   if (parts[0] === "state") return renderState(false);
+  /* States without barcode details (Tier 2) get no Check option at all
+     (Bill, 2026-12-12) — the route bounces home. */
+  if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
   if (parts[0] === "browse" && parts[1] != null) return renderGroupItems(+parts[1]);
@@ -310,7 +313,7 @@ function renderHome() {
       <p class="small muted" style="margin:4px 0 0">${esc(t(st.noteKey))}</p>
       <a class="btn btn-small" href="#/state" style="margin-bottom:0">🔄 ${esc(t("change"))}</a>
     </div>
-    <a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>
+    ${st.tier === 1 ? `<a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
   detectedOnce = false; prefs.detected = false; savePrefs();
@@ -323,7 +326,7 @@ function renderState(firstRun) {
     const st = STATES[code];
     return `<button type="button" class="row-btn state-card" data-state="${code}" ${code === stateCode ? 'aria-current="true"' : ""}>
       <span class="icon" aria-hidden="true">📍</span>
-      <span>${esc(st.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:#4d565b">${esc(t(st.noteKey))}</span></span>
+      <span>${esc(st.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:var(--sub-ink)">${esc(t(st.noteKey))}</span></span>
     </button>`;
   }).join("");
   view.innerHTML = `
@@ -497,7 +500,7 @@ async function renderCheckTypes(fromCheck) {
     g.items.forEach((it, ii) => {
       rows.push(`<button type="button" class="row-btn" data-item="${gi}/${ii}">
         <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
-        <span>${esc(it.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:#4d565b">${esc(gname(g))}</span></span>
+        <span>${esc(it.name)}<span class="sub" style="display:block;font-size:.95rem;font-weight:700;color:var(--sub-ink)">${esc(gname(g))}</span></span>
         <span class="chev" aria-hidden="true">›</span></button>`);
     });
   });
@@ -626,7 +629,7 @@ function renderCart() {
       </div>`).join("")}
     <div class="card"><p style="margin:0">ℹ️ ${esc(t("cartNote"))}</p></div>
     ${n > 0 ? `<button type="button" class="btn" id="clear-cart">🗑️ ${esc(t("clearCart"))}</button>` : ""}
-    <a class="btn btn-primary" href="#/check">📷 ${esc(t("checkItem"))}</a>`;
+    ${STATES[stateCode].tier === 1 ? `<a class="btn btn-primary" href="#/check">📷 ${esc(t("checkItem"))}</a>` : ""}`;
   view.querySelectorAll("[data-remove]").forEach((b) =>
     b.addEventListener("click", () => {
       cart = cart.filter((c) => c.id !== b.getAttribute("data-remove"));
