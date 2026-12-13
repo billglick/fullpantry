@@ -169,7 +169,27 @@ const STR = {
     screenWhyCat: "WIC is for pregnant people, new parents, babies, and children under 5. No one in your home fits those groups right now.",
     screenWhyRisk: "The clinic also checks health and nutrition needs at your visit.",
     findClinic: "Find a WIC clinic",
-    startOver: "Start over"
+    startOver: "Start over",
+    saveTitle: "Save Covered Cart to your home screen",
+    saveBenefit: "Open it like an app — it works in the store, even with no signal.",
+    saveBtn: "Save the app",
+    saveHowBtn: "Show me how",
+    saveClose: "Close",
+    saveLink: "Save to home screen",
+    saveStepsTitle: "How to save Covered Cart",
+    saveAlready: "Covered Cart is already saved on this phone.",
+    iosStep1: "Tap the Share button",
+    iosStep1Sub: "It is at the bottom of the Safari screen.",
+    iosStep2: "Tap “Add to Home Screen”",
+    iosStep2Sub: "You may need to scroll down in the list to see it.",
+    iosStep3: "Tap “Add”",
+    iosStep3Sub: "Covered Cart will sit on your home screen, like an app.",
+    andStep1: "Tap the menu button (⋮)",
+    andStep1Sub: "It is at the top right of Chrome.",
+    andStep2: "Tap “Install app”",
+    andStep2Sub: "It may also say “Add to Home screen”.",
+    andStep3: "Tap “Install”",
+    saveDesktopNote: "In Chrome or Edge, click the install icon in the address bar to save Covered Cart as an app."
   },
   es: {
     tagline: "Sepa qué puede comprar con WIC, antes de pagar.",
@@ -336,7 +356,27 @@ const STR = {
     screenWhyCat: "WIC es para personas embarazadas, padres nuevos, bebés y niños menores de 5 años. Nadie en su casa está en esos grupos ahora.",
     screenWhyRisk: "La clínica también revisa la salud y la nutrición en su visita.",
     findClinic: "Buscar una clínica de WIC",
-    startOver: "Empezar de nuevo"
+    startOver: "Empezar de nuevo",
+    saveTitle: "Guarde Covered Cart en su pantalla de inicio",
+    saveBenefit: "Ábralo como una aplicación — funciona en la tienda, incluso sin señal.",
+    saveBtn: "Guardar la aplicación",
+    saveHowBtn: "Muéstrame cómo",
+    saveClose: "Cerrar",
+    saveLink: "Guardar en la pantalla de inicio",
+    saveStepsTitle: "Cómo guardar Covered Cart",
+    saveAlready: "Covered Cart ya está guardado en este teléfono.",
+    iosStep1: "Toque el botón Compartir",
+    iosStep1Sub: "Está en la parte de abajo de la pantalla de Safari.",
+    iosStep2: "Toque «Agregar a la pantalla de inicio»",
+    iosStep2Sub: "Puede que tenga que bajar en la lista para verlo.",
+    iosStep3: "Toque «Agregar»",
+    iosStep3Sub: "Covered Cart quedará en su pantalla de inicio, como una aplicación.",
+    andStep1: "Toque el botón de menú (⋮)",
+    andStep1Sub: "Está arriba a la derecha en Chrome.",
+    andStep2: "Toque «Instalar aplicación»",
+    andStep2Sub: "También puede decir «Agregar a la pantalla principal».",
+    andStep3: "Toque «Instalar»",
+    saveDesktopNote: "En Chrome o Edge, haga clic en el icono de instalar en la barra de direcciones para guardar Covered Cart como una aplicación."
   }
 };
 
@@ -388,7 +428,7 @@ function loadPrefs() {
   } catch (e) { /* fall through to migration */ }
   const p = {};
   try {
-    for (const k of ["lang", "state", "detected", "store"]) {
+    for (const k of ["lang", "state", "detected", "store", "saveDismissed", "installed"]) {
       const v = localStorage.getItem("fp_" + k);
       if (v !== null) p[k] = JSON.parse(v);
     }
@@ -440,13 +480,14 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.25";
+const APP_VERSION = "v0.1.26";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION;
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
+  document.getElementById("foot-save").textContent = "📲 " + t("saveLink");
   document.getElementById("foot-data").textContent =
     stateCode && STATES[stateCode]
       ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
@@ -455,6 +496,10 @@ function setChrome() {
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
+document.getElementById("foot-save").addEventListener("click", () => {
+  if ((location.hash || "") === "#/save") route();
+  else location.hash = "#/save";
+});
 
 /* ------------------------------------------------------------- data */
 async function loadBrowse(code) {
@@ -534,6 +579,7 @@ function route() {
   if (parts[0] === "helpers") return renderHelpers();
   if (parts[0] === "helper" && parts[1]) return renderHelper(parts[1]);
   if (parts[0] === "screen") return renderScreen();
+  if (parts[0] === "save") return renderSave();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -573,8 +619,10 @@ function renderHome() {
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
     <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">🧮</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
-    <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>`;
+    <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
+    <div id="save-slot">${saveCardHtml()}</div>`;
   detectedOnce = false; prefs.detected = false; savePrefs();
+  wireSaveCard();
   focusTitle();
 }
 
@@ -1628,6 +1676,140 @@ function renderCart() {
   if (clearBtn) clearBtn.addEventListener("click", () => {
     if (window.confirm(t("clearConfirm"))) { cart = []; saveCart(); renderCart(); }
   });
+  focusTitle();
+}
+
+/* ------------------------------------------- save to home screen (v0.1.26)
+   A slim card low on the home screen invites shoppers to save Covered
+   Cart like an app. Android/Chrome get a real install button through
+   beforeinstallprompt; iOS Safari (no prompt API) gets three pictured
+   steps. The card never appears when the app is already installed, and
+   dismissing it once (✕) is remembered in the settings cookie — it never
+   nags again. The footer link reopens the same instructions any time. */
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  /* If the home card is already on screen with a "Show me how" button,
+     upgrade the button to the real install button. */
+  const btn = document.getElementById("save-action");
+  if (btn && !deferredInstallPromptUsed) btn.textContent = "📲 " + t("saveBtn");
+  /* On the instructions view, re-render so the real button appears. */
+  if ((location.hash || "") === "#/save" && !prefs.installed) renderSave();
+});
+let deferredInstallPromptUsed = false;
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  prefs.installed = true;
+  savePrefs();
+  const slot = document.getElementById("save-slot");
+  if (slot) slot.innerHTML = "";
+});
+
+function isStandalone() {
+  return (typeof window.matchMedia === "function" &&
+          window.matchMedia("(display-mode: standalone)").matches) ||
+         window.navigator.standalone === true;
+}
+function isIOSDevice() {
+  const ua = navigator.userAgent || "";
+  return /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function isAndroidDevice() {
+  return /android/i.test(navigator.userAgent || "");
+}
+function saveCardShouldShow() {
+  if (isStandalone()) return false;      // already running installed
+  if (prefs.installed) return false;     // installed earlier
+  if (prefs.saveDismissed) return false; // ✕ tapped once — never nag again
+  return true;
+}
+
+const SHARE_GLYPH = `<svg class="share-glyph" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4"/><path d="M7.5 8L12 3.5L16.5 8"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>`;
+
+function saveStepsHtml() {
+  if (isIOSDevice()) {
+    return `<ol class="save-list">
+      <li><strong>${SHARE_GLYPH}${esc(t("iosStep1"))}</strong><span class="step-sub">${esc(t("iosStep1Sub"))}</span></li>
+      <li><strong>${esc(t("iosStep2"))}</strong><span class="step-sub">${esc(t("iosStep2Sub"))}</span></li>
+      <li><strong>${esc(t("iosStep3"))}</strong><span class="step-sub">${esc(t("iosStep3Sub"))}</span></li>
+    </ol>`;
+  }
+  if (isAndroidDevice()) {
+    return `<ol class="save-list">
+      <li><strong>${esc(t("andStep1"))}</strong><span class="step-sub">${esc(t("andStep1Sub"))}</span></li>
+      <li><strong>${esc(t("andStep2"))}</strong><span class="step-sub">${esc(t("andStep2Sub"))}</span></li>
+      <li><strong>${esc(t("andStep3"))}</strong><span class="step-sub">${esc(t("iosStep3Sub"))}</span></li>
+    </ol>`;
+  }
+  return `<p class="big">${esc(t("saveDesktopNote"))}</p>`;
+}
+
+async function promptInstall() {
+  if (!deferredInstallPrompt) return;
+  const prompt = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  deferredInstallPromptUsed = true;
+  prompt.prompt();
+  let outcome = "dismissed";
+  try { outcome = (await prompt.userChoice).outcome; } catch (e) { /* keep dismissed */ }
+  if (outcome === "accepted") {
+    prefs.installed = true;
+    savePrefs();
+    const slot = document.getElementById("save-slot");
+    if (slot) slot.innerHTML = "";
+    if ((location.hash || "") === "#/save") renderSave();
+  } else {
+    const btn = document.getElementById("save-action");
+    if (btn) btn.textContent = "📲 " + t("saveHowBtn");
+    const viewBtn = document.getElementById("save-view-btn");
+    if (viewBtn) viewBtn.remove();
+  }
+}
+
+function saveCardHtml() {
+  if (!saveCardShouldShow()) return "";
+  return `
+  <div class="card save-card" id="save-card">
+    <button type="button" class="save-close" id="save-close" aria-label="${esc(t("saveClose"))}">✕</button>
+    <h2 class="save-title">📲 ${esc(t("saveTitle"))}</h2>
+    <p>${esc(t("saveBenefit"))}</p>
+    <button type="button" class="btn btn-primary" id="save-action">📲 ${esc(deferredInstallPrompt ? t("saveBtn") : t("saveHowBtn"))}</button>
+    <div class="save-steps" id="save-steps" hidden></div>
+  </div>`;
+}
+function wireSaveCard() {
+  const close = document.getElementById("save-close");
+  if (close) close.addEventListener("click", () => {
+    prefs.saveDismissed = true;
+    savePrefs();
+    const card = document.getElementById("save-card");
+    if (card) card.remove();
+  });
+  const action = document.getElementById("save-action");
+  if (action) action.addEventListener("click", async () => {
+    if (deferredInstallPrompt) { await promptInstall(); return; }
+    const steps = document.getElementById("save-steps");
+    if (!steps) return;
+    if (steps.hidden) { steps.innerHTML = saveStepsHtml(); steps.hidden = false; }
+    else steps.hidden = true;
+  });
+}
+
+/* The footer link lands here — the same instructions, any time, even
+   after the home card was dismissed. */
+function renderSave() {
+  const already = isStandalone() || prefs.installed;
+  view.innerHTML = `
+    <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
+    <h1>📲 ${esc(t("saveStepsTitle"))}</h1>
+    ${already ? `<p class="big">${esc(t("saveAlready"))}</p>` : `
+    <p class="big">${esc(t("saveBenefit"))}</p>
+    ${deferredInstallPrompt ? `<button type="button" class="btn btn-primary" id="save-view-btn">📲 ${esc(t("saveBtn"))}</button>` : ""}
+    <div class="save-steps">${saveStepsHtml()}</div>`}`;
+  const b = document.getElementById("save-view-btn");
+  if (b) b.addEventListener("click", promptInstall);
   focusTitle();
 }
 

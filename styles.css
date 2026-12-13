@@ -300,8 +300,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .opt-row[aria-pressed="true"] { background: var(--green-bg); border-color: #3FA463; }
 }
 
-/* Search (v0.1.17) */
-.fld input[type="text"] {
+/* Search (v0.1.17) */.fld input[type="text"] {
   width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1rem;
   padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px;
   background: var(--card); color: var(--ink);
@@ -314,3 +313,25 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   font: inherit; text-align: left; cursor: pointer; text-decoration: none;
 }
 .result-row:last-child { border-bottom: 0; }
+
+/* Save to home screen (v0.1.26) — a slim card low on the home screen.
+   Every text-bearing element names its color (the iOS link-blue rule). */
+.save-card { position: relative; }
+.save-title { margin-top: 0; padding-right: 48px; font-size: 1.3rem; }
+.save-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2.5px solid var(--green); background: var(--card); color: var(--green-dark);
+  font: inherit; font-size: 1.15rem; font-weight: 900; line-height: 1; cursor: pointer;
+}
+.save-steps { margin-top: 14px; }
+.save-list { margin: 8px 0; padding-left: 28px; }
+.save-list li { padding: 9px 0; font-size: 1.1rem; color: var(--ink); }
+.save-list li strong { display: block; font-size: 1.22rem; font-weight: 800; color: var(--ink); }
+.save-list .step-sub { display: block; color: var(--sub-ink); font-size: 1rem; margin-top: 2px; }
+.share-glyph { color: var(--green); vertical-align: -7px; margin-right: 7px; }
+.foot-save { padding-left: 0; }
+@media (prefers-color-scheme: dark) {
+  .save-close { background: var(--card); border-color: #3FA463; color: #FFFFFF; }
+  .share-glyph { color: #8FD0A8; }
+}

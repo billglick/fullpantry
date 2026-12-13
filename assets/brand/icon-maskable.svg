@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Covered Cart app icon (maskable)">
+  <defs>
+    <clipPath id="bodyClipM">
+      <path d="M42 158 H198 L185 226 Q183 236 173 236 H67 Q57 236 55 226 Z"/>
+    </clipPath>
+  </defs>
+  <!-- Maskable: full-bleed Pantry Green, no rounded corners (the platform
+       applies its own mask). The cream mark is centered inside the
+       maskable safe zone (central 80% circle). -->
+  <rect x="0" y="0" width="512" height="512" fill="#0B6B34"/>
+  <g transform="translate(94 77) scale(1.35)">
+    <path d="M62 82 L112 130 L184 42" fill="none" stroke="#FBEED0" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="26" y="130" width="188" height="26" rx="13" fill="#FBEED0"/>
+    <path d="M42 158 H198 L185 226 Q183 236 173 236 H67 Q57 236 55 226 Z" fill="#FBEED0"/>
+    <g clip-path="url(#bodyClipM)">
+      <rect x="61" y="170" width="118" height="10" rx="5" fill="#0B6B34"/>
+      <rect x="66" y="188" width="108" height="10" rx="5" fill="#0B6B34"/>
+      <rect x="71" y="206" width="98" height="10" rx="5" fill="#0B6B34"/>
+      <rect x="40" y="222" width="160" height="16" fill="#0B6B34"/>
+    </g>
+  </g>
+</svg>

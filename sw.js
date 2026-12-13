@@ -2,7 +2,7 @@
    so fixes reach phones on the next open whenever there is signal; data
    packs and assets are stale-while-revalidate. Everything still works
    fully offline after the first visit, including in the store. */
-const CACHE = "fullpantry-v0.1.25";
+const CACHE = "fullpantry-v0.1.26";
 const PRECACHE = [
   "./",
   "index.html",
@@ -11,6 +11,11 @@ const PRECACHE = [
   "manifest.webmanifest",
   "assets/brand/app-icon.svg",
   "assets/brand/app-icon-640.png",
+  "assets/brand/icon-192.png",
+  "assets/brand/icon-512.png",
+  "assets/brand/icon-maskable-192.png",
+  "assets/brand/icon-maskable-512.png",
+  "assets/brand/apple-touch-icon.png",
   "assets/brand/lockup.svg",
   "assets/brand/lockup-dark.svg",
   "assets/brand/mark-color.svg",
