@@ -1,6 +1,8 @@
-/* Full Pantry service worker — cache-first so the whole app works offline
-   after the first visit, including in the store with no signal. */
-const CACHE = "fullpantry-v12";
+/* Full Pantry service worker — the app shell (HTML/JS/CSS) is network-first
+   so fixes reach phones on the next open whenever there is signal; data
+   packs and assets are stale-while-revalidate. Everything still works
+   fully offline after the first visit, including in the store. */
+const CACHE = "fullpantry-v13";
 const PRECACHE = [
   "./",
   "index.html",
@@ -38,12 +40,32 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  const isShell = url.origin === self.location.origin &&
+    (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") ||
+     url.pathname.endsWith("/app.js") || url.pathname.endsWith("/styles.css") ||
+     url.pathname.endsWith("/manifest.webmanifest"));
+  if (isShell) {
+    /* Network-first for the app shell: whenever there is any signal, the
+       fresh code wins; the cache is only the offline fallback. The old
+       cache-first rule for these files is what kept delivering stale code
+       to phones long after fixes were live (Bill, 2026-12-12). */
+    event.respondWith(
+      fetch(req, { cache: "no-cache" }).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
+    );
+    return;
+  }
+  /* Everything else (data packs, brand assets, fonts): serve the cache
+     instantly and refresh it in the background for next time. */
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        // Runtime-cache fonts and anything else same-origin we fetched.
-        const url = new URL(req.url);
+      const refresh = fetch(req).then((res) => {
         if (res.ok && (url.origin === self.location.origin ||
                        url.hostname.endsWith("fonts.googleapis.com") ||
                        url.hostname.endsWith("fonts.gstatic.com"))) {
@@ -51,7 +73,8 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE).then((cache) => cache.put(req, copy));
         }
         return res;
-      });
+      }).catch(() => hit);
+      return hit || refresh;
     })
   );
 });

@@ -220,7 +220,7 @@ function saveCart() { store.set("cart", cart); }
 
 const view = document.getElementById("view");
 
-const APP_VERSION = "v12";
+const APP_VERSION = "v13";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
