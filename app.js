@@ -29,6 +29,16 @@ const STR = {
     tierShort2: "food-list rules",
     searchStates: "Search states",
     noStateMatch: "No state matches your search.",
+    searchFoods: "Search Foods",
+    searchFoodsSub: "Type a food or brand name",
+    searchPlaceholder: "Example: yogurt, Cheerios, Pedialyte",
+    searchGo: "Search",
+    barcodeMatches: "From the {state} barcode list",
+    foodListMatches: "From the food list",
+    notInList: "\"{q}\" is not in the {state} barcode list.",
+    similarNames: "Similar names in the list — these are different products, check carefully:",
+    moreResults: "…and {n} more. Try a longer or more exact name.",
+    noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state} data: the exact state barcode list ({date}). It can say yes or no for a barcode.",
     dataTier2: "{state} data: the state food list ({date}). It gives rules to check, not barcodes.",
     checkTitle: "Check an Item",
@@ -105,6 +115,16 @@ const STR = {
     tierShort2: "reglas de la lista de alimentos",
     searchStates: "Buscar estados",
     noStateMatch: "Ningún estado coincide con su búsqueda.",
+    searchFoods: "Buscar alimentos",
+    searchFoodsSub: "Escriba un alimento o una marca",
+    searchPlaceholder: "Ejemplo: yogur, Cheerios, Pedialyte",
+    searchGo: "Buscar",
+    barcodeMatches: "De la lista de códigos de barras de {state}",
+    foodListMatches: "De la lista de alimentos",
+    notInList: "\"{q}\" no está en la lista de códigos de barras de {state}.",
+    similarNames: "Nombres parecidos en la lista — son productos diferentes, revise bien:",
+    moreResults: "…y {n} más. Pruebe un nombre más largo o exacto.",
+    noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista exacta de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
     dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
     checkTitle: "Revisar un producto",
@@ -258,7 +278,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.16";
+const APP_VERSION = "v0.1.17";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -342,6 +362,7 @@ function route() {
   if (parts[0] === "state") return renderState(false);
   /* States without barcode details (Tier 2) get no Check option at all
      (Bill, 2026-12-12) — the route bounces home. */
+  if (parts[0] === "search") return renderSearch();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -374,7 +395,8 @@ function renderHome() {
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </a>
-    ${st.tier === 1 ? `<a class="btn btn-primary" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
+    <a class="btn btn-primary" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
+    ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
   detectedOnce = false; prefs.detected = false; savePrefs();
@@ -485,6 +507,12 @@ function renderCheck() {
     e.preventDefault();
     runILCheck(document.getElementById("code-input").value);
   });
+  if (pendingCode) {
+    const code = pendingCode;
+    pendingCode = null;
+    document.getElementById("code-input").value = code;
+    runILCheck(code);
+  }
   focusTitle();
 }
 
@@ -596,6 +624,137 @@ async function renderCheckTypes(fromCheck) {
   focusTitle();
 }
 
+/* ------------------------------------------------------------- search */
+let pendingCode = null;   // set when a search result sends the user to Check
+
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function renderSearch() {
+  const st = STATES[stateCode];
+  view.innerHTML = `
+    <h1>${esc(t("searchFoods"))} — ${esc(st.name)}</h1>
+    <form id="search-form" novalidate>
+      <label class="fld"><span>${esc(t("searchFoods"))}</span>
+        <input type="text" id="search-input" autocomplete="off" placeholder="${esc(t("searchPlaceholder"))}"></label>
+      <button type="submit" class="btn btn-primary">🔍 ${esc(t("searchGo"))}</button>
+    </form>
+    <div id="search-results" aria-live="polite"></div>`;
+  document.getElementById("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runSearch(document.getElementById("search-input").value.trim());
+  });
+  focusTitle();
+  const input = document.getElementById("search-input");
+  if (input) input.focus();
+}
+
+function resultRow(r) {
+  const cat = lang === "es" && r.catEs ? r.catEs : r.cat;
+  const parts = cat.split("||");
+  const label = parts[1] ? parts[0] + " • " + parts[1] : parts[0];
+  return `<button type="button" class="result-row" data-code="${esc(r.code)}">
+    <span class="state-name">${esc(r.desc)}</span>
+    <span class="small muted">${esc(label)}</span>
+  </button>`;
+}
+
+async function runSearch(q) {
+  const box = document.getElementById("search-results");
+  if (!box) return;
+  if (!q) { box.innerHTML = ""; return; }
+  const st = STATES[stateCode];
+  const ql = q.toLowerCase();
+  let html = "";
+  if (st.tier === 1) {
+    let pack = null;
+    try { pack = await loadApl(); } catch (e) { /* barcode section skipped */ }
+    if (pack) {
+      const entries = Object.entries(pack.codes);
+      const exact = [];
+      for (const [code, v] of entries) {
+        if (v[0].toLowerCase().includes(ql)) {
+          exact.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+        }
+      }
+      if (exact.length) {
+        html += `<h2>${esc(t("barcodeMatches", { state: st.name }))}</h2><div class="state-list">`;
+        html += exact.slice(0, 25).map(resultRow).join("");
+        html += `</div>`;
+        if (exact.length > 25) html += `<p class="small muted">${esc(t("moreResults", { n: exact.length - 25 }))}</p>`;
+      } else {
+        html += `<p class="big">🚫 ${esc(t("notInList", { q, state: st.name }))}</p>`;
+        const maxD = ql.length >= 7 ? 2 : 1;
+        const similar = [];
+        for (const [code, v] of entries) {
+          const words = v[0].toLowerCase().split(/[^a-z0-9]+/);
+          const isSimilar = (w) => {
+            if (w.length < 4) return false;
+            let p = 0;
+            while (p < w.length && p < ql.length && w[p] === ql[p]) p++;
+            return p >= 5 || lev(w, ql, maxD) <= maxD;
+          };
+          if (words.some(isSimilar)) {
+            similar.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+          }
+          if (similar.length >= 40) break;
+        }
+        if (similar.length) {
+          html += `<h2>${esc(t("similarNames"))}</h2><div class="state-list">`;
+          html += similar.slice(0, 10).map(resultRow).join("");
+          html += `</div>`;
+        }
+      }
+    }
+  }
+  let pack2 = null;
+  try { pack2 = await loadBrowse(stateCode); } catch (e) { /* food-list section skipped */ }
+  if (pack2) {
+    const hits = [];
+    pack2.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
+      let score = 0;
+      const name = (it.name + " " + (it.nameEs || "")).toLowerCase();
+      if (name.includes(ql)) score = 3;
+      else if ((it.brands || []).some((b) => b.toLowerCase().includes(ql))) score = 2;
+      else if ((it.plainGuidance + " " + (it.allowed || []).join(" ")).toLowerCase().includes(ql)) score = 1;
+      if (score) hits.push({ gi, ii, it, g, score });
+    }));
+    hits.sort((a, b) => b.score - a.score);
+    if (hits.length) {
+      html += `<h2>${esc(t("foodListMatches"))}</h2><div class="state-list">`;
+      html += hits.slice(0, 15).map((h) => `
+        <a class="result-row" href="#/item/${h.gi}/${h.ii}/search">
+          <span class="state-name">${esc(iname(h.it))}</span>
+          <span class="small muted">${esc(gname(h.g))}</span>
+        </a>`).join("");
+      html += `</div>`;
+    }
+  }
+  if (!html) html = `<p class="big">${esc(t("noSearchResults", { q, state: st.name }))}</p>`;
+  box.innerHTML = html;
+  box.querySelectorAll("[data-code]").forEach((r) =>
+    r.addEventListener("click", () => goCheckWithCode(r.getAttribute("data-code"))));
+}
+
+function goCheckWithCode(code) {
+  pendingCode = code;
+  if ((location.hash || "") === "#/check") route();
+  else location.hash = "#/check";
+}
+
 /* ------------------------------------------------------------- browse */
 async function renderBrowse() {
   const st = STATES[stateCode];
@@ -659,6 +818,7 @@ async function renderItem(gi, ii, from) {
   const allowed = esList(it, "allowedEs", "allowed");
   const notAllowed = esList(it, "notAllowedEs", "notAllowed");
   const backHref = from === "check" ? "#/check"
+    : from === "search" ? "#/search"
     : (g.items.length === 1 ? "#/browse" : `#/browse/${gi}`);
   view.innerHTML = `
     <a class="link-btn" href="${backHref}">${esc(t("back"))}</a>
