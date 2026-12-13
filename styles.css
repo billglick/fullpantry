@@ -85,6 +85,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: var(--ink); text-decoration: none;
   background: #fff; border: 2px solid #d8cfba; border-radius: var(--radius); cursor: pointer;
 }
+a.row-btn, button.row-btn { color: var(--ink); }
 .row-btn .icon { font-size: 1.6rem; }
 .row-btn .chev { margin-left: auto; color: var(--green); font-weight: 900; }
 .state-card { border-color: var(--green); }
@@ -174,6 +175,7 @@ ul.no li::before { content: "🚫"; }
   .btn-primary { background: var(--green); color: #FFFFFF; }
   .btn-primary .sub { color: #FBEED0; }
   .row-btn { background: var(--card); border-color: #4A6B52; color: #FFFFFF; }
+  a.row-btn, button.row-btn { color: #FFFFFF; }
   .row-btn .chev { color: #8FD0A8; }
   .state-card { border-color: #3FA463; }
   .lang-toggle { border-color: #3FA463; }

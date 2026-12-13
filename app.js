@@ -220,8 +220,10 @@ function saveCart() { store.set("cart", cart); }
 
 const view = document.getElementById("view");
 
+const APP_VERSION = "v11";
 function setChrome() {
   document.documentElement.lang = lang;
+  document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
