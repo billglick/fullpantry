@@ -223,7 +223,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.13";
+const APP_VERSION = "v0.1.14";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -260,12 +260,20 @@ function lookupIL(pack, raw) {
   const hit = pack.codes[normalizeCode(raw)];
   if (!hit) return null;
   const pair = pack.cats[hit[1]].split("||");
-  return { description: hit[0], category: pair[0], subcategory: pair[1] };
+  const pairEs = pack.catsEs ? pack.catsEs[hit[1]].split("||") : pair;
+  return { description: hit[0], category: pair[0], subcategory: pair[1],
+           categoryEs: pairEs[0], subcategoryEs: pairEs[1] };
 }
 
 /* ------------------------------------------------------------- icons */
 function gname(g) { return lang === "es" && g.nameEs ? g.nameEs : g.name; }
 function iname(it) { return lang === "es" && it.nameEs ? it.nameEs : it.name; }
+function esField(it, esKey, key) { return lang === "es" && it[esKey] ? it[esKey] : it[key]; }
+function esList(it, esKey, key) {
+  const en = it[key] || [];
+  if (lang !== "es" || !it[esKey]) return en;
+  return en.map((a, i) => it[esKey][i] || a);
+}
 function groupIcon(name) {
   const n = String(name).toLowerCase();
   if (n.includes("infant") || n.includes("baby")) return "👶";
@@ -466,7 +474,7 @@ async function runILCheck(raw) {
         <span class="vicon" aria-hidden="true">✅</span>
         <span class="vtitle">${esc(t("yesTitle"))}</span>
         <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
-        <p style="margin:4px 0">${esc(hit.category)} • ${esc(hit.subcategory)}</p>
+        <p style="margin:4px 0">${esc(lang === "es" ? hit.categoryEs : hit.category)} • ${esc(lang === "es" ? hit.subcategoryEs : hit.subcategory)}</p>
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: "Illinois", date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
       ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}`;
@@ -581,6 +589,10 @@ async function renderItem(gi, ii, from) {
   const g = pack.groups[gi];
   const it = g && g.items[ii];
   if (!it) return renderBrowse();
+  const guidance = esField(it, "guidanceEs", "plainGuidance");
+  const sizes = esField(it, "sizesEs", "sizes");
+  const allowed = esList(it, "allowedEs", "allowed");
+  const notAllowed = esList(it, "notAllowedEs", "notAllowed");
   const backHref = from === "check" ? "#/check"
     : (g.items.length === 1 ? "#/browse" : `#/browse/${gi}`);
   view.innerHTML = `
@@ -588,14 +600,14 @@ async function renderItem(gi, ii, from) {
     <h1>${groupIcon(g.name)} ${esc(iname(it))}</h1>
     <p><span class="badge badge-check">⚠️ ${esc(t("selfCheckBadge"))}</span></p>
     <div class="card">
-      <p class="big" style="margin-top:0">${esc(it.plainGuidance)}</p>
-      ${it.sizes ? `<h2>📏 ${esc(t("sizesTitle"))}</h2><p>${esc(it.sizes)}</p>` : ""}
-      ${it.allowed && it.allowed.length ? `<h2>✅ ${esc(t("youCanBuyIf"))}</h2>
-        <ul class="checklist yes">${it.allowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+      <p class="big" style="margin-top:0">${esc(guidance)}</p>
+      ${sizes ? `<h2>📏 ${esc(t("sizesTitle"))}</h2><p>${esc(sizes)}</p>` : ""}
+      ${allowed.length ? `<h2>✅ ${esc(t("youCanBuyIf"))}</h2>
+        <ul class="checklist yes">${allowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
       ${it.brands && it.brands.length ? `<h2>🏷️ ${esc(t("brandsTitle"))}</h2>
         <div class="chips">${it.brands.map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</div>` : ""}
-      ${it.notAllowed && it.notAllowed.length ? `<h2>🚫 ${esc(t("notAllowed"))}</h2>
-        <ul class="checklist no">${it.notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+      ${notAllowed.length ? `<h2>🚫 ${esc(t("notAllowed"))}</h2>
+        <ul class="checklist no">${notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
     </div>
     ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>` : ""}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>
