@@ -165,12 +165,16 @@ ul.no li::before { content: "🚫"; }
   }
   .card { box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .topbar { border-bottom-color: #3FA463; }
-  .btn { background: var(--card); border-color: #3FA463; }
-  .row-btn { background: var(--card); border-color: #4A6B52; }
+  /* Button words are plain white in dark mode (Bill, 2026-12-12). */
+  .btn { background: var(--card); border-color: #3FA463; color: #FFFFFF; }
+  .btn .sub { color: #EDE6D6; }
+  .btn-primary { background: var(--green); color: #FFFFFF; }
+  .btn-primary .sub { color: #FBEED0; }
+  .row-btn { background: var(--card); border-color: #4A6B52; color: #FFFFFF; }
   .row-btn .chev { color: #8FD0A8; }
   .state-card { border-color: #3FA463; }
   .lang-toggle { border-color: #3FA463; }
-  .lang-toggle button { background: var(--card); color: #8FD0A8; }
+  .lang-toggle button { background: var(--card); color: #FFFFFF; }
   .lang-toggle button[aria-pressed="true"] { background: var(--green); color: #fff; }
   .link-btn { color: #8FD0A8; }
   .banner { border-color: #3FA463; }
