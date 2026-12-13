@@ -220,7 +220,10 @@ function saveCart() { store.set("cart", cart); }
 
 const view = document.getElementById("view");
 
-const APP_VERSION = "v14";
+/* Semantic versioning (Bill, 2026-12-12): for now only the patch number
+   moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
+   onto the patch position. */
+const APP_VERSION = "v0.1.13";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
