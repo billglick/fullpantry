@@ -103,7 +103,73 @@ const STR = {
     dataIL: "Illinois list: October 14, 2026",
     dataIN: "Indiana food list: Food Card v1.4 (2024)",
     dataWI: "Wisconsin food list: Shopping Guide (April 2026)",
-    home: "Home"
+    home: "Home",
+    sizeRule: "Size rule:",
+    helpersTitle: "Buying Helpers",
+    helpersSub: "Little tools that do the math at the store.",
+    helpersLinkSub: "Little tools that do the math",
+    produceHelper: "Fruit & Veggie Money Helper",
+    produceHelperSub: "See how much produce your dollars can buy",
+    cerealHelper: "Cereal Ounces Helper",
+    cerealHelperSub: "Add up your cereal boxes in ounces",
+    grainsHelper: "Bread & Grains Ounces Helper",
+    grainsHelperSub: "Add up bread and grain packages in ounces",
+    helperForItem: "Buying Helper for this food",
+    produceMoneyQ: "How much fruit & veggie money do you have?",
+    producePriceQ: "What is the price?",
+    perPound: "Price is per pound",
+    perEach: "Price is for each one",
+    moneyPh: "Type the dollars",
+    pricePh: "Type the price",
+    typeBoth: "Type your money and the price to see the answer.",
+    youCanBuyLb: "You can buy about {n} lb",
+    youCanBuyEach: "You can buy about {n} of them",
+    costLineLb: "1 lb costs {a} · 2 lb cost {b} · 3 lb cost {c}",
+    costLineEach: "1 costs {a} · 2 cost {b} · 3 cost {c}",
+    cerealRuleLine: "{state}'s food list says you can get up to {n} oz of cereal in all.",
+    grainsIntro: "Your WIC list shows how many ounces of bread and grains you can get. Type that number here, then add the packages you pick.",
+    grainsTargetQ: "Ounces on your WIC list",
+    targetPh: "Type the ounces",
+    boxSizeQ: "Box size in ounces",
+    packageSizeQ: "Package size in ounces",
+    ozPh: "Ounces",
+    addBox: "＋ Add another box",
+    addPkg: "＋ Add another package",
+    totalSoFar: "So far: {n} oz",
+    ozLeft: "You have {n} oz left.",
+    ozOver: "That is {n} oz over. WIC pays for up to {total} oz.",
+    ozExact: "That is exactly {total} oz. Perfect.",
+    typeTarget: "Type the ounces from your WIC list to see what is left.",
+    screenLink: "New to WIC? See if you may qualify",
+    screenTitle: "See if you may qualify for WIC",
+    screenIntro: "Answer a few questions. This is a quick check, not the official answer.",
+    sq1: "Who is in your home?",
+    sq1a: "Someone is pregnant",
+    sq1b: "A baby under age 1",
+    sq1c: "A child under age 5",
+    sq1d: "Someone who had a baby in the last year, or is breastfeeding",
+    sq1e: "None of these",
+    nextBtn: "Next",
+    pickOne: "Tap one to answer.",
+    sq2: "Does anyone in your home get food stamps (SNAP), Medicaid, or cash aid (TANF)?",
+    yesWord: "Yes",
+    noWord: "No",
+    sq3: "How many people are in your home?",
+    sq3note: "Count everyone who lives and eats with you. If someone is pregnant, count each baby they are expecting, too.",
+    moreThan8: "More than 8",
+    sq4: "About how much money does your home get in one month, before taxes?",
+    bandUpTo: "Up to {amt} a month",
+    bandMid: "{lo} to {hi} a month",
+    bandOver: "More than {amt} a month",
+    verdictProbably: "You will probably qualify",
+    verdictMaybe: "You might qualify — it's close",
+    verdictProbablyNot: "You probably won't qualify",
+    screenFinal: "The WIC clinic makes the final decision.",
+    screenWhyAdjunct: "Families on SNAP, Medicaid, or TANF meet the money rule for WIC.",
+    screenWhyCat: "WIC is for pregnant people, new parents, babies, and children under 5. No one in your home fits those groups right now.",
+    screenWhyRisk: "The clinic also checks health and nutrition needs at your visit.",
+    findClinic: "Find a WIC clinic",
+    startOver: "Start over"
   },
   es: {
     tagline: "Sepa qué puede comprar con WIC, antes de pagar.",
@@ -204,7 +270,73 @@ const STR = {
     dataIL: "Lista de Illinois: 14 de octubre de 2026",
     dataIN: "Lista de Indiana: Food Card v1.4 (2024)",
     dataWI: "Lista de Wisconsin: Shopping Guide (abril de 2026)",
-    home: "Inicio"
+    home: "Inicio",
+    sizeRule: "Regla de tamaño:",
+    helpersTitle: "Ayudas para comprar",
+    helpersSub: "Herramientas pequeñas que hacen las cuentas en la tienda.",
+    helpersLinkSub: "Herramientas pequeñas que hacen las cuentas",
+    produceHelper: "Ayuda para el dinero de frutas y verduras",
+    produceHelperSub: "Vea cuántas frutas y verduras puede comprar con su dinero",
+    cerealHelper: "Ayuda para las onzas de cereal",
+    cerealHelperSub: "Sume las onzas de sus cajas de cereal",
+    grainsHelper: "Ayuda para las onzas de pan y granos",
+    grainsHelperSub: "Sume las onzas de los paquetes de pan y granos",
+    helperForItem: "Ayuda para comprar este alimento",
+    produceMoneyQ: "¿Cuánto dinero tiene para frutas y verduras?",
+    producePriceQ: "¿Cuál es el precio?",
+    perPound: "El precio es por libra",
+    perEach: "El precio es por cada uno",
+    moneyPh: "Escriba los dólares",
+    pricePh: "Escriba el precio",
+    typeBoth: "Escriba su dinero y el precio para ver la respuesta.",
+    youCanBuyLb: "Puede comprar aproximadamente {n} lb",
+    youCanBuyEach: "Puede comprar aproximadamente {n}",
+    costLineLb: "1 lb cuesta {a} · 2 lb cuestan {b} · 3 lb cuestan {c}",
+    costLineEach: "1 cuesta {a} · 2 cuestan {b} · 3 cuestan {c}",
+    cerealRuleLine: "La lista de alimentos de {state} dice que puede llevar hasta {n} oz de cereal en total.",
+    grainsIntro: "Su lista de WIC muestra cuántas onzas de pan y granos puede llevar. Escriba ese número aquí y luego agregue los paquetes que elija.",
+    grainsTargetQ: "Onzas en su lista de WIC",
+    targetPh: "Escriba las onzas",
+    boxSizeQ: "Tamaño de la caja en onzas",
+    packageSizeQ: "Tamaño del paquete en onzas",
+    ozPh: "Onzas",
+    addBox: "＋ Agregar otra caja",
+    addPkg: "＋ Agregar otro paquete",
+    totalSoFar: "Hasta ahora: {n} oz",
+    ozLeft: "Le quedan {n} oz.",
+    ozOver: "Eso pasa por {n} oz. WIC paga hasta {total} oz.",
+    ozExact: "Eso es exactamente {total} oz. Perfecto.",
+    typeTarget: "Escriba las onzas de su lista de WIC para ver cuánto le queda.",
+    screenLink: "¿Nuevo en WIC? Vea si puede calificar",
+    screenTitle: "Vea si puede calificar para WIC",
+    screenIntro: "Responda unas preguntas. Esta es una revisión rápida, no la respuesta oficial.",
+    sq1: "¿Quiénes viven en su casa?",
+    sq1a: "Alguien está embarazada",
+    sq1b: "Un bebé menor de 1 año",
+    sq1c: "Un niño menor de 5 años",
+    sq1d: "Alguien que tuvo un bebé en el último año, o que está amamantando",
+    sq1e: "Ninguno de estos",
+    nextBtn: "Siguiente",
+    pickOne: "Toque una opción para responder.",
+    sq2: "¿Alguien en su casa recibe cupones de alimentos (SNAP), Medicaid o ayuda en efectivo (TANF)?",
+    yesWord: "Sí",
+    noWord: "No",
+    sq3: "¿Cuántas personas viven en su casa?",
+    sq3note: "Cuente a todas las personas que viven y comen con usted. Si alguien está embarazada, cuente también a cada bebé que espera.",
+    moreThan8: "Más de 8",
+    sq4: "¿Más o menos cuánto dinero recibe su casa en un mes, antes de impuestos?",
+    bandUpTo: "Hasta {amt} al mes",
+    bandMid: "De {lo} a {hi} al mes",
+    bandOver: "Más de {amt} al mes",
+    verdictProbably: "Probablemente sí califica",
+    verdictMaybe: "Puede que califique — está cerca",
+    verdictProbablyNot: "Probablemente no califica",
+    screenFinal: "La clínica de WIC toma la decisión final.",
+    screenWhyAdjunct: "Las familias con SNAP, Medicaid o TANF cumplen la regla de dinero de WIC.",
+    screenWhyCat: "WIC es para personas embarazadas, padres nuevos, bebés y niños menores de 5 años. Nadie en su casa está en esos grupos ahora.",
+    screenWhyRisk: "La clínica también revisa la salud y la nutrición en su visita.",
+    findClinic: "Buscar una clínica de WIC",
+    startOver: "Empezar de nuevo"
   }
 };
 
@@ -308,7 +440,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.24";
+const APP_VERSION = "v0.1.25";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION;
@@ -350,8 +482,12 @@ function lookupIL(pack, raw) {
   if (!hit) return null;
   const pair = pack.cats[hit[1]].split("||");
   const pairEs = pack.catsEs ? pack.catsEs[hit[1]].split("||") : pair;
+  /* catRules (built by build_data.py) is parallel to cats: the state's own
+     package-size rule for this category, or null where no rule is mapped. */
+  const rule = pack.catRules ? pack.catRules[hit[1]] : null;
   return { description: hit[0], category: pair[0], subcategory: pair[1],
-           categoryEs: pairEs[0], subcategoryEs: pairEs[1] };
+           categoryEs: pairEs[0], subcategoryEs: pairEs[1],
+           sizeRule: rule ? (lang === "es" ? rule[1] : rule[0]) : null };
 }
 
 /* ------------------------------------------------------------- icons */
@@ -387,6 +523,7 @@ function route() {
   stopScan();
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
+  if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
   if (!stateCode && parts[0] !== "state") return renderState(true);
   if (parts.length === 0) return renderHome();
   if (parts[0] === "state") return renderState(false);
@@ -394,6 +531,9 @@ function route() {
      (Bill, 2026-12-12) — the route bounces home. */
   if (parts[0] === "search") return renderSearch();
   if (parts[0] === "store") return renderStore();
+  if (parts[0] === "helpers") return renderHelpers();
+  if (parts[0] === "helper" && parts[1]) return renderHelper(parts[1]);
+  if (parts[0] === "screen") return renderScreen();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -431,7 +571,9 @@ function renderHome() {
     <a class="btn btn-primary" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
     ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
-    ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}`;
+    ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
+    <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">🧮</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>`;
   detectedOnce = false; prefs.detected = false; savePrefs();
   focusTitle();
 }
@@ -721,6 +863,7 @@ async function runILCheck(raw) {
         <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
         ${isStoreBrand(hit.description) ? `<p style="margin:4px 0">⭐ ${esc(t("storeBrandTag", { store: currentStore().name }))}</p>` : ""}
         <p style="margin:4px 0">${esc(lang === "es" ? hit.categoryEs : hit.category)} • ${esc(lang === "es" ? hit.subcategoryEs : hit.subcategory)}</p>
+        ${hit.sizeRule ? `<p class="size-rule" style="margin:4px 0">📏 ${esc(t("sizeRule"))} ${esc(hit.sizeRule)}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
       ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}`;
@@ -1005,6 +1148,344 @@ function goCheckWithCode(code) {
   else location.hash = "#/check";
 }
 
+/* ------------------------------------------------- buying helpers (v0.1.25)
+   Three small calculators, one family: "Buying Helpers". Fresh design —
+   no account, nothing stored; the math happens on the phone.
+   Availability is data-driven, per state:
+   - produce: every state — the shopper types the fruit & veggie dollars
+     from their own WIC list, so no state number is needed.
+   - cereal: ONLY where the state's own food list states a total number of
+     ounces (KY, OH, VA — each states 36 oz). Everywhere else the list
+     defers to the family's own benefit balance, so the helper hides.
+   - grains: every state — the shopper types the ounce number printed on
+     their own WIC list (the same pattern as the produce dollars). No
+     state's list states a grains total, so we never print one. */
+const CEREAL_TOTALS = { KY: 36, OH: 36, VA: 36 };
+const HELPER_META = {
+  produce: { icon: "🍎", titleKey: "produceHelper", subKey: "produceHelperSub" },
+  cereal: { icon: "🥣", titleKey: "cerealHelper", subKey: "cerealHelperSub" },
+  grains: { icon: "🍞", titleKey: "grainsHelper", subKey: "grainsHelperSub" },
+};
+function helperAvailable(kind) {
+  if (kind === "produce" || kind === "grains") return true;
+  if (kind === "cereal") return CEREAL_TOTALS[stateCode] != null;
+  return false;
+}
+function availableHelpers() {
+  return ["produce", "cereal", "grains"].filter(helperAvailable);
+}
+/* Which helper belongs with a browse item, by the item's own name. */
+function itemHelperKind(it) {
+  const n = String(it.name || "").toLowerCase();
+  if (n.includes("infant") || n.includes("baby")) return null;
+  if (n.includes("cereal")) return "cereal";
+  if ((n.includes("fruit") || n.includes("vegetable")) && !n.includes("juice")) return "produce";
+  if (["bread", "pasta", "tortilla", "rice", "oat", "grain", "bulgur", "quinoa",
+       "masa", "cornmeal", "barley", "pita", "bagel", "buns", "rolls", "muffin", "flour"]
+      .some((k) => n.includes(k))) return "grains";
+  return null;
+}
+function fmtMoney(v) {
+  return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtOz(v) {
+  return String(Math.round(v * 10) / 10);
+}
+function numVal(id) {
+  const el = document.getElementById(id);
+  const v = el ? parseFloat(String(el.value).replace(/[^0-9.]/g, "")) : NaN;
+  return isNaN(v) ? null : v;
+}
+
+/* --- produce widget (shared by the full screen and the item-page embed) */
+function produceWidgetHtml(p) {
+  return `
+  <div class="helper-widget" data-helper="produce">
+    <label class="flabel" for="${p}-money">${esc(t("produceMoneyQ"))}</label>
+    <input class="code" id="${p}-money" inputmode="decimal" autocomplete="off" placeholder="${esc(t("moneyPh"))}">
+    <label class="flabel" for="${p}-price">${esc(t("producePriceQ"))}</label>
+    <input class="code" id="${p}-price" inputmode="decimal" autocomplete="off" placeholder="${esc(t("pricePh"))}">
+    <div class="seg" role="group" aria-label="${esc(t("producePriceQ"))}">
+      <button type="button" class="seg-btn" id="${p}-per-lb" aria-pressed="true">${esc(t("perPound"))}</button>
+      <button type="button" class="seg-btn" id="${p}-per-each" aria-pressed="false">${esc(t("perEach"))}</button>
+    </div>
+    <div class="helper-out" id="${p}-out" aria-live="polite"><p class="big">${esc(t("typeBoth"))}</p></div>
+  </div>`;
+}
+function wireProduce(p) {
+  let perLb = true;
+  const out = document.getElementById(p + "-out");
+  const lbBtn = document.getElementById(p + "-per-lb");
+  const eachBtn = document.getElementById(p + "-per-each");
+  function calc() {
+    const money = numVal(p + "-money");
+    const price = numVal(p + "-price");
+    if (money == null || price == null || price <= 0 || money < 0) {
+      out.innerHTML = `<p class="big">${esc(t("typeBoth"))}</p>`;
+      return;
+    }
+    if (perLb) {
+      const lbs = money / price;
+      out.innerHTML = `<p class="helper-big">${esc(t("youCanBuyLb", { n: fmtOz(lbs) }))}</p>
+        <p class="small muted">${esc(t("costLineLb", { a: fmtMoney(price), b: fmtMoney(price * 2), c: fmtMoney(price * 3) }))}</p>`;
+    } else {
+      const count = Math.floor(money / price);
+      out.innerHTML = `<p class="helper-big">${esc(t("youCanBuyEach", { n: count }))}</p>
+        <p class="small muted">${esc(t("costLineEach", { a: fmtMoney(price), b: fmtMoney(price * 2), c: fmtMoney(price * 3) }))}</p>`;
+    }
+  }
+  ["money", "price"].forEach((k) =>
+    document.getElementById(p + "-" + k).addEventListener("input", calc));
+  lbBtn.addEventListener("click", () => {
+    perLb = true;
+    lbBtn.setAttribute("aria-pressed", "true");
+    eachBtn.setAttribute("aria-pressed", "false");
+    calc();
+  });
+  eachBtn.addEventListener("click", () => {
+    perLb = false;
+    eachBtn.setAttribute("aria-pressed", "true");
+    lbBtn.setAttribute("aria-pressed", "false");
+    calc();
+  });
+}
+
+/* --- ounces widget (cereal with a state total, or grains with the
+       shopper's own total typed from their WIC list) */
+function ounceWidgetHtml(p, kind) {
+  const isCereal = kind === "cereal";
+  return `
+  <div class="helper-widget" data-helper="${kind}">
+    ${isCereal
+      ? `<p class="big">${esc(t("cerealRuleLine", { state: STATES[stateCode].name, n: CEREAL_TOTALS[stateCode] }))}</p>`
+      : `<p>${esc(t("grainsIntro"))}</p>
+         <label class="flabel" for="${p}-target">${esc(t("grainsTargetQ"))}</label>
+         <input class="code" id="${p}-target" inputmode="decimal" autocomplete="off" placeholder="${esc(t("targetPh"))}">`}
+    <label class="flabel">${esc(t(isCereal ? "boxSizeQ" : "packageSizeQ"))}</label>
+    <div id="${p}-boxes">
+      <input class="code oz-in" inputmode="decimal" autocomplete="off" placeholder="${esc(t("ozPh"))}" aria-label="${esc(t(isCereal ? "boxSizeQ" : "packageSizeQ"))}">
+    </div>
+    <button type="button" class="btn btn-small" id="${p}-add">${esc(t(isCereal ? "addBox" : "addPkg"))}</button>
+    <div class="helper-out" id="${p}-out" aria-live="polite"></div>
+  </div>`;
+}
+function wireOunces(p, kind) {
+  const out = document.getElementById(p + "-out");
+  const boxes = document.getElementById(p + "-boxes");
+  const sizeLabel = t(kind === "cereal" ? "boxSizeQ" : "packageSizeQ");
+  function total() {
+    let sum = 0;
+    boxes.querySelectorAll(".oz-in").forEach((el) => {
+      const v = parseFloat(String(el.value).replace(/[^0-9.]/g, ""));
+      if (!isNaN(v)) sum += v;
+    });
+    return sum;
+  }
+  function calc() {
+    const sum = total();
+    const target = kind === "cereal" ? CEREAL_TOTALS[stateCode] : numVal(p + "-target");
+    if (target == null) {
+      out.innerHTML = `<p class="big">${esc(t("totalSoFar", { n: fmtOz(sum) }))}</p>
+        <p class="small muted">${esc(t("typeTarget"))}</p>`;
+      return;
+    }
+    let line;
+    if (sum > target) line = `<p class="helper-big over">${esc(t("ozOver", { n: fmtOz(sum - target), total: fmtOz(target) }))}</p>`;
+    else if (sum === target && sum > 0) line = `<p class="helper-big">${esc(t("ozExact", { total: fmtOz(target) }))}</p>`;
+    else line = `<p class="helper-big">${esc(t("ozLeft", { n: fmtOz(target - sum) }))}</p>`;
+    out.innerHTML = `<p class="big" style="margin-bottom:2px">${esc(t("totalSoFar", { n: fmtOz(sum) }))}</p>` + line;
+  }
+  boxes.addEventListener("input", calc);
+  const targetEl = document.getElementById(p + "-target");
+  if (targetEl) targetEl.addEventListener("input", calc);
+  document.getElementById(p + "-add").addEventListener("click", () => {
+    const inp = document.createElement("input");
+    inp.className = "code oz-in";
+    inp.setAttribute("inputmode", "decimal");
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("placeholder", t("ozPh"));
+    inp.setAttribute("aria-label", sizeLabel);
+    boxes.appendChild(inp);
+    inp.focus();
+    calc();
+  });
+  calc();
+}
+function helperWidgetHtml(kind, p) {
+  return kind === "produce" ? produceWidgetHtml(p) : ounceWidgetHtml(p, kind);
+}
+function wireHelperWidget(kind, p) {
+  if (kind === "produce") wireProduce(p);
+  else wireOunces(p, kind);
+}
+
+/* --- helpers index + single-helper screens */
+function renderHelpers() {
+  const st = STATES[stateCode];
+  view.innerHTML = `
+    <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
+    <h1>🧮 ${esc(t("helpersTitle"))} — ${esc(st.name)}</h1>
+    <p class="big">${esc(t("helpersSub"))}</p>
+    ${availableHelpers().map((kind) => `
+      <a class="btn" href="#/helper/${kind}"><span class="icon" aria-hidden="true">${HELPER_META[kind].icon}</span><span>${esc(t(HELPER_META[kind].titleKey))}<span class="sub">${esc(t(HELPER_META[kind].subKey))}</span></span></a>`).join("")}`;
+  focusTitle();
+}
+function renderHelper(kind) {
+  if (!HELPER_META[kind] || !helperAvailable(kind)) return renderHome();
+  const st = STATES[stateCode];
+  view.innerHTML = `
+    <a class="link-btn" href="#/helpers">${esc(t("back"))} ${esc(t("helpersTitle"))}</a>
+    <h1>${HELPER_META[kind].icon} ${esc(t(HELPER_META[kind].titleKey))} — ${esc(st.name)}</h1>
+    ${helperWidgetHtml(kind, "hw")}
+    <p class="small muted">${esc(t("registerFinal"))}</p>`;
+  wireHelperWidget(kind, "hw");
+  focusTitle();
+}
+
+/* ------------------------------------------------- eligibility pre-screener
+   "See if you may qualify" — a few big-button questions for people not yet
+   on WIC. Income limits: USDA FNS WIC Income Eligibility Guidelines
+   2026-2027, 185% of the federal poverty guidelines for the 48 contiguous
+   states (Federal Register 91 FR 23050; WIC Policy Memorandum #2026-5),
+   effective July 1, 2026 – June 30, 2027. Every state in the app was
+   verified at 185% from an official state source on 2026-12-13 — a state
+   that cannot be verified does not get the screener (WIC_SCREEN_STATES). */
+const WIC_LIMITS_MONTHLY = { 1: 2461, 2: 3337, 3: 4212, 4: 5088, 5: 5964, 6: 6839, 7: 7715, 8: 8591 };
+const WIC_LIMIT_EXTRA = 876; // per person past 8
+const WIC_CLINICS = {
+  IL: "https://www.dhs.state.il.us/page.aspx?item=147345",
+  MI: "https://wiccp.state.mi.us/clientPortal/webforms/PublicPages/WICClinics.aspx",
+  MN: "https://www.health.mn.gov/people/wic/eligibility/index.html",
+  IN: "https://www.in.gov/health/wic/eligibility-requirements/",
+  IA: "https://hhs.iowa.gov/assistance-programs/food-assistance/wic-Iowa",
+  WI: "https://www.dhs.wisconsin.gov/wic/agencies.htm",
+  KY: "https://chfs.ky.gov/agencies/dph/dmch/nsb/Pages/wic.aspx",
+  MO: "https://health.mo.gov/living/wic/clinic-locator",
+  KS: "https://www.kdhe.ks.gov/wic/apply",
+  NE: "https://dhhs.ne.gov/Pages/WIC.aspx",
+  SD: "https://www.sd.gov/wic",
+  AR: "https://healthy.arkansas.gov/programs-services/community-family-child-health/wic-women-infants-children/",
+  TN: "https://www.tn.gov/health/wic.html",
+  OH: "https://odh.ohio.gov/know-our-programs/women-infants-children/resources/ohio-wic-program-eligibility",
+  VA: "http://www.vahealth.org/wic/",
+  WV: "https://dhhr.wv.gov/WIC/apply/Pages/Do%20I%20Qualify%20For%20WIC.aspx"
+};
+const WIC_SCREEN_STATES = Object.keys(WIC_CLINICS);
+let scr = null;
+function scrReset() {
+  scr = { step: 1, cats: { a: false, b: false, c: false, d: false }, adjunct: null, size: null, sizePlus: false };
+}
+function wicLimit(size) {
+  if (size <= 8) return WIC_LIMITS_MONTHLY[size];
+  return WIC_LIMITS_MONTHLY[8] + (size - 8) * WIC_LIMIT_EXTRA;
+}
+function renderScreen() {
+  if (!WIC_SCREEN_STATES.includes(stateCode)) return renderHome();
+  if (!scr) scrReset();
+  const st = STATES[stateCode];
+  const head = `<a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
+    <h1>${esc(t("screenTitle"))} — ${esc(st.name)}</h1>`;
+  if (scr.step === 1) {
+    const any = scr.cats.a || scr.cats.b || scr.cats.c || scr.cats.d;
+    view.innerHTML = head + `
+      <p class="big">${esc(t("screenIntro"))}</p>
+      <h2>${esc(t("sq1"))}</h2>
+      ${["a", "b", "c", "d"].map((k) => `
+        <button type="button" class="row-btn opt-row" data-cat="${k}" aria-pressed="${scr.cats[k] ? "true" : "false"}">
+          <span>${esc(t("sq1" + k))}</span><span class="chev" aria-hidden="true">${scr.cats[k] ? "✓" : ""}</span>
+        </button>`).join("")}
+      <button type="button" class="row-btn opt-row" id="sq1-none"><span>${esc(t("sq1e"))}</span></button>
+      <button type="button" class="btn btn-primary" id="sq1-next" ${any ? "" : "disabled"}>${esc(t("nextBtn"))}</button>`;
+    view.querySelectorAll("[data-cat]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const k = b.getAttribute("data-cat");
+        scr.cats[k] = !scr.cats[k];
+        renderScreen();
+      }));
+    document.getElementById("sq1-none").addEventListener("click", () => {
+      scr.verdict = "not"; scr.why = "cat"; scr.step = 9; renderScreen();
+    });
+    document.getElementById("sq1-next").addEventListener("click", () => { scr.step = 2; renderScreen(); });
+  } else if (scr.step === 2) {
+    view.innerHTML = head + `
+      <h2>${esc(t("sq2"))}</h2>
+      <p class="small muted">${esc(t("pickOne"))}</p>
+      <button type="button" class="btn btn-primary" id="sq2-yes">${esc(t("yesWord"))}</button>
+      <button type="button" class="btn" id="sq2-no">${esc(t("noWord"))}</button>
+      <button type="button" class="link-btn" id="sq-back">${esc(t("back"))}</button>`;
+    document.getElementById("sq2-yes").addEventListener("click", () => {
+      scr.adjunct = true; scr.verdict = "probably"; scr.why = "adjunct"; scr.step = 9; renderScreen();
+    });
+    document.getElementById("sq2-no").addEventListener("click", () => { scr.adjunct = false; scr.step = 3; renderScreen(); });
+    document.getElementById("sq-back").addEventListener("click", () => { scr.step = 1; renderScreen(); });
+  } else if (scr.step === 3) {
+    view.innerHTML = head + `
+      <h2>${esc(t("sq3"))}</h2>
+      <p>${esc(t("sq3note"))}</p>
+      ${scr.sizePlus ? `
+        <div class="seg">
+          <button type="button" class="seg-btn" id="sz-minus" aria-label="−">−</button>
+          <span class="sz-num" id="sz-num">${scr.size || 9}</span>
+          <button type="button" class="seg-btn" id="sz-plus" aria-label="+">+</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="sz-next">${esc(t("nextBtn"))}</button>`
+      : `
+        <div class="sz-grid">
+          ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<button type="button" class="btn sz-btn" data-size="${n}">${n}</button>`).join("")}
+        </div>
+        <button type="button" class="btn" id="sz-more">${esc(t("moreThan8"))}</button>`}
+      <button type="button" class="link-btn" id="sq-back">${esc(t("back"))}</button>`;
+    view.querySelectorAll("[data-size]").forEach((b) =>
+      b.addEventListener("click", () => { scr.size = +b.getAttribute("data-size"); scr.step = 4; renderScreen(); }));
+    const more = document.getElementById("sz-more");
+    if (more) more.addEventListener("click", () => { scr.sizePlus = true; scr.size = 9; renderScreen(); });
+    const minus = document.getElementById("sz-minus");
+    if (minus) minus.addEventListener("click", () => { scr.size = Math.max(8, (scr.size || 9) - 1); renderScreen(); });
+    const plus = document.getElementById("sz-plus");
+    if (plus) plus.addEventListener("click", () => { scr.size = Math.min(20, (scr.size || 9) + 1); renderScreen(); });
+    const szNext = document.getElementById("sz-next");
+    if (szNext) szNext.addEventListener("click", () => { scr.step = 4; renderScreen(); });
+    document.getElementById("sq-back").addEventListener("click", () => { scr.step = 2; renderScreen(); });
+  } else if (scr.step === 4) {
+    const L = wicLimit(scr.size || 1);
+    const hi = L + Math.round((L * 0.15) / 10) * 10;
+    view.innerHTML = head + `
+      <h2>${esc(t("sq4"))}</h2>
+      <p class="small muted">${esc(t("pickOne"))}</p>
+      <button type="button" class="btn btn-primary" data-band="a">${esc(t("bandUpTo", { amt: fmtMoney(L).replace(".00", "") }))}</button>
+      <button type="button" class="btn" data-band="b">${esc(t("bandMid", { lo: fmtMoney(L).replace(".00", ""), hi: fmtMoney(hi).replace(".00", "") }))}</button>
+      <button type="button" class="btn" data-band="c">${esc(t("bandOver", { amt: fmtMoney(hi).replace(".00", "") }))}</button>
+      <button type="button" class="link-btn" id="sq-back">${esc(t("back"))}</button>`;
+    view.querySelectorAll("[data-band]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const band = b.getAttribute("data-band");
+        scr.verdict = band === "a" ? "probably" : band === "b" ? "maybe" : "not";
+        scr.why = "income";
+        scr.step = 9;
+        renderScreen();
+      }));
+    document.getElementById("sq-back").addEventListener("click", () => { scr.step = 3; renderScreen(); });
+  } else {
+    const v = scr.verdict || "maybe";
+    const title = v === "probably" ? t("verdictProbably") : v === "maybe" ? t("verdictMaybe") : t("verdictProbablyNot");
+    const cls = v === "probably" ? "verdict-yes" : v === "maybe" ? "verdict-check" : "verdict-no";
+    const icon = v === "probably" ? "✅" : v === "maybe" ? "⚠️" : "❌";
+    view.innerHTML = head + `
+      <div class="verdict ${cls}">
+        <span class="vicon" aria-hidden="true">${icon}</span>
+        <span class="vtitle">${esc(title)}</span>
+        ${scr.why === "adjunct" ? `<p style="margin:4px 0">${esc(t("screenWhyAdjunct"))}</p>` : ""}
+        ${scr.why === "cat" ? `<p style="margin:4px 0">${esc(t("screenWhyCat"))}</p>` : ""}
+        <p style="margin:4px 0">${esc(t("screenWhyRisk"))}</p>
+        <p class="big" style="margin:8px 0 4px"><strong>${esc(t("screenFinal"))}</strong></p>
+      </div>
+      <a class="btn btn-primary" href="${esc(WIC_CLINICS[stateCode])}" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">🏥</span><span>${esc(t("findClinic"))} — ${esc(st.name)}</span></a>
+      <button type="button" class="btn" id="sq-restart">${esc(t("startOver"))}</button>`;
+    document.getElementById("sq-restart").addEventListener("click", () => { scrReset(); renderScreen(); });
+  }
+  focusTitle();
+}
+
 /* ------------------------------------------------------------- browse */
 async function renderBrowse() {
   const st = STATES[stateCode];
@@ -1041,9 +1522,14 @@ async function renderGroupItems(gi) {
   const g = pack.groups[gi];
   if (!g) return renderBrowse();
   if (g.items.length === 1) { location.replace(`#/item/${gi}/0/browse`); return; }
+  /* In-context helper entries: a category page links into the pre-set
+     helper for the foods it holds (Bill, 2026-12-13). */
+  const groupKinds = [...new Set(g.items.map(itemHelperKind).filter((k) => k && helperAvailable(k)))];
   view.innerHTML = `
     <a class="link-btn" href="#/browse">${esc(t("back"))}</a>
     <h1>${groupIcon(g.name)} ${esc(gname(g))}</h1>
+    ${groupKinds.map((kind) => `
+      <a class="slim-row" href="#/helper/${kind}"><span class="icon" aria-hidden="true">${HELPER_META[kind].icon}</span><span>${esc(t(HELPER_META[kind].titleKey))}<span class="sub">${esc(t(HELPER_META[kind].subKey))}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join("")}
     ${g.items.map((it, ii) => `
       <button type="button" class="row-btn" data-item="${ii}">
         <span>${esc(iname(it))}</span><span class="chev" aria-hidden="true">›</span>
@@ -1085,6 +1571,11 @@ async function renderItem(gi, ii, from) {
       ${notAllowed.length ? `<h2>🚫 ${esc(t("notAllowed"))}</h2>
         <ul class="checklist no">${notAllowed.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
     </div>
+    ${(() => { const kind = itemHelperKind(it); return kind && helperAvailable(kind) ? `
+    <div class="card helper-card">
+      <h2 style="margin-top:0">${HELPER_META[kind].icon} ${esc(t("helperForItem"))}: ${esc(t(HELPER_META[kind].titleKey))}</h2>
+      ${helperWidgetHtml(kind, "ih")}
+    </div>` : ""; })()}
     ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>` : ""}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>
     ${twoListsHtml(pack)}`;
@@ -1093,6 +1584,10 @@ async function renderItem(gi, ii, from) {
     addToCart({ name: it.name, detail: g.name + " • " + pack.state, verdict: "check" });
     e.target.textContent = t("added");
   });
+  const itemKind = itemHelperKind(it);
+  if (itemKind && helperAvailable(itemKind) && view.querySelector("[data-helper]")) {
+    wireHelperWidget(itemKind, "ih");
+  }
   focusTitle();
 }
 
