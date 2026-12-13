@@ -44,6 +44,11 @@ const STR = {
     storeNote: "Pick your store and we will mark that store's own brands with a ⭐, so you can spot the ones your store carries.",
     storeBrandNote: "⭐ = a {store} brand",
     storeBrandTag: "{store} brand",
+    storeGeoWorking: "Finding stores near you…",
+    storeGeoNone: "We couldn't spot a store near you. Pick from the list below.",
+    storeGeoImprecise: "Your location isn't precise enough to spot the store. Pick from the list below.",
+    storeGeoSuggest: "Looks like you are at:",
+    away: "away",
     moreResults: "…and {n} more. Try a longer or more exact name.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state} data: the exact state barcode list ({date}). It can say yes or no for a barcode.",
@@ -137,6 +142,11 @@ const STR = {
     storeNote: "Elija su tienda y marcaremos las marcas propias de esa tienda con una ⭐, para que encuentre rápido las que su tienda vende.",
     storeBrandNote: "⭐ = marca de {store}",
     storeBrandTag: "marca de {store}",
+    storeGeoWorking: "Buscando tiendas cerca de usted…",
+    storeGeoNone: "No pudimos encontrar una tienda cerca de usted. Elija de la lista de abajo.",
+    storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
+    storeGeoSuggest: "Parece que está en:",
+    away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo o exacto.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista exacta de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
@@ -292,7 +302,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.19";
+const APP_VERSION = "v0.1.20";
 function setChrome() {
   document.documentElement.lang = lang;
   document.getElementById("foot-ver").textContent = "Full Pantry " + APP_VERSION;
@@ -438,6 +448,9 @@ function renderStore() {
   view.innerHTML = `
     <h1>${esc(t("pickStore"))}</h1>
     <p class="muted">${esc(t("storeNote"))}</p>
+    <button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    <div id="store-geo-note" class="small muted" aria-live="polite"></div>
+    <div id="store-suggest"></div>
     <div class="state-list">${rows}</div>
     <a class="btn" href="#/">← ${esc(t("back"))}</a>`;
   view.querySelectorAll("[data-store]").forEach((b) =>
@@ -447,7 +460,93 @@ function renderStore() {
       savePrefs();
       location.hash = "#/";
     }));
+  document.getElementById("store-geo-btn").addEventListener("click", suggestStoreFromLocation);
   focusTitle();
+}
+
+/* Store names as map data spells them -> our store list. */
+const STORE_NAME_PATTERNS = [
+  ["walmart", "walmart"], ["kroger", "kroger"], ["mariano", "kroger"],
+  ["pick 'n save", "kroger"], ["pick n save", "kroger"], ["dillons", "kroger"],
+  ["schnucks", "schnucks"], ["meijer", "meijer"], ["hy-vee", "hyvee"], ["hyvee", "hyvee"],
+  ["target", "target"], ["aldi", "aldi"], ["dollar general", "dollargeneral"], ["iga", "independent"],
+];
+function chainForStoreName(name) {
+  const n = String(name || "").toLowerCase();
+  for (const [pat, id] of STORE_NAME_PATTERNS) if (n.includes(pat)) return id;
+  return null;
+}
+function distMeters(lat1, lon1, lat2, lon2) {
+  const dy = (lat2 - lat1) * 111320;
+  const dx = (lon2 - lon1) * 111320 * Math.cos((lat1 * Math.PI) / 180);
+  return Math.hypot(dx, dy);
+}
+function distLabel(m) {
+  const ft = m * 3.28084;
+  if (ft < 950) return Math.round(ft / 10) * 10 + " ft";
+  return (ft / 5280).toFixed(1) + " mi";
+}
+
+/* Location suggestion (Bill, 2026-12-12): suggest the store from the
+   phone's position via OpenStreetMap data; the shopper always confirms —
+   the store is never set silently. Coordinates are used in the moment and
+   never stored or sent anywhere else. */
+async function suggestStoreFromLocation() {
+  const note = document.getElementById("store-geo-note");
+  const box = document.getElementById("store-suggest");
+  if (!navigator.geolocation) { note.textContent = t("storeGeoNone"); return; }
+  note.textContent = t("storeGeoWorking");
+  box.innerHTML = "";
+  let pos;
+  try {
+    pos = await new Promise((res, rej) =>
+      navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000, maximumAge: 60000 }));
+  } catch (e) { note.textContent = t("storeGeoNone"); return; }
+  const { latitude, longitude, accuracy } = pos.coords;
+  if (accuracy && accuracy > 150) { note.textContent = t("storeGeoImprecise"); return; }
+  const q = `[out:json][timeout:10];(node["shop"~"supermarket|convenience|grocery"](around:600,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery"](around:600,${latitude},${longitude}););out center tags 30;`;
+  let found = [];
+  for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "data=" + encodeURIComponent(q),
+        signal: ctl.signal,
+      });
+      clearTimeout(timer);
+      if (!r.ok) continue;
+      const d = await r.json();
+      found = (d.elements || []).map((el) => {
+        const lat = el.lat || (el.center && el.center.lat);
+        const lon = el.lon || (el.center && el.center.lon);
+        if (lat == null || !el.tags || !el.tags.name) return null;
+        const id = chainForStoreName(el.tags.name);
+        if (!id) return null;
+        return { id, name: el.tags.name, dist: distMeters(latitude, longitude, lat, lon) };
+      }).filter(Boolean);
+      break;
+    } catch (e) { /* try the mirror, then give up gracefully */ }
+  }
+  const byChain = new Map();
+  for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
+  const matches = [...byChain.values()].sort((a, b) => a.dist - b.dist).slice(0, 3);
+  if (!matches.length) { note.textContent = t("storeGeoNone"); return; }
+  note.textContent = "";
+  box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
+    const s = STORES.find((x) => x.id === m.id);
+    return `<button type="button" class="btn btn-primary" data-suggest="${m.id}">
+      <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.name)}<span class="sub">${esc(m.name)} · ${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
+  }).join("");
+  box.querySelectorAll("[data-suggest]").forEach((b) =>
+    b.addEventListener("click", () => {
+      storeId = b.getAttribute("data-suggest");
+      prefs.store = storeId;
+      savePrefs();
+      location.hash = "#/";
+    }));
 }
 
 /* ------------------------------------------------------------- state select */
