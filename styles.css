@@ -44,8 +44,10 @@ a, a:visited, button { color: inherit; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 16px; position: sticky; top: 0; z-index: 10;
 }
-.brand img { display: block; height: 56px; width: auto; }
-@media (max-width: 380px) { .brand img { height: 48px; } }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand img { display: block; height: 48px; width: auto; }
+.brand-name { font-size: 1.7rem; font-weight: 900; color: var(--green); line-height: 1; white-space: nowrap; }
+@media (max-width: 380px) { .brand-name { font-size: 1.45rem; } .brand img { height: 42px; } }
 .lang-toggle { display: flex; border: 2px solid var(--green); border-radius: 999px; overflow: hidden; }
 .lang-toggle button {
   font: inherit; font-weight: 800; font-size: 1rem;
@@ -203,6 +205,7 @@ ul.no li::before { content: "🚫"; }
   }
   .card { box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .topbar { border-bottom-color: #3FA463; }
+  .brand-name { color: #FBEED0; }
   /* Button words are plain white in dark mode (Bill, 2026-12-12). */
   .btn { background: var(--card); border-color: #3FA463; color: #FFFFFF; }
   .btn .sub { color: #EDE6D6; }
