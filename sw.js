@@ -10,7 +10,7 @@ const STAGE = (() => {
   const seg = self.location.pathname.split("/").filter(Boolean)[0] || "";
   return seg === "dev" || seg === "test" ? seg : "";
 })();
-const CACHE = "fullpantry-v0.1.33" + (STAGE ? "-" + STAGE : "");
+const CACHE = "fullpantry-v0.1.34" + (STAGE ? "-" + STAGE : "");
 function ownCache(k) {
   if (!k.startsWith("fullpantry-")) return false;
   return STAGE ? k.endsWith("-" + STAGE) : !/-(dev|test)$/.test(k);
@@ -19,6 +19,7 @@ const PRECACHE = [
   "./",
   "index.html",
   "gate.js",
+  "version.json",
   "app.js",
   "styles.css",
   "manifest.webmanifest",
@@ -64,6 +65,7 @@ self.addEventListener("fetch", (event) => {
   const isShell = url.origin === self.location.origin &&
     (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") ||
      url.pathname.endsWith("/app.js") || url.pathname.endsWith("/styles.css") ||
+     url.pathname.endsWith("/version.json") ||
      url.pathname.endsWith("/manifest.webmanifest"));
   if (isShell) {
     /* Network-first for the app shell: whenever there is any signal, the

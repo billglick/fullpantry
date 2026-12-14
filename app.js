@@ -502,7 +502,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.33";
+const APP_VERSION = "v0.1.34";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1854,6 +1854,52 @@ function renderSave() {
   if (b) b.addEventListener("click", promptInstall);
   focusTitle();
 }
+
+/* Version self-check (Bill, 2026-12-13): the service-worker update path
+   alone can lag on iOS when the app is left open, so the app also asks the
+   site for its current version — a tiny version.json — on boot and whenever
+   it returns to the foreground. If the site's version is NEWER than the
+   running app, reload once so the fresh app appears by itself. Reloading
+   only toward newer, plus a once-per-version-per-session guard, keeps a
+   still-propagating deploy (version.json can flip before app.js does) from
+   looping the page. Offline, the check simply fails and nothing happens. */
+function versionParts(v) {
+  const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(v || "");
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+function versionIsNewer(server, running) {
+  const a = versionParts(server), b = versionParts(running);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; }
+  return false;
+}
+let versionCheckBusy = false;
+function checkVersion() {
+  if (versionCheckBusy) return;
+  versionCheckBusy = true;
+  fetch("version.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      versionCheckBusy = false;
+      if (!data || !versionIsNewer(data.version, APP_VERSION)) return;
+      const guardKey = "fp_version_reload_" + data.version;
+      try {
+        if (sessionStorage.getItem(guardKey)) return;
+        sessionStorage.setItem(guardKey, "1");
+      } catch (e) { /* private mode: reload anyway, once per check is rare */ }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration()
+          .then((reg) => { if (reg) reg.update().catch(() => {}); })
+          .catch(() => {});
+      }
+      location.reload();
+    })
+    .catch(() => { versionCheckBusy = false; });
+}
+window.addEventListener("load", checkVersion);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") checkVersion();
+});
 
 /* ------------------------------------------------------------- boot */
 if ("serviceWorker" in navigator) {
