@@ -1,0 +1,950 @@
+{
+ "state": "New Mexico",
+ "stateCode": "NM",
+ "tier": 2,
+ "sourceNote": "New Mexico WIC Food List and Shopping Guide (New Mexico Department of Health)",
+ "sourceDate": "March 2025",
+ "groups": [
+  {
+   "name": "Protein Foods",
+   "nameEs": "Alimentos con proteína",
+   "items": [
+    {
+     "name": "Beans, Peas, & Lentils",
+     "plainGuidance": "Any brand is OK. Sizes are listed below — check the size before you buy. Fat Free refried beans OK.",
+     "allowed": [
+      "Fat Free refried beans OK",
+      "Guide adds: 'Here are some examples of products that meet the criteria:' (examples are product photos, not a brand list)"
+     ],
+     "nameEs": "Frijoles, guisantes y lentejas",
+     "guidanceEs": "Cualquier marca está bien. Los tamaños se enumeran abajo — revise el tamaño antes de comprar. Frijoles refritos sin grasa están bien.",
+     "allowedEs": [
+      "Frijoles refritos sin grasa están bien",
+      "La guía añade: 'Aquí hay algunos ejemplos de productos que cumplen los criterios:' (los ejemplos son fotos de productos, no una lista de marcas)"
+     ],
+     "sizes": "Dry: 1 lb. packages (any variety of beans, peas, & lentils); Canned: 14.5 up to 16 oz. canned beans",
+     "sizesEs": "Secos: paquetes de 1 lb. (cualquier variedad de frijoles, chícharos y lentejas); Enlatados: frijoles enlatados de 14.5 hasta 16 oz.",
+     "confidence": "high"
+    },
+    {
+     "name": "Tofu",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 14 up to 16 oz. packages.",
+     "allowed": [],
+     "nameEs": "Tofu",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: paquetes de 14 hasta 16 oz.",
+     "sizes": "14 up to 16 oz. packages",
+     "sizesEs": "Paquetes de 14 hasta 16 oz.",
+     "brands": [
+      "Azumaya",
+      "Franklin Farms",
+      "House Foods",
+      "Nasoya",
+      "O Organics",
+      "Simple Truth"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Eggs",
+     "plainGuidance": "Any brand is OK. Size: All sizes available. All brands, Grade A or AA.",
+     "allowed": [
+      "All brands, Grade A or AA",
+      "White and brown are allowed",
+      "Organic, cage free, vegetarian fed OK",
+      "Check carton for broken eggs"
+     ],
+     "nameEs": "Huevos",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: todos los tamaños disponibles. Todas las marcas, Grado A o AA.",
+     "allowedEs": [
+      "Todas las marcas, Grado A o AA",
+      "Se permiten blancos y marrones",
+      "Orgánico, sin jaula, de alimentación vegetariana está bien",
+      "Revise el cartón por huevos rotos"
+     ],
+     "notAllowed": [
+      "Omega 3",
+      "low cholesterol"
+     ],
+     "notAllowedEs": [
+      "Omega 3",
+      "bajo en colesterol"
+     ],
+     "sizes": "All sizes available",
+     "sizesEs": "Todos los tamaños disponibles",
+     "confidence": "high"
+    },
+    {
+     "name": "Peanut Butter",
+     "plainGuidance": "Any brand is OK. Size: 16 up to 18 oz. jars. All brands of smooth or crunchy.",
+     "allowed": [
+      "All brands of smooth or crunchy",
+      "Old fashioned/natural OK"
+     ],
+     "nameEs": "Mantequilla de maní",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: tarros de 16 hasta 18 oz. Todas las marcas, suave o crujiente.",
+     "allowedEs": [
+      "Todas las marcas, suave o crujiente",
+      "tradicional / natural está bien"
+     ],
+     "notAllowed": [
+      "Reduced fat",
+      "added marshmallows, jelly, honey, chocolate, or similar ingredients"
+     ],
+     "notAllowedEs": [
+      "Bajo en grasa",
+      "malvaviscos, jalea, miel, chocolate o ingredientes similares añadidos"
+     ],
+     "sizes": "16 up to 18 oz. jars",
+     "sizesEs": "frascos de 16 hasta 18 oz.",
+     "confidence": "high"
+    },
+    {
+     "name": "Fish",
+     "plainGuidance": "Any brand is OK. Sizes are listed below — check the size before you buy. Tuna: chunk light, packed in water, oil, or vegetable broth.",
+     "allowed": [
+      "Fully breastfeeding women receive canned fish (section is in the guide's 'Exclusively Breastfeeding' part)",
+      "Tuna: chunk light, packed in water, oil, or vegetable broth",
+      "Salmon: pink salmon, packed in water or oil",
+      "Sardines: packed in water, oil, tomato sauce, hot sauce, mustard, or with lemon",
+      "Do not consume more than 12 oz. of canned fish per week (printed advisory)"
+     ],
+     "nameEs": "Pescado",
+     "guidanceEs": "Cualquier marca está bien. Los tamaños están en la lista de abajo — revise el tamaño antes de comprar. Atún: claro en trozos, en agua, aceite o caldo de verduras.",
+     "allowedEs": [
+      "Las mujeres que amamantan por completo reciben pescado enlatado (la sección está en la parte 'Exclusively Breastfeeding' de la guía)",
+      "Atún: claro en trozos, en agua, aceite o caldo de verduras",
+      "Salmón: salmón rosado, envasado en agua o aceite",
+      "Sardinas: envasadas en agua, aceite, salsa de tomate, salsa picante, mostaza, o con limón",
+      "No consuma más de 12 oz. de pescado enlatado por semana (aviso impreso)"
+     ],
+     "sizes": "Tuna: 2.5 up to 12 oz. can or pouch; Salmon: 2.5 up to 14.75 oz. can or pouch; Sardines: 3.75 up to 15 oz. can. Ways to purchase 30 oz.: tuna 5 oz. x6 / 6 oz. x5 / 7.5 oz. x4; salmon 3.75 oz. x8 / 6 oz. x5 / 14.75 oz. x2; sardines 3.75 oz. x8 / 4.25 oz. x7 / 15 oz. x2",
+     "sizesEs": "Atún: lata o bolsa de 2.5 hasta 12 oz.; Salmón: lata o bolsa de 2.5 hasta 14.75 oz.; Sardinas: lata de 3.75 hasta 15 oz. Formas de comprar 30 oz.: atún 5 oz. x6 / 6 oz. x5 / 7.5 oz. x4; salmón 3.75 oz. x8 / 6 oz. x5 / 14.75 oz. x2; sardinas 3.75 oz. x8 / 4.25 oz. x7 / 15 oz. x2",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Whole Grains",
+   "nameEs": "Granos integrales",
+   "items": [
+    {
+     "name": "Whole Wheat Tortillas",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 oz. or larger. First ingredient must be 'whole grain' or 'whole wheat'.",
+     "allowed": [
+      "First ingredient must be 'whole grain' or 'whole wheat'",
+      "Other brands may be available. Check for the WIC-Approved sticker at your local grocery store."
+     ],
+     "nameEs": "Tortillas integrales",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Tamaño: 8 oz. o más grande. El primer ingrediente debe ser 'whole grain' o 'whole wheat'.",
+     "allowedEs": [
+      "El primer ingrediente debe ser 'whole grain' o 'whole wheat'",
+      "Otras marcas pueden estar disponibles. Busque la etiqueta Aprobado por WIC en su tienda local."
+     ],
+     "sizes": "8 oz. or larger",
+     "sizesEs": "8 oz. o más grande",
+     "brands": [
+      "Best Choice",
+      "Bimbo",
+      "Celias",
+      "Don Pancho",
+      "Food Club",
+      "Great Value",
+      "Guerrero",
+      "Herdez",
+      "IGA",
+      "Kroger",
+      "La Banderita",
+      "La Victoria",
+      "Mi Casa",
+      "Mi Pueblo",
+      "Mission",
+      "Ortega",
+      "Santa Fe Kitchen",
+      "Signature",
+      "Tia Rosa"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Corn Tortillas",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 oz. or larger. Other brands may be available. Check for the WIC-Approved sticker at your local grocery store.",
+     "allowed": [
+      "Other brands may be available. Check for the WIC-Approved sticker at your local grocery store."
+     ],
+     "nameEs": "Tortillas de maíz",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 8 oz. o más grande. Otras marcas pueden estar disponibles. Busque la calcomanía aprobada por WIC en su tienda local.",
+     "allowedEs": [
+      "Otras marcas pueden estar disponibles. Busque la etiqueta Aprobado por WIC en su tienda local."
+     ],
+     "sizes": "8 oz. or larger",
+     "sizesEs": "8 oz. o más grande",
+     "brands": [
+      "Albuquerque Tortilla Co.",
+      "Best Buy",
+      "Best Choice",
+      "Bueno",
+      "Candys",
+      "Carlita",
+      "Celias",
+      "Chaviras",
+      "Don Pancho",
+      "El Super",
+      "Guerrero",
+      "Herdez",
+      "Kroger",
+      "La Banderita",
+      "La Burrita",
+      "La Favorita",
+      "Marcella",
+      "Mission",
+      "Ramirez",
+      "Santa Fe",
+      "Valladolid"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Whole Wheat Bread",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 up to 32 oz. First ingredient must be 'whole grain' or 'whole wheat'.",
+     "allowed": [
+      "First ingredient must be 'whole grain' or 'whole wheat'",
+      "Other brands may be available. Check for the WIC-Approved sticker at your local grocery store."
+     ],
+     "nameEs": "Pan de trigo integral",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 16 hasta 32 oz. El primer ingrediente debe ser 'whole grain' o 'whole wheat'.",
+     "allowedEs": [
+      "El primer ingrediente debe ser 'whole grain' o 'whole wheat'",
+      "Otras marcas pueden estar disponibles. Busque la etiqueta Aprobado por WIC en su tienda local."
+     ],
+     "sizes": "16 up to 32 oz.",
+     "sizesEs": "16 hasta 32 oz.",
+     "brands": [
+      "Arnold",
+      "Best Choice",
+      "Bimbo",
+      "Bunny",
+      "Country Oven",
+      "Earth Grains",
+      "Great Value",
+      "IGA",
+      "Kroger",
+      "Merita",
+      "Milton's",
+      "Mrs. Bairds",
+      "Nature's Harvest",
+      "Nature's Own",
+      "Nature's Pride",
+      "Open Nature",
+      "Oroweat",
+      "Ozark Hearth",
+      "Pepperidge Farm",
+      "Private Selection",
+      "Roman Meal",
+      "Sara Lee",
+      "Signature Select",
+      "Sunbeam",
+      "Value Corner",
+      "Wonder"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Whole Wheat Pasta",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz. First ingredient must be 'whole grain' or 'whole wheat'.",
+     "allowed": [
+      "First ingredient must be 'whole grain' or 'whole wheat'",
+      "'Full Circle Organic' and 'Ronzoni Healthy Harvest' are printed as brand-plus-product lines and are captured as printed."
+     ],
+     "nameEs": "Pasta integral",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Tamaño: 16 oz. El primer ingrediente debe ser 'whole grain' o 'whole wheat'.",
+     "allowedEs": [
+      "El primer ingrediente debe ser 'whole grain' o 'whole wheat'",
+      "'Full Circle Organic' y 'Ronzoni Healthy Harvest' están impresos como líneas de marca más producto y se capturan como están impresos."
+     ],
+     "notAllowed": [
+      "Brown rice flour or corn flour pasta"
+     ],
+     "notAllowedEs": [
+      "Pasta de harina de arroz integral o harina de maíz"
+     ],
+     "sizes": "16 oz.",
+     "sizesEs": "16 oz.",
+     "brands": [
+      "Barilla",
+      "Clearly Organic",
+      "Food Club",
+      "Full Circle Organic",
+      "Great Value",
+      "Heartland",
+      "Hodgson Mill",
+      "Kroger",
+      "O Organics",
+      "Pasta Sanita",
+      "Racconto",
+      "Ronzoni Healthy Harvest",
+      "Signature Select",
+      "Simple Truth"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Oatmeal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 up to 32 oz.",
+     "allowed": [
+      "Printed variant lines in the grid: 'Old Fashioned Oats, 5 Minutes' and 'Quick Oats, 1 Minute' (adjacent to Best Choice in the grid; pairing best-effort)",
+      "McCann's Irish 'Quick Oats' printed in the grid"
+     ],
+     "nameEs": "Avena",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 16 hasta 32 oz.",
+     "allowedEs": [
+      "Líneas de variantes impresas en la tabla: 'Old Fashioned Oats, 5 Minutes' and 'Quick Oats, 1 Minute' (junto a Best Choice en la tabla; emparejamiento aproximado)",
+      "McCann's Irish 'Quick Oats' impreso en la tabla"
+     ],
+     "sizes": "16 up to 32 oz.",
+     "sizesEs": "16 hasta 32 oz.",
+     "brands": [
+      "Avelina",
+      "Best Choice",
+      "Better Oats",
+      "Bob's Red Mill",
+      "Full Circle Market",
+      "Great Value",
+      "Hodgson's Mill",
+      "Kodiak Protein Oats",
+      "McCann's Irish",
+      "Mom's Best",
+      "Mother's",
+      "Open Nature",
+      "Price Rite",
+      "Quaker",
+      "Quaker Crystal Wedding Oats",
+      "Quaker Oat Bran",
+      "Quaker Quick 3-Minute Oats",
+      "Silver Palate",
+      "Simple Truth",
+      "Signature Select"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Brown Rice",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 up to 32 oz. Must be brown rice.",
+     "allowed": [
+      "Must be brown rice"
+     ],
+     "nameEs": "Arroz integral",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Tamaño: 16 hasta 32 oz. Debe ser arroz integral.",
+     "allowedEs": [
+      "Debe ser arroz integral"
+     ],
+     "sizes": "16 up to 32 oz.",
+     "sizesEs": "16 hasta 32 oz.",
+     "brands": [
+      "Adolphus",
+      "Ben's Original",
+      "Best Choice",
+      "Blue Ribbon",
+      "C&F",
+      "Carolina",
+      "Clearly Organic",
+      "Comet",
+      "Food Club",
+      "Freedom's Choice",
+      "Full Circle",
+      "Goya",
+      "Great Value",
+      "Gulf Pacific",
+      "Hinode",
+      "IGA",
+      "Kroger",
+      "Lundberg",
+      "Mahatma",
+      "Nishiki",
+      "Peak",
+      "Riceland",
+      "River",
+      "Signature Select",
+      "Simple Truth Organic",
+      "Success"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Fruits & Vegetables",
+   "nameEs": "Frutas y verduras",
+   "items": [
+    {
+     "name": "Fruits & Vegetables (Cash Value Benefit)",
+     "plainGuidance": "Any brand is OK. Fresh, frozen, and canned fruits and vegetables.",
+     "allowed": [
+      "Fresh, frozen, and canned fruits and vegetables",
+      "Participants may pay the difference for produce (fresh, frozen, or canned) over the dollar amount on the New Mexico Shopping List",
+      "Organic is available",
+      "Mixed 100% vegetables available",
+      "Bagged salads (without dressing) available",
+      "Yams, sweet potatoes and potatoes available",
+      "Canned in juice or water only",
+      "Fresh cut fruit with no sugar or preservative",
+      "Pureed fruits and vegetables in pouches available",
+      "Fresh herbs available"
+     ],
+     "nameEs": "Frutas y verduras (beneficio en efectivo)",
+     "guidanceEs": "Cualquier marca está bien. Frutas y verduras frescas, congeladas y enlatadas.",
+     "allowedEs": [
+      "Frutas y verduras frescas, congeladas y enlatadas",
+      "Los participantes pueden pagar la diferencia por productos (frescos, congelados o enlatados) que pasen el monto en dólares de la Lista de Compras de New Mexico",
+      "Hay orgánico disponible",
+      "Verduras mixtas 100% disponibles",
+      "Ensaladas en bolsa (sin aderezo) disponibles",
+      "Ñames, batatas y papas disponibles",
+      "Enlatado solo en jugo o agua",
+      "Fruta fresca cortada sin azúcar ni conservantes",
+      "Frutas y verduras en puré en bolsitas disponibles",
+      "Hierbas frescas disponibles"
+     ],
+     "notAllowed": [
+      "Dried fruits or vegetables",
+      "Added cream, sauce, salt, fat, or sugar"
+     ],
+     "notAllowedEs": [
+      "Frutas o verduras secas",
+      "Crema, salsa, sal, grasa o azúcar añadidos"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Infant Foods",
+   "nameEs": "Alimentos para bebés",
+   "items": [
+    {
+     "name": "Infant Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 oz. box/container. Organic OK.",
+     "allowed": [
+      "Infants 6-12 months",
+      "Organic OK",
+      "Grains: Rice, Oatmeal, Multigrain"
+     ],
+     "nameEs": "Cereal para bebés",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 8 oz. caja/contenedor. Bien orgánico.",
+     "allowedEs": [
+      "Bebés de 6-12 meses",
+      "Orgánico está bien",
+      "Granos: Arroz, Avena, Multigrano"
+     ],
+     "notAllowed": [
+      "Added fruit in cereal",
+      "DHA/ARA"
+     ],
+     "notAllowedEs": [
+      "Fruta añadida en el cereal",
+      "DHA/ARA"
+     ],
+     "sizes": "8 oz. box/container",
+     "sizesEs": "Caja/envase de 8 oz.",
+     "brands": [
+      "Beech-Nut",
+      "Earth's Best",
+      "Gerber"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Formula",
+     "plainGuidance": "Buy the exact brand, type, and size written on your family's WIC list. Type, brand, and size as listed on the New Mexico WIC Shopping List (prescribed formula).",
+     "allowed": [
+      "Type, brand, and size as listed on the New Mexico WIC Shopping List (prescribed formula)"
+     ],
+     "nameEs": "Fórmula para bebés",
+     "guidanceEs": "Compre la marca, el tipo y el tamaño exactos escritos en la lista de WIC de su familia. Tipo, marca y tamaño como se indica en la Lista de Compras de WIC de Nuevo México (fórmula recetada).",
+     "allowedEs": [
+      "Tipo, marca y tamaño como se enumeran en la lista de compras de WIC de New Mexico (fórmula recetada)"
+     ],
+     "confidence": "low"
+    },
+    {
+     "name": "Infant Food — Fruits & Vegetables",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. Fruits and vegetables only.",
+     "allowed": [
+      "Infants 6-12 months",
+      "Fruits and vegetables only"
+     ],
+     "nameEs": "Comida para bebés — Frutas y verduras",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Los tamaños están abajo — revise el tamaño antes de comprar. Solo frutas y vegetales.",
+     "allowedEs": [
+      "Bebés de 6-12 meses",
+      "Solo frutas y verduras"
+     ],
+     "notAllowed": [
+      "Infant foods with added starch, rice, noodles, or mixed vegetable-meat products"
+     ],
+     "notAllowedEs": [
+      "Alimentos para bebé con almidón, arroz, fideos añadidos, o productos mixtos de verduras y carne"
+     ],
+     "sizes": "Up to 128 oz. total; ways to purchase 128 oz. as printed: 4 oz. jars (quantity 32), 2 oz. 2-pack (quantity 32), 4 oz. 2-pack (quantity 16); 2.5 oz. jars appear in the printed arithmetic block",
+     "sizesEs": "Hasta 128 oz. en total; formas de comprar 128 oz. como está impreso: frascos de 4 oz. (cantidad 32), paquete de 2 de 2 oz. (cantidad 32), paquete de 2 de 4 oz. (cantidad 16); los frascos de 2.5 oz. aparecen en el bloque de cuentas impreso",
+     "brands": [
+      "Beech-Nut",
+      "Cerebelly",
+      "Earth's Best",
+      "Gerber",
+      "Happy Baby Organics",
+      "Mom's Organic Choice",
+      "O Organics",
+      "Once Upon a Farm",
+      "Plum Organics",
+      "Tippy Toes",
+      "Wild Harvest",
+      "Yummy Organics"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Food — Meats",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy.",
+     "allowed": [],
+     "nameEs": "Comida para bebés — Carnes",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Los tamaños están en la lista abajo — revise el tamaño antes de comprar.",
+     "sizes": "Up to 40 oz. total; ways to purchase 40 oz. as printed: 2.5 oz. jars (quantity 16); 2 oz. 2-pack and 4 oz. 2-pack combinations also printed",
+     "sizesEs": "Hasta 40 oz. en total; formas de comprar 40 oz. como está impreso: frascos de 2.5 oz. (cantidad 16); también están impresas combinaciones de paquete de 2 de 2 oz. y paquete de 2 de 4 oz.",
+     "brands": [
+      "Beech-Nut",
+      "Earth's Best",
+      "Gerber",
+      "O Organics"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Cereal",
+   "nameEs": "Cereal",
+   "items": [
+    {
+     "name": "Cold Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. WG = Whole Grain, GF = Gluten Free (printed key).",
+     "allowed": [
+      "WG = Whole Grain, GF = Gluten Free (printed key)",
+      "Choose from only these varieties listed",
+      "The guide prints three separate 'Store Brands' type lists on pp. 22-23 with no brand names in the text layer (the lists sit under store-brand logo headers); the union of types is captured in store_brand_types, duplicates across the three lists collapsed except where noted.",
+      "'Silver Palate' prints as a header above the Grain Berry block on p. 22; Grain Berry is captured under that header.",
+      "Store-brand kinds: Wheat Flakes, Crispy Hexagons, Honey & Oat Clusters w/ Almonds, Corn Flakes, Rice Bitz (GF), Toasted Oats, Corn Squares (GF), Crisp Rice, Frosted Shredded Wheat (WG), Rice Squares (GF), Frosted Shredded Wheat, Corn Flakes / Crisp Rice / Toasted Oats (third printed store-brand list)",
+      "General Mills Cheerios Original: WG, GF",
+      "General Mills Cheerios Multi Grain: WG, GF",
+      "General Mills Cheerios Oat Crunch Berry: WG",
+      "General Mills Cheerios Veggie Blends Apple Strawberry: WG, GF",
+      "General Mills Cheerios Veggie Blends Blueberry Banana: WG, GF",
+      "General Mills Chex Blueberry: GF",
+      "General Mills Chex Cinnamon: GF",
+      "General Mills Chex Corn: GF",
+      "General Mills Chex Rice: GF",
+      "General Mills Chex Wheat: WG",
+      "General Mills Fiber One Honey Clusters: WG",
+      "General Mills Kix: WG",
+      "General Mills Kix Berry Berry: WG",
+      "General Mills Kix Honey: WG",
+      "General Mills Total Whole Grain: WG",
+      "General Mills Wheaties: WG",
+      "Kashi Kashi Cocoa Clusters",
+      "Kashi Kashi Honey Toasted",
+      "Kashi Kashi Warm Cinnamon",
+      "Kashi Kashi Blueberry Clusters: WG",
+      "Kellogg's Complete Bran: WG",
+      "Kellogg's Corn Flakes",
+      "Kellogg's Corn Flakes Honey Flavor",
+      "Kellogg's Crispix",
+      "Kellogg's Mini Wheats Unfrosted: WG",
+      "Kellogg's Frosted Mini Wheats (Original): WG",
+      "Kellogg's Frosted Mini Wheats Blueberry Muffin: WG",
+      "Kellogg's Frosted Mini Wheats Cinnamon Roll: WG",
+      "Kellogg's Frosted Mini Wheats Cocoa: WG",
+      "Kellogg's Frosted Mini Wheats Golden Honey: WG",
+      "Kellogg's Frosted Mini Wheats Pumpkin Pie Spice: WG",
+      "Kellogg's Frosted Mini Wheats Strawberry: WG",
+      "Kellogg's Frosted Mini Wheats Little Bites: WG",
+      "Kellogg's Frosted Mini Wheats Little Bites Chocolate: WG",
+      "Kellogg's Rice Krispies",
+      "Kellogg's Special K",
+      "Kellogg's Special K Touch of Cinnamon: WG",
+      "Malt-O-Meal Crispy Rice: GF",
+      "Malt-O-Meal Frosted Mini Spooners: WG",
+      "Malt-O-Meal Strawberry Cream Mini Spooners: WG",
+      "Post Grape Nuts Original: WG",
+      "Post Grape Nuts Flakes: WG",
+      "Post Great Grains Banana Nut Crunch: WG",
+      "Post Great Grains Crunchy Pecan: WG",
+      "Post Honey Bunches of Oats Almond",
+      "Post Honey Bunches of Oats Cinnamon Bunches",
+      "Post Honey Bunches of Oats Honey Roasted",
+      "Post Honey Bunches of Oats Vanilla",
+      "Post Honey Bunches of Oats Maple & Pecans",
+      "Quaker Life: WG",
+      "Quaker Life Cinnamon: WG",
+      "Quaker Life Strawberry: WG",
+      "Quaker Life Vanilla: WG",
+      "Grain Berry (Silver Palate) Grain Berry Apple Cinnamon (Toasted Oats)",
+      "Grain Berry (Silver Palate) Grain Berry Cinnamon Frosted",
+      "Grain Berry (Silver Palate) Grain Berry Honey Nut",
+      "Grain Berry (Silver Palate) Grain Berry Multi-Bran Flakes",
+      "Grain Berry (Silver Palate) Grain Berry Original Toasted Oats",
+      "Grain Berry (Silver Palate) Grain Berry Shredded Wheat"
+     ],
+     "nameEs": "Cereal frío",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Los tamaños están abajo — revise el tamaño antes de comprar. WG = Whole Grain, GF = Gluten Free (clave impresa).",
+     "allowedEs": [
+      "WG = Grano integral, GF = Sin gluten (clave impresa)",
+      "Elija solo de estas variedades de la lista",
+      "La guía imprime tres listas separadas de tipos de 'Store Brands' en las págs. 22-23 sin nombres de marcas en la capa de texto (las listas están bajo encabezados con logotipos de marcas de tienda); la unión de los tipos se recoge en store_brand_types, los duplicados entre las tres listas se juntaron excepto donde se indica.",
+      "'Silver Palate' se imprime como encabezado sobre el bloque de Grain Berry en la p. 22; Grain Berry se incluye bajo ese encabezado.",
+      "Tipos de marca de tienda: Wheat Flakes, Crispy Hexagons, Honey & Oat Clusters w/ Almonds, Corn Flakes, Rice Bitz (GF), Toasted Oats, Corn Squares (GF), Crisp Rice, Frosted Shredded Wheat (WG), Rice Squares (GF), Frosted Shredded Wheat, Corn Flakes / Crisp Rice / Toasted Oats (tercera lista impresa de marca de tienda)",
+      "General Mills Cheerios Original: WG, GF",
+      "General Mills Cheerios Multi Grain: WG, GF",
+      "General Mills Cheerios Oat Crunch Berry: WG",
+      "General Mills Cheerios Veggie Blends Apple Strawberry: WG, GF",
+      "General Mills Cheerios Veggie Blends Blueberry Banana: WG, GF",
+      "General Mills Chex Blueberry: GF",
+      "General Mills Chex Cinnamon: GF",
+      "General Mills Chex Corn: GF",
+      "General Mills Chex Rice: GF",
+      "General Mills Chex Wheat: WG",
+      "General Mills Fiber One Honey Clusters: WG",
+      "General Mills Kix: WG",
+      "General Mills Kix Berry Berry: WG",
+      "General Mills Kix Honey: WG",
+      "General Mills Total Whole Grain: WG",
+      "General Mills Wheaties: WG",
+      "Kashi Kashi Cocoa Clusters",
+      "Kashi Kashi Honey Toasted",
+      "Kashi Kashi Warm Cinnamon",
+      "Kashi Kashi Blueberry Clusters: WG",
+      "Kellogg's Complete Bran: WG",
+      "Kellogg's Corn Flakes",
+      "Kellogg's Corn Flakes Honey Flavor",
+      "Kellogg's Crispix",
+      "Kellogg's Mini Wheats Unfrosted: WG",
+      "Kellogg's Frosted Mini Wheats (Original): WG",
+      "Kellogg's Frosted Mini Wheats Blueberry Muffin: WG",
+      "Kellogg's Frosted Mini Wheats Cinnamon Roll: WG",
+      "Kellogg's Frosted Mini Wheats Cocoa: WG",
+      "Kellogg's Frosted Mini Wheats Golden Honey: WG",
+      "Kellogg's Frosted Mini Wheats Pumpkin Pie Spice: WG",
+      "Kellogg's Frosted Mini Wheats Strawberry: WG",
+      "Kellogg's Frosted Mini Wheats Little Bites: WG",
+      "Kellogg's Frosted Mini Wheats Little Bites Chocolate: WG",
+      "Kellogg's Rice Krispies",
+      "Kellogg's Special K",
+      "Kellogg's Special K Touch of Cinnamon: WG",
+      "Malt-O-Meal Crispy Rice: GF",
+      "Malt-O-Meal Frosted Mini Spooners: WG",
+      "Malt-O-Meal Strawberry Cream Mini Spooners: WG",
+      "Post Grape Nuts Original: WG",
+      "Post Uva Nueces Hojuelas: WG",
+      "Post Great Grains Banana Nut Crunch: WG",
+      "Post Great Grains Crunchy Pecan: WG",
+      "Post Miel Bunches of Avena Almendra",
+      "Post Honey Bunches of Oats Cinnamon Bunches",
+      "Post Honey Bunches of Oats Honey Roasted",
+      "Post Honey Bunches of Oats Vanilla",
+      "Post Honey Bunches of Oats Maple & Pecans",
+      "Quaker Life: WG",
+      "Quaker Life Cinnamon: WG",
+      "Quaker Life Strawberry: WG",
+      "Quaker Life Vanilla: WG",
+      "Grain Berry (Silver Palate) Grain Berry Apple Cinnamon (Toasted Oats)",
+      "Grain Berry (Silver Palate) Grain Berry Cinnamon Frosted",
+      "Grain Berry (Silver Palate) Grain Berry Honey Nut",
+      "Grain Berry (Silver Palate) Grain Berry Multi-Bran Flakes",
+      "Grain Berry (Silver Palate) Grain Berry Original Toasted Oats",
+      "Grain Baya (Silver Palate) Grain Baya Trigo rallado"
+     ],
+     "sizes": "8 up to 36 oz. packages; 'Choose from only these varieties listed'; combinations up to 36 oz. (printed 'Ways to Buy Up to 36 Ounces of Cereal' examples on p. 25, shared with hot cereal)",
+     "sizesEs": "de 8 hasta 36 oz. paquetes; 'Elija solo de estas variedades de la lista'; combinaciones hasta 36 oz. (ejemplos impresos de 'Formas de Comprar hasta 36 Onzas de Cereal' en la p. 25, compartidos con el cereal caliente)",
+     "confidence": "medium"
+    },
+    {
+     "name": "Hot Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 up to 36 oz. packages; 'Choose from only these varieties listed'. WG = Whole Grain, GF = Gluten Free (printed key).",
+     "allowed": [
+      "WG = Whole Grain, GF = Gluten Free (printed key)",
+      "B&G Foods Cream of Rice: GF",
+      "B&G Foods Cream of Wheat Original",
+      "B&G Foods Cream of Wheat 2½ Minute",
+      "B&G Foods Cream of Wheat Whole Grain: WG",
+      "Malt-O-Meal Malt-O-Meal Original",
+      "Malt-O-Meal Malt-O-Meal Chocolate"
+     ],
+     "nameEs": "Cereal caliente",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: paquetes de 8 hasta 36 oz.; 'Elija solo de estas variedades de la lista'. WG = Whole Grain, GF = Gluten Free (clave impresa).",
+     "allowedEs": [
+      "WG = Grano integral, GF = Sin gluten (clave impresa)",
+      "B&G Foods Cream of Rice: GF",
+      "B&G Foods Cream of Wheat Original",
+      "B&G Foods Cream of Wheat 2½ Minute",
+      "B&G Foods Cream of Wheat Whole Grain: WG",
+      "Malt-O-Meal Malt-O-Meal Original",
+      "Malt-O-Meal Malt-O-Meal Chocolate"
+     ],
+     "sizes": "8 up to 36 oz. packages; 'Choose from only these varieties listed'",
+     "sizesEs": "paquetes de 8 hasta 36 oz.; 'Elija solo de estas variedades de la lista'",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Milk, Yogurt & Cheese",
+   "nameEs": "Leche, yogur y queso",
+   "items": [
+    {
+     "name": "Fluid Milk",
+     "plainGuidance": "Any brand is OK. Sizes are listed below — check the size before you buy. Buy any brand for whole or low-fat (1% and nonfat).",
+     "allowed": [
+      "Children ages 1-2 get whole milk",
+      "Women and children ages 2-5 receive low-fat milk",
+      "Buy any brand for whole or low-fat (1% and nonfat)",
+      "Plastic or carton OK",
+      "Low lactose in quart or half-gallon containers, non-GMO OK",
+      "Shelf stable and UHT milk in half-gallon and quart containers OK"
+     ],
+     "nameEs": "Leche líquida",
+     "guidanceEs": "Cualquier marca está bien. Los tamaños se enumeran abajo — revise el tamaño antes de comprar. Compre cualquier marca para entera o baja en grasa (1% y sin grasa).",
+     "allowedEs": [
+      "Los niños de 1-2 años reciben leche entera",
+      "Las mujeres y los niños de 2-5 años reciben leche baja en grasa",
+      "Compre cualquier marca para entera o baja en grasa (1% y sin grasa)",
+      "Plástico o cartón está bien",
+      "Baja en lactosa en envases de cuarto o medio galón, no-GMO está bien",
+      "Leche no perecedera y UHT en envases de medio galón y quart está bien"
+     ],
+     "sizes": "Gallon, half gallon, or quart (1 gallon = 4 quarts; 1/2 gallon = 2 quarts; 1 quart = .25 gallons)",
+     "sizesEs": "Galón, medio galón, o cuarto (1 galón = 4 cuartos; 1/2 galón = 2 cuartos; 1 cuarto = .25 galones)",
+     "confidence": "high"
+    },
+    {
+     "name": "Soy Milk",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 64 oz. (1/2 gal) or 32 oz. (1 qt), from shelf or refrigerated.",
+     "allowed": [],
+     "nameEs": "Leche de soya",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 64 oz. (1/2 gal) o 32 oz. (1 qt), del estante o refrigerado.",
+     "sizes": "64 oz. (1/2 gal) or 32 oz. (1 qt), from shelf or refrigerated",
+     "sizesEs": "64 oz. (1/2 gal) o 32 oz. (1 qt), del estante o refrigerado",
+     "brands": [
+      "8th Continent",
+      "Great Value",
+      "Pacific Natural Ultra Soy",
+      "Silk",
+      "West Soy"
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Cheese",
+     "plainGuidance": "Any brand is OK. Size: 8 up to 32 oz. packages. Block, shredded, and sliced cheese OK.",
+     "allowed": [
+      "Block, shredded, and sliced cheese OK",
+      "Mozzarella also available in string 16 oz.",
+      "Kinds you can buy: Cheddar (all types), Colby, Colby Jack, Monterey, Mozzarella, Muenster, Provolone, Swiss"
+     ],
+     "nameEs": "Queso",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: paquetes de 8 hasta 32 oz. Queso en bloque, rallado y rebanado está bien.",
+     "allowedEs": [
+      "Queso en bloque, rallado y en rebanadas está bien",
+      "Mozzarella también disponible en tiras 16 oz.",
+      "Tipos que puedes comprar: Cheddar (todos los tipos), Colby, Colby Jack, Monterey, Mozzarella, Muenster, Provolone, Swiss"
+     ],
+     "notAllowed": [
+      "Cheese spreads",
+      "processed cheese"
+     ],
+     "notAllowedEs": [
+      "Quesos para untar",
+      "queso procesado"
+     ],
+     "sizes": "8 up to 32 oz. packages",
+     "sizesEs": "paquetes de 8 hasta 32 oz.",
+     "confidence": "high"
+    },
+    {
+     "name": "Yogurt — Low Fat / Fat Free",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. Choose from these brands and sizes (brands shown as logos/photos only — see confidence note).",
+     "allowed": [
+      "Issued to women and children aged 2-5 years old",
+      "Choose from these brands and sizes (brands shown as logos/photos only — see confidence note)",
+      "Human spot-check flag: brand logos on printed p. 28 need a visual pass if a brand roster is required, and any such roster must then be filtered against the Nov 2026 APL / March 2026 deactivation list before use."
+     ],
+     "nameEs": "Yogur — bajo en grasa / sin grasa",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Los tamaños están en la lista de abajo — revise el tamaño antes de comprar. Elija de estas marcas y tamaños (las marcas se muestran solo como logotipos/fotos — vea la nota de confianza).",
+     "allowedEs": [
+      "Emitido a mujeres y niños de 2-5 años",
+      "Elija de estas marcas y tamaños (marcas mostradas solo como logotipos/fotos — ver nota de confianza)",
+      "Aviso para revisión humana: los logotipos de marcas en la pág. impresa 28 necesitan una revisión visual si se requiere una lista de marcas, y esa lista debe luego filtrarse con la APL de noviembre de 2026 / lista de desactivación de marzo de 2026 antes de usarse."
+     ],
+     "sizes": "Package configurations printed on the page (brand pairing not text-capturable): 32 oz. tub; 24 oz. tub; 6 oz. cup; 5.3 oz. cup; 4-4 oz. pack; 4-5.3 oz. pack; 8-4 oz. pack; 8-2 oz. tube pack",
+     "sizesEs": "Configuraciones de paquete impresas en la página (la unión con la marca no se puede capturar en texto): recipiente de 32 oz.; recipiente de 24 oz.; vaso de 6 oz.; vaso de 5.3 oz.; paquete de 4-4 oz.; paquete de 4-5.3 oz.; paquete de 8-4 oz.; paquete de tubos de 8-2 oz.",
+     "confidence": "low"
+    },
+    {
+     "name": "Yogurt — Whole Milk",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. Choose from these brands and sizes (brands shown as logos/photos only — see confidence note).",
+     "allowed": [
+      "Issued to children aged 1-2 years old",
+      "Choose from these brands and sizes (brands shown as logos/photos only — see confidence note)",
+      "Human spot-check flag: same visual-pass + APL-filter requirement as the low-fat/fat-free yogurt item."
+     ],
+     "nameEs": "Yogur — de leche entera",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Los tamaños están en la lista de abajo — revise el tamaño antes de comprar. Elija de estas marcas y tamaños (las marcas se muestran solo como logotipos/fotos — vea la nota de confianza).",
+     "allowedEs": [
+      "Entregado a niños de 1-2 años",
+      "Elija de estas marcas y tamaños (marcas mostradas solo como logotipos/fotos — ver nota de confianza)",
+      "Marca de verificación humana: mismo requisito de revisión visual + filtro APL que el artículo de yogur bajo en grasa/sin grasa."
+     ],
+     "sizes": "Package configurations printed on the page (brand pairing not text-capturable): 32 oz. tub; 6 oz. cup; 5.3 oz. cup; 5 oz. jars; 4-5 oz. pack; 4-5.3 oz. pack; 8-4 oz. pack; 8-2 oz. tube pack; 16-2 oz. tube pack",
+     "sizesEs": "Configuraciones de paquete impresas en la página (la marca no se puede capturar en texto): bote de 32 oz.; vaso de 6 oz.; vaso de 5.3 oz.; frascos de 5 oz.; paquete de 4-5 oz.; paquete de 4-5.3 oz.; paquete de 8-4 oz.; paquete de tubos de 8-2 oz.; paquete de tubos de 16-2 oz.",
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "name": "Juice",
+   "nameEs": "Jugo",
+   "items": [
+    {
+     "name": "Juice — Child's (64 oz.)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 64 oz. Must be 100% juice.",
+     "allowed": [
+      "Children receive 64 oz. size",
+      "Must be 100% juice",
+      "No juice cocktails",
+      "Always Save: Apple, Grape, Orange",
+      "BigTex: Apple, Grape, Grapefruit, Orange, Orange Pineapple, Orange Mango, Pineapple, Pineapple Mango, Tomato, Vegetable, White Grape",
+      "Campbell's: Tomato",
+      "Food Club: Apple, Grape, Grapefruit, Orange, Pineapple, Spicy Vegetable, Vegetable, White Grape",
+      "Freedom's Choice: Apple, Grape, Pineapple",
+      "Great Value: Apple, Cranberry, Cranberry Grape, Cranberry Pomegranate, Grape, Orange, Prune, Ruby Red Grapefruit, Tomato, Vegetable, White Grape, White Grape Peach",
+      "Juicy Juice: Apple, Apple Raspberry, Berry, Cherry, Cranberry Apple, Grape, Kiwi Strawberry, Mango, Orange Tangerine, Passion Fruit, Peach Apple, Punch, Strawberry Banana, Strawberry Watermelon, Tropical, White Grape",
+      "Kroger: Apple, Apple Cider, Cranberry, Grape, Grapefruit, Orange, Pineapple, Red Ruby Grapefruit, Vegetable, White Grape, White Grape Peach",
+      "Langers: Apple, Apple Orange Pineapple, Cranberry, Cranberry Mango, Cranberry Pineapple, Cranberry Pomegranate, Cranberry Raspberry, Cranberry Watermelon, Grapefruit",
+      "Mott's: Apple, Apple Cherry, Apple Mango, Fruit Punch, Strawberry Kiwi, White Grape",
+      "Ocean Spray: Apple, Concord Grape, Cranberry, Cranberry Blackberry, Cranberry Cherry, Cranberry Elderberry, Cranberry Mango, Cranberry Pineapple, Cranberry Pomegranate, Cranberry Raspberry, Cranberry Watermelon, Grapefruit",
+      "Old Orchard: Acai Pomegranate, Apple, Apple Cranberry, Berry, Black Cherry, Blueberry Pomegranate, Cherry Pomegranate, Cranberry, Cranberry Pomegranate, Grape, Kiwi Strawberry, Mango Tangerine, Orange, Peach Mango, Pineapple, Red Raspberry, White Grape, Wild Cherry",
+      "Sarah Farms: Orange",
+      "Signature Select: Apple, Apple Cider, Cranberry, Cranberry Grape, Cranberry Raspberry, Grape, Grapefruit, Orange, Pineapple, Tomato, Vegetable, White Grape",
+      "Smart Way: Apple",
+      "That's Smart: Grape",
+      "V-8: Spicy Hot Vegetable, Vegetable, Vegetable Low Sodium",
+      "Welch's: Grape, Red Grape, Tropical Trio, White Grape"
+     ],
+     "nameEs": "Jugo — para niños (64 oz)",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas de abajo. Tamaño: 64 oz. Debe ser 100% jugo.",
+     "allowedEs": [
+      "Los niños reciben tamaño de 64 oz.",
+      "Debe ser jugo 100%",
+      "Sin cócteles de jugo",
+      "Always Save: Manzana, Uva, Naranja",
+      "BigTex: Apple, Grape, Grapefruit, Orange, Orange Pineapple, Orange Mango, Pineapple, Pineapple Mango, Tomato, Vegetable, White Grape",
+      "Campbell's: Tomate",
+      "Food Club: Apple, Grape, Grapefruit, Orange, Pineapple, Spicy Vegetable, Vegetable, White Grape",
+      "Freedom's Choice: Manzana, Uva, Piña",
+      "Great Value: Manzana, Arándano, Arándano Uva, Arándano Granada, Uva, Naranja, Prune, Ruby Red Toronja, Tomate, Verdura, Uva blanca, Uva blanca Durazno",
+      "Juicy Juice: Apple, Apple Raspberry, Berry, Cherry, Cranberry Apple, Grape, Kiwi Strawberry, Mango, Orange Tangerine, Passion Fruit, Peach Apple, Punch, Strawberry Banana, Strawberry Watermelon, Tropical, White Grape",
+      "Kroger: Apple, Apple Cider, Cranberry, Grape, Grapefruit, Orange, Pineapple, Red Ruby Grapefruit, Vegetable, White Grape, White Grape Peach",
+      "Langers: Manzana, Manzana Naranja Piña, Arándano, Arándano Mango, Arándano Piña, Arándano Granada, Arándano Frambuesa, Arándano Sandía, Toronja",
+      "Mott's: Apple, Apple Cherry, Apple Mango, Fruit Punch, Strawberry Kiwi, White Grape",
+      "Ocean Spray: Apple, Concord Grape, Cranberry, Cranberry Blackberry, Cranberry Cherry, Cranberry Elderberry, Cranberry Mango, Cranberry Pineapple, Cranberry Pomegranate, Cranberry Raspberry, Cranberry Watermelon, Grapefruit",
+      "Old Orchard: Acai Pomegranate, Apple, Apple Cranberry, Berry, Black Cherry, Blueberry Pomegranate, Cherry Pomegranate, Cranberry, Cranberry Pomegranate, Grape, Kiwi Strawberry, Mango Tangerine, Orange, Peach Mango, Pineapple, Red Raspberry, White Grape, Wild Cherry",
+      "Sarah Farms: Orange",
+      "Signature Select: Manzana, Sidra de manzana, Arándano rojo, Arándano rojo Uva, Arándano rojo Frambuesa, Uva, Toronja, Naranja, Piña, Tomate, Verduras, Uva blanca",
+      "Smart Way: Manzana",
+      "That's Smart: Uva",
+      "V-8: Spicy Hot Vegetable, Vegetable, Vegetable Low Sodium",
+      "Welch's: Grape, Red Grape, Tropical Trio, White Grape"
+     ],
+     "sizes": "64 oz.",
+     "sizesEs": "64 oz.",
+     "brands": [
+      "Always Save",
+      "BigTex",
+      "Campbell's",
+      "Food Club",
+      "Freedom's Choice",
+      "Great Value",
+      "Juicy Juice",
+      "Kroger",
+      "Langers",
+      "Mott's",
+      "Ocean Spray",
+      "Old Orchard",
+      "Sarah Farms",
+      "Signature Select",
+      "Smart Way",
+      "That's Smart",
+      "V-8",
+      "Welch's"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Juice — Women's (Frozen Concentrate)",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 11.5 up to 12 oz. (frozen concentrate, as printed). Must be 100% juice.",
+     "allowed": [
+      "Women receive frozen, 100% juice (as printed; superseded 2026-03-31 — see confidence note)",
+      "Must be 100% juice",
+      "Always Save: Apple, Orange",
+      "Best Choice: Apple, Country Style Orange, Orange (pulp free, calcium fortified)",
+      "Best Yet: Apple, Country Style Orange, Orange (pulp free, with pulp, calcium fortified)",
+      "Dole: Banana, Orange Peach Mango, Pineapple, Pineapple Orange, Pineapple Orange Strawberry, Strawberry Banana",
+      "Florida Gold: Orange (pulp free, with pulp)",
+      "Food Club: Apple, Country Style Orange, Orange (pulp free, more pulp, calcium fortified), Purple Grape",
+      "Great Value: Apple, Country Style Orange, Grapefruit, Orange (pulp free, calcium fortified), Purple Grape",
+      "Kroger: Apple, Grape, Grapefruit, Orange (pulp free, with pulp, calcium fortified), Pineapple, Pineapple Orange",
+      "Minute Maid: Apple, Grapefruit, Country Style Orange, Orange (pulp free, with pulp, calcium fortified)",
+      "Old Orchard: Apple, Apple Cherry, Apple Cranberry, Apple Kiwi Strawberry, Apple Passion Fruit Mango, Apple Raspberry, Apple Strawberry Banana, Berry, Blueberry Pomegranate, Cherry Pomegranate, Cranberry, Cranberry Pomegranate, Cranberry Raspberry, Grape, Orange, Pineapple, Pineapple Orange, Pineapple Orange Banana, White Grape",
+      "Signature Select: Apple, Berry Blend, Country Style Orange, Cranberry, Grape, Orange, Pineapple",
+      "TreeTop: Apple, Fruit Fantastic, Grape, Purple Grape, White Grape, White Grape Peach",
+      "Welch's: Apple, Grape, White Grape, White Grape Raspberry"
+     ],
+     "nameEs": "Jugo — para mujeres (concentrado congelado)",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas de abajo. Tamaño: 11.5 hasta 12 oz. (concentrado congelado, como está impreso). Debe ser 100% jugo.",
+     "allowedEs": [
+      "Las mujeres reciben jugo 100% congelado (tal como está impreso; reemplazado el 2026-03-31 — ver nota de confianza)",
+      "Debe ser jugo 100%",
+      "Always Save: Manzana, Naranja",
+      "Best Choice: Apple, Country Style Orange, Orange (sin pulpa, fortificado con calcio)",
+      "Best Yet: Manzana, Naranja estilo campestre, Naranja (sin pulpa, con pulpa, fortificada con calcio)",
+      "Dole: Banana, Orange Peach Mango, Pineapple, Pineapple Orange, Pineapple Orange Strawberry, Strawberry Banana",
+      "Florida Gold: Naranja (pulp free, con pulp)",
+      "Food Club: Manzana, Naranja estilo campestre, Naranja (sin pulpa, más pulpa, fortificada con calcio), Uva morada",
+      "Great Value: Apple, Country Style Orange, Grapefruit, Orange (pulp free, calcium fortified), Purple Grape",
+      "Kroger: Manzana, Uva, Toronja, Naranja (sin pulpa, con pulpa, fortificada con calcio), Piña, Piña Naranja",
+      "Minute Maid: Apple, Grapefruit, Country Style Orange, Orange (pulp free, with pulp, calcium fortified)",
+      "Old Orchard: Apple, Apple Cherry, Apple Cranberry, Apple Kiwi Strawberry, Apple Passion Fruit Mango, Apple Raspberry, Apple Strawberry Banana, Berry, Blueberry Pomegranate, Cherry Pomegranate, Cranberry, Cranberry Pomegranate, Cranberry Raspberry, Grape, Orange, Pineapple, Pineapple Orange, Pineapple Orange Banana, White Grape",
+      "Signature Select: Apple, Berry Blend, Country Style Orange, Cranberry, Grape, Orange, Pineapple",
+      "TreeTop: Manzana, Fruit Fantastic, Uva, Uva morada, Uva blanca, Uva blanca Durazno",
+      "Welch's: Apple, Grape, White Grape, White Grape Raspberry"
+     ],
+     "sizes": "11.5 up to 12 oz. (frozen concentrate, as printed)",
+     "sizesEs": "11.5 hasta 12 oz. (concentrado congelado, como está impreso)",
+     "brands": [
+      "Always Save",
+      "Best Choice",
+      "Best Yet",
+      "Dole",
+      "Florida Gold",
+      "Food Club",
+      "Great Value",
+      "Kroger",
+      "Minute Maid",
+      "Old Orchard",
+      "Signature Select",
+      "TreeTop",
+      "Welch's"
+     ],
+     "confidence": "low"
+    }
+   ]
+  }
+ ]
+}

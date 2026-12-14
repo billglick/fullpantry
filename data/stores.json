@@ -1,0 +1,862 @@
+{
+ "stores": [
+  {
+   "id": "walmart",
+   "name": "Walmart",
+   "brands": [
+    "Great Value",
+    "Marketside",
+    "Equate"
+   ],
+   "states": [
+    "all"
+   ]
+  },
+  {
+   "id": "kroger",
+   "name": "Kroger, Mariano's, Pick 'n Save, Dillons, Baker's",
+   "short": "Kroger",
+   "brands": [
+    "Kroger",
+    "Simple Truth",
+    "Private Selection"
+   ],
+   "states": [
+    "AK",
+    "AR",
+    "AZ",
+    "CA",
+    "CO",
+    "GA",
+    "IL",
+    "IN",
+    "KS",
+    "KY",
+    "MD",
+    "MI",
+    "MO",
+    "MS",
+    "NC",
+    "NE",
+    "NM",
+    "NV",
+    "OH",
+    "OR",
+    "SC",
+    "TN",
+    "TX",
+    "UT",
+    "VA",
+    "WA",
+    "WI",
+    "WV",
+    "WY"
+   ]
+  },
+  {
+   "id": "schnucks",
+   "name": "Schnucks",
+   "brands": [
+    "Schnucks"
+   ],
+   "states": [
+    "IL",
+    "IN",
+    "MO"
+   ]
+  },
+  {
+   "id": "meijer",
+   "name": "Meijer",
+   "brands": [
+    "Meijer",
+    "True Goodness"
+   ],
+   "states": [
+    "IL",
+    "IN",
+    "KY",
+    "MI",
+    "OH",
+    "WI"
+   ]
+  },
+  {
+   "id": "hyvee",
+   "name": "Hy-Vee & Strack & Van Til",
+   "brands": [
+    "Hy-Vee",
+    "That's Smart"
+   ],
+   "states": [
+    "IA",
+    "IL",
+    "IN",
+    "KS",
+    "MN",
+    "MO",
+    "NE",
+    "SD",
+    "WI"
+   ]
+  },
+  {
+   "id": "target",
+   "name": "Target",
+   "brands": [
+    "Market Pantry",
+    "Good & Gather",
+    "Favorite Day"
+   ],
+   "states": [
+    "all"
+   ]
+  },
+  {
+   "id": "aldi",
+   "name": "Aldi",
+   "brands": [
+    "Millville",
+    "Friendly Farms",
+    "Happy Farms",
+    "Simply Nature",
+    "Baker's Corner"
+   ],
+   "states": [
+    "all"
+   ]
+  },
+  {
+   "id": "dollargeneral",
+   "name": "Dollar General",
+   "short": "Dollar Gen.",
+   "brands": [
+    "Clover Valley"
+   ],
+   "states": [
+    "all"
+   ]
+  },
+  {
+   "id": "independent",
+   "name": "IGA & local stores",
+   "short": "IGA",
+   "brands": [
+    "IGA",
+    "Food Club",
+    "Essential Everyday",
+    "Our Family",
+    "Best Choice",
+    "Always Save"
+   ],
+   "states": [
+    "all"
+   ]
+  },
+  {
+   "id": "cub",
+   "name": "Cub Foods",
+   "brands": [
+    "Cub",
+    "Essential Everyday",
+    "Wild Harvest"
+   ],
+   "states": [
+    "MN"
+   ]
+  },
+  {
+   "id": "coborns",
+   "name": "Coborn's, Cash Wise & Marketplace Foods",
+   "short": "Coborn's",
+   "brands": [
+    "Coborn's",
+    "Cash Wise"
+   ],
+   "states": [
+    "MN",
+    "ND",
+    "SD",
+    "WI"
+   ]
+  },
+  {
+   "id": "gianteagle",
+   "name": "Giant Eagle",
+   "brands": [
+    "Giant Eagle",
+    "Nature's Basket"
+   ],
+   "states": [
+    "IN",
+    "MD",
+    "OH",
+    "PA",
+    "WV"
+   ]
+  },
+  {
+   "id": "foodlion",
+   "name": "Food Lion",
+   "brands": [
+    "Food Lion",
+    "Nature's Promise",
+    "Taste of Inspirations"
+   ],
+   "states": [
+    "DE",
+    "GA",
+    "KY",
+    "MD",
+    "NC",
+    "PA",
+    "SC",
+    "TN",
+    "VA",
+    "WV"
+   ]
+  },
+  {
+   "id": "giantfood",
+   "name": "Giant Food",
+   "brands": [
+    "Giant",
+    "Nature's Promise"
+   ],
+   "states": [
+    "DE",
+    "MD",
+    "PA",
+    "VA",
+    "WV"
+   ]
+  },
+  {
+   "id": "foodcity",
+   "name": "Food City",
+   "brands": [
+    "Food City"
+   ],
+   "states": [
+    "AL",
+    "GA",
+    "KY",
+    "TN",
+    "VA"
+   ]
+  },
+  {
+   "id": "harps",
+   "name": "Harps",
+   "brands": [
+    "Harps",
+    "Best Choice",
+    "Always Save"
+   ],
+   "states": [
+    "AR",
+    "KS",
+    "MO",
+    "OK"
+   ]
+  },
+  {
+   "id": "safeway",
+   "name": "Safeway & Albertsons",
+   "short": "Safeway",
+   "brands": [
+    "Signature Select",
+    "O Organics",
+    "Lucerne",
+    "Open Nature"
+   ],
+   "states": [
+    "AK",
+    "AZ",
+    "CA",
+    "CO",
+    "HI",
+    "ID",
+    "MD",
+    "MT",
+    "NM",
+    "NV",
+    "OR",
+    "SD",
+    "VA",
+    "WA",
+    "WY"
+   ]
+  },
+  {
+   "id": "cresthomeland",
+   "name": "Crest & Homeland",
+   "short": "Crest",
+   "brands": [
+    "Crest",
+    "Homeland",
+    "Best Choice",
+    "Always Save"
+   ],
+   "states": [
+    "OK"
+   ]
+  },
+  {
+   "id": "rouses",
+   "name": "Rouses",
+   "brands": [
+    "Rouses"
+   ],
+   "states": [
+    "AL",
+    "LA",
+    "MS"
+   ]
+  },
+  {
+   "id": "winndixie",
+   "name": "Winn-Dixie",
+   "brands": [
+    "Winn-Dixie",
+    "Winn Dixie",
+    "SE Grocers"
+   ],
+   "states": [
+    "AL",
+    "FL",
+    "GA",
+    "LA",
+    "MS"
+   ]
+  },
+  {
+   "id": "weis",
+   "name": "Weis Markets",
+   "short": "Weis",
+   "brands": [
+    "Weis"
+   ],
+   "states": [
+    "DE",
+    "MD",
+    "NJ",
+    "NY",
+    "PA",
+    "VA",
+    "WV"
+   ]
+  },
+  {
+   "id": "shoprite",
+   "name": "ShopRite",
+   "brands": [
+    "ShopRite",
+    "Bowl & Basket"
+   ],
+   "states": [
+    "CT",
+    "DE",
+    "MD",
+    "NJ",
+    "NY",
+    "PA"
+   ]
+  },
+  {
+   "id": "wegmans",
+   "name": "Wegmans",
+   "brands": [
+    "Wegmans"
+   ],
+   "states": [
+    "DE",
+    "MA",
+    "MD",
+    "NC",
+    "NJ",
+    "NY",
+    "PA",
+    "VA"
+   ]
+  },
+  {
+   "id": "publix",
+   "name": "Publix",
+   "brands": [
+    "Publix"
+   ],
+   "states": [
+    "AL",
+    "FL",
+    "GA",
+    "KY",
+    "NC",
+    "SC",
+    "TN",
+    "VA"
+   ]
+  },
+  {
+   "id": "heb",
+   "name": "H-E-B",
+   "brands": [
+    "H-E-B",
+    "Hill Country Fare",
+    "Mi Tienda"
+   ],
+   "states": [
+    "TX"
+   ]
+  },
+  {
+   "id": "winco",
+   "name": "WinCo Foods",
+   "short": "WinCo",
+   "brands": [
+    "WinCo"
+   ],
+   "states": [
+    "AZ",
+    "CA",
+    "ID",
+    "MT",
+    "NV",
+    "OK",
+    "OR",
+    "TX",
+    "UT",
+    "WA"
+   ]
+  },
+  {
+   "id": "staterbros",
+   "name": "Stater Bros.",
+   "brands": [
+    "Stater Bros."
+   ],
+   "states": [
+    "CA"
+   ]
+  },
+  {
+   "id": "savemart",
+   "name": "Save Mart & Lucky",
+   "short": "Save Mart",
+   "brands": [
+    "Save Mart",
+    "Lucky"
+   ],
+   "states": [
+    "CA",
+    "NV"
+   ]
+  },
+  {
+   "id": "stopandshop",
+   "name": "Stop & Shop",
+   "brands": [
+    "Stop & Shop"
+   ],
+   "states": [
+    "CT",
+    "MA",
+    "NJ",
+    "NY",
+    "RI"
+   ]
+  },
+  {
+   "id": "hannaford",
+   "name": "Hannaford",
+   "brands": [
+    "Hannaford",
+    "Nature's Promise"
+   ],
+   "states": [
+    "MA",
+    "ME",
+    "NH",
+    "NY",
+    "VT"
+   ]
+  },
+  {
+   "id": "shaws",
+   "name": "Shaw's & Star Market",
+   "short": "Shaw's",
+   "brands": [
+    "Shaw's",
+    "Star Market"
+   ],
+   "states": [
+    "MA",
+    "ME",
+    "NH",
+    "RI",
+    "VT"
+   ]
+  },
+  {
+   "id": "marketbasket",
+   "name": "Market Basket",
+   "brands": [
+    "Market Basket"
+   ],
+   "states": [
+    "MA",
+    "ME",
+    "NH",
+    "RI"
+   ]
+  },
+  {
+   "id": "ingles",
+   "name": "Ingles",
+   "brands": [
+    "Ingles",
+    "Laura Lynn"
+   ],
+   "states": [
+    "AL",
+    "GA",
+    "NC",
+    "SC",
+    "TN",
+    "VA"
+   ]
+  },
+  {
+   "id": "tops",
+   "name": "Tops",
+   "brands": [
+    "Tops"
+   ],
+   "states": [
+    "NY",
+    "PA",
+    "VT"
+   ]
+  },
+  {
+   "id": "foodland",
+   "name": "Foodland",
+   "brands": [
+    "Foodland",
+    "Maika'i"
+   ],
+   "states": [
+    "HI"
+   ]
+  },
+  {
+   "id": "festivalfoods",
+   "name": "Festival Foods",
+   "brands": [
+    "Festival Foods",
+    "Essential Everyday"
+   ],
+   "states": [
+    "WI"
+   ]
+  }
+ ],
+ "namePatterns": [
+  [
+   "walmart",
+   "walmart"
+  ],
+  [
+   "kroger",
+   "kroger"
+  ],
+  [
+   "mariano",
+   "kroger"
+  ],
+  [
+   "pick 'n save",
+   "kroger"
+  ],
+  [
+   "pick n save",
+   "kroger"
+  ],
+  [
+   "dillons",
+   "kroger"
+  ],
+  [
+   "baker's",
+   "kroger"
+  ],
+  [
+   "bakers",
+   "kroger"
+  ],
+  [
+   "schnucks",
+   "schnucks"
+  ],
+  [
+   "meijer",
+   "meijer"
+  ],
+  [
+   "hy-vee",
+   "hyvee"
+  ],
+  [
+   "hyvee",
+   "hyvee"
+  ],
+  [
+   "target",
+   "target"
+  ],
+  [
+   "aldi",
+   "aldi"
+  ],
+  [
+   "dollar general",
+   "dollargeneral"
+  ],
+  [
+   "iga",
+   "independent"
+  ],
+  [
+   "cub foods",
+   "cub"
+  ],
+  [
+   "cub",
+   "cub"
+  ],
+  [
+   "coborn",
+   "coborns"
+  ],
+  [
+   "cash wise",
+   "coborns"
+  ],
+  [
+   "giant eagle",
+   "gianteagle"
+  ],
+  [
+   "food lion",
+   "foodlion"
+  ],
+  [
+   "food city",
+   "foodcity"
+  ],
+  [
+   "harps",
+   "harps"
+  ],
+  [
+   "giant food",
+   "giantfood"
+  ],
+  [
+   "giant",
+   "giantfood"
+  ],
+  [
+   "king soopers",
+   "kroger"
+  ],
+  [
+   "city market",
+   "kroger"
+  ],
+  [
+   "harris teeter",
+   "kroger"
+  ],
+  [
+   "safeway",
+   "safeway"
+  ],
+  [
+   "albertsons",
+   "safeway"
+  ],
+  [
+   "crest",
+   "cresthomeland"
+  ],
+  [
+   "homeland",
+   "cresthomeland"
+  ],
+  [
+   "rouses",
+   "rouses"
+  ],
+  [
+   "winn-dixie",
+   "winndixie"
+  ],
+  [
+   "winn dixie",
+   "winndixie"
+  ],
+  [
+   "weis",
+   "weis"
+  ],
+  [
+   "shoprite",
+   "shoprite"
+  ],
+  [
+   "shop rite",
+   "shoprite"
+  ],
+  [
+   "wegmans",
+   "wegmans"
+  ],
+  [
+   "hornbacher",
+   "coborns"
+  ],
+  [
+   "fred meyer",
+   "kroger"
+  ],
+  [
+   "qfc",
+   "kroger"
+  ],
+  [
+   "ralphs",
+   "kroger"
+  ],
+  [
+   "food 4 less",
+   "kroger"
+  ],
+  [
+   "fry's",
+   "kroger"
+  ],
+  [
+   "frys",
+   "kroger"
+  ],
+  [
+   "smith's",
+   "kroger"
+  ],
+  [
+   "smiths",
+   "kroger"
+  ],
+  [
+   "vons",
+   "safeway"
+  ],
+  [
+   "carrs",
+   "safeway"
+  ],
+  [
+   "publix",
+   "publix"
+  ],
+  [
+   "h-e-b",
+   "heb"
+  ],
+  [
+   "heb",
+   "heb"
+  ],
+  [
+   "hill country fare",
+   "heb"
+  ],
+  [
+   "winco",
+   "winco"
+  ],
+  [
+   "stater",
+   "staterbros"
+  ],
+  [
+   "save mart",
+   "savemart"
+  ],
+  [
+   "foodmaxx",
+   "savemart"
+  ],
+  [
+   "stop & shop",
+   "stopandshop"
+  ],
+  [
+   "stop and shop",
+   "stopandshop"
+  ],
+  [
+   "hannaford",
+   "hannaford"
+  ],
+  [
+   "shaw",
+   "shaws"
+  ],
+  [
+   "star market",
+   "shaws"
+  ],
+  [
+   "market basket",
+   "marketbasket"
+  ],
+  [
+   "ingles",
+   "ingles"
+  ],
+  [
+   "laura lynn",
+   "ingles"
+  ],
+  [
+   "tops",
+   "tops"
+  ],
+  [
+   "foodland",
+   "foodland"
+  ],
+  [
+   "strack & van til",
+   "hyvee"
+  ],
+  [
+   "strack and van til",
+   "hyvee"
+  ],
+  [
+   "strack",
+   "hyvee"
+  ],
+  [
+   "marketplace foods",
+   "coborns"
+  ],
+  [
+   "festival foods",
+   "festivalfoods"
+  ]
+ ]
+}

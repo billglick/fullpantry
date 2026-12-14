@@ -1,0 +1,546 @@
+{
+ "state": "Rhode Island",
+ "stateCode": "RI",
+ "tier": 2,
+ "sourceNote": "Rhode Island WIC Food Guide (WIC-7) — 2026 (Rhode Island Department of Health)",
+ "sourceDate": "2026",
+ "groups": [
+  {
+   "name": "Fruits & Vegetables",
+   "nameEs": "Frutas y verduras",
+   "items": [
+    {
+     "name": "Fruits & Vegetables (Cash Value Benefit)",
+     "plainGuidance": "Any brand is OK.",
+     "allowed": [
+      "Dollar benefit (Cash Value Benefit) — maximum dollar amount shown on the WIC Shopping List; if purchase costs more than the maximum, participant may pay the difference with cash, EBT, SNAP, or another form of payment accepted by the store; if it costs less, the balance remains on the eWIC card",
+      "Fresh: choose any brand or any variety, including fresh herbs (New!), organic, sold by piece, pound, or package, salad or mixed greens in a bag",
+      "Frozen: choose any brand or any variety, including organic, mixed vegetables",
+      "Canned: choose any brand or any variety, including organic, low salt and low sodium"
+     ],
+     "nameEs": "Frutas y verduras (beneficio en efectivo)",
+     "guidanceEs": "Cualquier marca está bien.",
+     "allowedEs": [
+      "Beneficio en dólares (Cash Value Benefit) — cantidad máxima en dólares que aparece en la Lista de Compras WIC; si la compra cuesta más que el máximo, el participante puede pagar la diferencia con efectivo, EBT, SNAP u otra forma de pago aceptada por la tienda; si cuesta menos, el saldo se queda en la tarjeta eWIC",
+      "Fresco: elija cualquier marca o cualquier variedad, incluyendo hierbas frescas (¡Nuevo!), orgánico, vendido por pieza, libra, o paquete, ensalada o verduras mixtas en una bolsa",
+      "Congelado: elija cualquier marca o cualquier variedad, incluido orgánico, verduras mezcladas",
+      "Enlatado: elija cualquier marca o cualquier variedad, incluido orgánico, bajo en sal y bajo en sodio"
+     ],
+     "notAllowed": [
+      "Fresh: salad bar, salad kits, party trays, spices, dried fruit, store-cut fruit and vegetables",
+      "Frozen: products with added fats, oil, butter, cheese, or other sauces",
+      "Canned: light or heavy syrup, pie filling, cranberry sauce, soups, relishes, olives, pickles, glass jars, added fats, oil, or butter"
+     ],
+     "notAllowedEs": [
+      "Fresco: barra de ensaladas, kits de ensalada, bandejas para fiesta, especias, fruta seca, fruta y verduras cortadas en la tienda",
+      "Congelado: productos con grasas, aceite, mantequilla, queso u otras salsas agregadas",
+      "Enlatado: jarabe ligero o espeso, relleno de pay, salsa de arándano rojo, sopas, condimentos encurtidos, aceitunas, pepinillos, frascos de vidrio, grasas, aceite o mantequilla añadidos"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Juice",
+   "nameEs": "Jugo",
+   "items": [
+    {
+     "name": "Juice — 100% Juice, Shelf-Stable Bottle 64 oz",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: Shelf-stable bottle: 64 oz only (as printed in the guide). 100% juice.",
+     "allowed": [
+      "100% juice",
+      "Guide prints only the 64 oz shelf-stable form. The RIDOH vendor training (2026-03-19) likewise states 'Only shelf-stable 64 oz bottle juices are now approved.' The APL workbook nevertheless still contains a 'Juice 11.5-12 oz Conc' category (50 UPC rows) — see report; no concentrate item was invented for the guide import.",
+      "The repeated flavors are not duplicates to deduplicate: each repetition is a different (logo-headed) brand block printing the same flavor."
+     ],
+     "nameEs": "Jugo — jugo 100%, botella de larga duración 64 oz",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Tamaño: botella estable en el estante: solo 64 oz (como está impreso en la guía). Jugo 100%.",
+     "allowedEs": [
+      "Jugo 100%",
+      "La guía imprime solo la forma no perecedera de 64 oz. La capacitación para vendedores de RIDOH (2026-03-19) también dice 'Only shelf-stable 64 oz bottle juices are now approved.' Sin embargo, el libro del APL todavía contiene una categoría 'Juice 11.5-12 oz Conc' (50 filas de UPC) — ver el informe; no se inventó ningún artículo de concentrado para la importación de la guía.",
+      "Los sabores repetidos no son duplicados que se deban eliminar: cada repetición es un bloque de marca diferente (con logotipo) que imprime el mismo sabor."
+     ],
+     "notAllowed": [
+      "Fruit drink",
+      "organic",
+      "added fiber",
+      "refrigerated cartons",
+      "added calcium (unless shown on your WIC Shopping List)"
+     ],
+     "notAllowedEs": [
+      "Bebida de frutas",
+      "orgánico",
+      "fibra añadida",
+      "cartones refrigerados",
+      "calcio añadido (a menos que se muestre en su Lista de Compras de WIC)"
+     ],
+     "sizes": "Shelf-stable bottle: 64 oz only (as printed in the guide)",
+     "sizesEs": "botella estable en el estante: solo 64 oz (como está impreso en la guía)",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "name": "Infant Foods",
+   "nameEs": "Alimentos para bebés",
+   "items": [
+    {
+     "name": "Infant Formula",
+     "plainGuidance": "Buy the exact brand, type, and size written on your family's WIC list. Buy the formula shown on your WIC Shopping List.",
+     "allowed": [
+      "Buy the formula shown on your WIC Shopping List",
+      "Buy the formula shown on your WIC Shopping List"
+     ],
+     "nameEs": "Fórmula para bebés",
+     "guidanceEs": "Compre la marca, el tipo y el tamaño exactos escritos en la lista WIC de su familia. Compre la fórmula que aparece en su Lista de Compras WIC.",
+     "allowedEs": [
+      "Compre la fórmula que se muestra en su Lista de Compras de WIC",
+      "Compre la fórmula que se muestra en su Lista de Compras de WIC"
+     ],
+     "confidence": "low"
+    },
+    {
+     "name": "Infant Cereal",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 8 oz or 16 oz.",
+     "allowed": [
+      "Brand logos are printed above the type lists but are images only — see report logo note. APL Infant Cereal category has 14 UPC rows.",
+      "Kinds you can buy: Multi-grain, Oatmeal, Rice, Grits"
+     ],
+     "nameEs": "Cereal para bebés",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas de abajo. Tamaño: 8 oz o 16 oz.",
+     "allowedEs": [
+      "Los logotipos de marcas están impresos arriba de las listas de tipos, pero son solo imágenes — vea la nota sobre logotipos en el informe. La categoría APL Infant Cereal tiene 14 filas de UPC.",
+      "Tipos que puede comprar: Multi-grain, Oatmeal, Rice, Grits"
+     ],
+     "notAllowed": [
+      "Added fruit",
+      "added DHA",
+      "added ARA",
+      "added probiotic"
+     ],
+     "notAllowedEs": [
+      "Fruta agregada",
+      "DHA añadido",
+      "ARA agregado",
+      "probiótico añadido"
+     ],
+     "sizes": "8 oz or 16 oz",
+     "sizesEs": "8 oz o 16 oz",
+     "confidence": "medium"
+    },
+    {
+     "name": "Infant Food — Meats",
+     "plainGuidance": "Any brand is OK. Size: 2.5 oz; multipack option available.",
+     "allowed": [
+      "For fully breastfed infants only",
+      "Kinds you can buy: Beef and beef broth, Chicken and chicken broth, Turkey and turkey broth, Beef and gravy, Chicken and gravy, Turkey and gravy, Ham and gravy"
+     ],
+     "nameEs": "Comida para bebés — Carnes",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: 2.5 oz; opción de paquete múltiple disponible.",
+     "allowedEs": [
+      "Solo para bebés alimentados por completo con leche materna",
+      "Tipos que puede comprar: Carne de res y caldo de res, Pollo y caldo de pollo, Pavo y caldo de pavo, Carne de res y salsa, Pollo y salsa, Pavo y salsa, Jamón y salsa"
+     ],
+     "sizes": "2.5 oz; multipack option available",
+     "sizesEs": "2.5 oz; opción de paquete múltiple disponible",
+     "confidence": "high"
+    },
+    {
+     "name": "Infant Food — Fruits & Vegetables",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy. Multipack and pouch options available.",
+     "allowed": [
+      "Multipack and pouch options available",
+      "Only brand fragment readable in the text layer: 'Naturals'. All other brand headings on this panel are logo images — human visual pass needed for the full brand roster. APL Infant Fruits and Vegetables category has 122 UPC rows."
+     ],
+     "nameEs": "Comida para bebés — Frutas y verduras",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Los tamaños se enumeran abajo — revise el tamaño antes de comprar. Opciones de paquete múltiple y bolsa disponibles.",
+     "allowedEs": [
+      "Opciones de paquete múltiple y bolsitas disponibles",
+      "Único fragmento de marca legible en la capa de texto: 'Naturals'. Todos los demás encabezados de marca en este panel son imágenes de logotipos — se necesita una revisión visual humana para la lista completa de marcas. La categoría APL de Frutas y Verduras para Bebé tiene 122 filas de UPC."
+     ],
+     "sizes": "Stage 1 and Stage 2: 4 oz; Stage 2: 4 oz; Stage 2: 3.5 oz; Sitter 2 pack, 4 oz each; Sitter and Supported Sitter: 4 oz; Sitter: 3.5 oz (all as printed, per brand block)",
+     "sizesEs": "Stage 1 and Stage 2: 4 oz; Stage 2: 4 oz; Stage 2: 3.5 oz; Sitter 2 pack, 4 oz each; Sitter and Supported Sitter: 4 oz; Sitter: 3.5 oz (todo como está impreso, por bloque de marca)",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "name": "Protein Foods",
+   "nameEs": "Alimentos con proteína",
+   "items": [
+    {
+     "name": "Beans, Peas, & Lentils — Canned or Dried",
+     "plainGuidance": "Any brand is OK. Size: 1 lb bag (dry) or 15-16 oz can. Low salt and low sodium are allowed.",
+     "allowed": [
+      "Low salt and low sodium are allowed",
+      "Equivalence as printed: 1 legume container is equal to 1 lb bag dry beans OR 4 cans of beans OR 1 jar of peanut butter, nut, or seed butter"
+     ],
+     "nameEs": "Frijoles, guisantes y lentejas — enlatados o secos",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: bolsa de 1 lb (seco) o lata de 15-16 oz. Se permite poca sal y poco sodio.",
+     "allowedEs": [
+      "Se permite bajo en sal y bajo en sodio",
+      "Equivalencia como está impresa: 1 envase de legumbres es igual a 1 bolsa de 1 lb de frijoles secos O 4 latas de frijoles O 1 frasco de mantequilla de maní, de nuez o de semillas"
+     ],
+     "notAllowed": [
+      "Refried beans",
+      "added seasonings"
+     ],
+     "notAllowedEs": [
+      "Frijoles refritos",
+      "condimentos añadidos"
+     ],
+     "sizes": "1 lb bag (dry) or 15-16 oz can",
+     "sizesEs": "bolsa de 1 lb (seco) o lata de 15-16 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Peanut, Nut, or Seed Butter",
+     "plainGuidance": "Any brand is OK. Size: 16-18 oz. Choose any texture.",
+     "allowed": [
+      "Choose any texture",
+      "Low salt and low sodium allowed"
+     ],
+     "nameEs": "Mantequilla de maní, nueces o semillas",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: 16-18 oz. Elige cualquier textura.",
+     "allowedEs": [
+      "Elija cualquier textura",
+      "Se permite poca sal y bajo en sodio"
+     ],
+     "notAllowed": [
+      "Added flavors"
+     ],
+     "notAllowedEs": [
+      "Sabores añadidos"
+     ],
+     "sizes": "16-18 oz",
+     "sizesEs": "16-18 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Tofu",
+     "plainGuidance": "Any brand is OK. Size: 14-16 oz.",
+     "allowed": [
+      "Buy tofu only if shown on your WIC Shopping List",
+      "Vendor training lists tofu brands (e.g. Azumaya, rendered 'zumaya' in that deck's text layer) and 14 oz / 16 oz sizes, but that deck is not the food guide and was not used to add brands to this guide item."
+     ],
+     "nameEs": "Tofu",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: 14-16 oz.",
+     "allowedEs": [
+      "Compre tofu solo si está en su Lista de Compras de WIC",
+      "La capacitación para vendedores enumera marcas de tofu (por ejemplo Azumaya, escrita 'zumaya' en el texto de esa presentación) y tamaños de 14 oz / 16 oz, pero esa presentación no es la guía de alimentos y no se usó para añadir marcas a este producto de la guía."
+     ],
+     "notAllowed": [
+      "Gourmet",
+      "imported"
+     ],
+     "notAllowedEs": [
+      "Gourmet",
+      "importado"
+     ],
+     "sizes": "14-16 oz",
+     "sizesEs": "14-16 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Canned Fish",
+     "plainGuidance": "Any brand is OK. Size: Tuna fish: 5 oz or 12 oz; Salmon: 5-15 oz; Sardines: 3.75 oz. Tuna: in water or oil, chunk light only.",
+     "allowed": [
+      "Tuna: in water or oil, chunk light only",
+      "Salmon: pink only",
+      "Sardines: added sauces or flavorings are allowed"
+     ],
+     "nameEs": "Pescado enlatado",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: Atún: 5 oz o 12 oz; Salmón: 5-15 oz; Sardinas: 3.75 oz. Atún: en agua o aceite, solo chunk light.",
+     "allowedEs": [
+      "Atún: en agua o aceite, solo chunk light",
+      "Salmón: solo rosado",
+      "Sardinas: se permiten salsas o sabores añadidos"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "notAllowedEs": [
+      "Orgánico"
+     ],
+     "sizes": "Tuna fish: 5 oz or 12 oz; Salmon: 5-15 oz; Sardines: 3.75 oz",
+     "sizesEs": "Pescado atún: 5 oz o 12 oz; Salmón: 5-15 oz; Sardinas: 3.75 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Eggs",
+     "plainGuidance": "Any brand is OK. Brown or white.",
+     "allowed": [
+      "Brown or white",
+      "Grade A",
+      "No size/count printed in the guide panel for eggs — recorded as printed."
+     ],
+     "nameEs": "Huevos",
+     "guidanceEs": "Cualquier marca está bien. Café o blanco.",
+     "allowedEs": [
+      "Integral o blanco",
+      "Grado A",
+      "No hay tamaño/cantidad impresos en el panel de la guía para los huevos — registrado tal como está impreso."
+     ],
+     "notAllowed": [
+      "Half dozens",
+      "organic"
+     ],
+     "notAllowedEs": [
+      "Media docenas",
+      "orgánico"
+     ],
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "name": "Whole Grains & Cereal",
+   "nameEs": "Granos integrales y cereal",
+   "items": [
+    {
+     "name": "Breakfast Cereals",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Sizes are listed below — check the size before you buy.",
+     "allowed": [
+      "Whole grain cereals (WG) are rich in nutrients, including protein, fiber, B vitamins, antioxidants, and minerals (guide explanatory text)",
+      "The same generic products (Crispy Rice, Corn Flakes, Bran Flakes, Frosted Shredded Wheat, Toasted Oats) repeat under multiple logo blocks — repetitions in the printed grid are separate brand/store-brand blocks; the roster above deduplicates them for readability and the report flags the pairing for a human grid pass, mirroring the North Dakota cold-cereal treatment.",
+      "APL Breakfast Cereal category has 194 UPC rows."
+     ],
+     "nameEs": "Cereales de desayuno",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Los tamaños están en la lista abajo — revise el tamaño antes de comprar.",
+     "allowedEs": [
+      "Los cereales integrales son ricos en nutrientes, incluyendo proteínas, fibras, vitaminas B, antioxidantes y minerales (texto explicativo de guía)",
+      "Los mismos productos genéricos (Crispy Rice, Corn Flakes, Bran Flakes, Frosted Shredded Wheat, Toasted Oats) se repiten bajo varios bloques de logos — las repeticiones en la tabla impresa son bloques separados de marca/marca de tienda; la lista de arriba los une para que se lea mejor y el informe marca el emparejamiento para una revisión humana de la tabla, como el tratamiento del cereal frío de North Dakota.",
+      "La categoría APL de Cereales para el Desayuno tiene 194 filas de UPC."
+     ],
+     "sizes": "All available packages 12-36 oz; choose a 12 oz box or larger (guide prints combination examples totalling 36 oz)",
+     "sizesEs": "Todos los paquetes disponibles 12-36 oz; elija una caja de 12 oz o más grande (la guía imprime ejemplos de combinaciones que suman 36 oz)",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "name": "Milk, Yogurt & Cheese",
+   "nameEs": "Leche, yogur y queso",
+   "items": [
+    {
+     "name": "Fluid Milk",
+     "plainGuidance": "Any brand is OK. Size: As shown on your WIC Shopping List (no sizes printed in the guide panel).",
+     "allowed": [
+      "Buy size and type as shown on your WIC Shopping List",
+      "Kinds you can buy: Whole milk, 1% milk, 2% milk, Fat-free or non-fat milk, Lactose-free milk, Powdered milk, Evaporated milk, Goat milk, Kosher milk"
+     ],
+     "nameEs": "Leche líquida",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: como se muestra en su Lista de Compras de WIC (no hay tamaños impresos en el panel de la guía).",
+     "allowedEs": [
+      "Compre el tamaño y tipo como se muestra en su Lista de Compras de WIC",
+      "Tipos que puede comprar: leche entera, leche 1%, leche 2%, leche sin grasa o descremada, leche sin lactosa, leche en polvo, leche evaporada, leche de cabra, leche kosher"
+     ],
+     "notAllowed": [
+      "Buttermilk",
+      "organic",
+      "flavored milk",
+      "unpasteurized milk"
+     ],
+     "notAllowedEs": [
+      "Suero de leche",
+      "orgánico",
+      "leche con sabor",
+      "leche no pasteurizada"
+     ],
+     "sizes": "As shown on your WIC Shopping List (no sizes printed in the guide panel)",
+     "sizesEs": "Como se muestra en su Lista de Compras de WIC (no hay tamaños impresos en el panel de la guía)",
+     "confidence": "high"
+    },
+    {
+     "name": "Soy and Other Plant-Based Milk",
+     "plainGuidance": "Only certain brands count. Check the brand list below.",
+     "allowed": [
+      "Buy these only if shown on your WIC Shopping List"
+     ],
+     "nameEs": "Leche de soya y otras leches de origen vegetal",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo.",
+     "allowedEs": [
+      "Compre estos solo si se muestran en su Lista de Compras de WIC"
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Cheese",
+     "plainGuidance": "Any brand is OK. Size: 16 oz. Pre-packaged regular, low fat, low sodium or kosher.",
+     "allowed": [
+      "Pre-packaged regular, low fat, low sodium or kosher",
+      "Forms: sliced, shredded, and/or block",
+      "Kinds you can buy: American, Cheddar, Colby, Monterey Jack, Mozzarella, Muenster, Swiss, Provolone"
+     ],
+     "nameEs": "Queso",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: 16 oz. Preenvasado regular, bajo en grasa, bajo en sodio o kosher.",
+     "allowedEs": [
+      "Preempacado regular, bajo en grasa, bajo en sodio o kosher",
+      "Formas: en rebanadas, rallado y/o en bloque",
+      "Tipos que puede comprar: Americano, Cheddar, Colby, Monterey Jack, Mozzarella, Muenster, Swiss, Provolone"
+     ],
+     "notAllowed": [
+      "Deli cheese",
+      "individually wrapped slices",
+      "blends",
+      "organic",
+      "gourmet",
+      "imported"
+     ],
+     "notAllowedEs": [
+      "Queso de deli",
+      "rebanadas envueltas individualmente",
+      "mezclas",
+      "orgánico",
+      "gourmet",
+      "importado"
+     ],
+     "sizes": "16 oz",
+     "sizesEs": "16 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Yogurt",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 32 oz container only. Whole milk, 1%, fat-free or non-fat, or kosher.",
+     "allowed": [
+      "Whole milk, 1%, fat-free or non-fat, or kosher",
+      "APL Yogurt category has 58 UPC rows, split in the APL by sub-category including 'Yogurt - Whole'."
+     ],
+     "nameEs": "Yogur",
+     "guidanceEs": "Solo cuentan ciertas marcas. Revise la lista de marcas abajo. Tamaño: solo envase de 32 oz. Leche entera, 1%, sin grasa o descremada, o kosher.",
+     "allowedEs": [
+      "Leche entera, 1%, sin grasa o non-fat, o kosher",
+      "La categoría de Yogur de la APL tiene 58 filas de UPC, divididas en la APL por subcategoría, incluyendo 'Yogurt - Whole'."
+     ],
+     "notAllowed": [
+      "Organic",
+      "Greek Yogurt"
+     ],
+     "notAllowedEs": [
+      "Orgánico",
+      "Yogur griego"
+     ],
+     "sizes": "32 oz container only",
+     "sizesEs": "Solo envase de 32 oz",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "name": "Whole Grains",
+   "nameEs": "Granos integrales",
+   "items": [
+    {
+     "name": "Bread",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 12-24 oz. Sliced loaves, rolls or English muffins.",
+     "allowed": [
+      "Sliced loaves, rolls or English muffins",
+      "Qualifier printed in the grid: '(including salt or no salt)' — applies to the adjacent 100% Whole Wheat Bread block(s) as printed. APL Bread/Whole Grains confirms e.g. 'Pepperidge Farm Very Thin 100% Whole Wheat Bread', 'Pepperidge Farm Farmhouse 100% Whole Wheat 24oz', and 'Signature Select 100% Whole Wheat Bread / English Muffins (no salt)' at UPC level.",
+      "100% Whole Wheat Bread",
+      "Stone Ground 100% Whole Wheat Bread",
+      "100% Whole Wheat Sandwich Buns",
+      "Whole Grains 100% Whole Wheat Bread",
+      "Farmhouse 100% Whole Wheat",
+      "Whole Grain 100% Whole Wheat",
+      "Very Thin 100% Whole Wheat",
+      "100% Whole Grain Bread",
+      "100% Whole Wheat English Muffins",
+      "The Bakery 100% Whole Wheat Sandwich Bread"
+     ],
+     "nameEs": "Pan",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 12-24 oz. Panes en rebanadas, bollos o English muffins.",
+     "allowedEs": [
+      "Panes en rebanadas, bollos o muffins ingleses",
+      "Calificador impreso en la cuadrícula: '(incluyendo sal o no sal)' — se aplica al bloque(s) de pan de trigo 100% entero adyacente como impreso. APL Bread/whole Grains confirma por ejemplo 'Pepperidge Farm Very Thin 100% Whole Wheat Bread', 'Pepperidge Farmhouse 100% Whole Wheat 24oz', y 'Signature Select 100% Whole Wheat Bread / Inglés Muffins (sin sal)' a nivel de UPC.",
+      "Pan 100% de trigo integral",
+      "Pan 100% de trigo integral molido a piedra",
+      "Bollos para sándwich 100% de trigo integral",
+      "Granos integrales Pan 100% de trigo integral",
+      "Farmhouse 100% Whole Wheat",
+      "Grano Integral 100% Trigo Integral",
+      "Very Thin 100% Whole Wheat",
+      "Pan 100% de grano entero",
+      "Muffins ingleses 100% de trigo integral",
+      "The Bakery 100% Whole Wheat Sandwich Bread"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "notAllowedEs": [
+      "Orgánico"
+     ],
+     "sizes": "12-24 oz",
+     "sizesEs": "12-24 oz",
+     "confidence": "medium"
+    },
+    {
+     "name": "Tortillas, Wraps, and Pita",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: Tortillas and wraps: 16 oz; Whole Wheat Pita: 10-16 oz.",
+     "allowed": [
+      "Kinds you can buy: Whole Wheat (tortillas/wraps), Whole Wheat and Corn (tortillas/wraps), Whole Wheat Pita"
+     ],
+     "nameEs": "Tortillas, wraps y pita",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: Tortillas y wraps: 16 oz; Pita de trigo entero: 10-16 oz.",
+     "allowedEs": [
+      "Tipos que puede comprar: Whole Wheat (tortillas/wraps), Whole Wheat and Corn (tortillas/wraps), Whole Wheat Pita"
+     ],
+     "notAllowed": [
+      "Organic"
+     ],
+     "notAllowedEs": [
+      "Orgánico"
+     ],
+     "sizes": "Tortillas and wraps: 16 oz; Whole Wheat Pita: 10-16 oz",
+     "sizesEs": "Tortillas y wraps: 16 oz; Pita de trigo integral: 10-16 oz",
+     "confidence": "medium"
+    },
+    {
+     "name": "Whole Wheat Pasta",
+     "plainGuidance": "Only certain brands count. Check the brand list below. Size: 16 oz. Bag or box, must be whole wheat or whole grain.",
+     "allowed": [
+      "Bag or box, must be whole wheat or whole grain",
+      "Buy any type from these brands (brands printed as logos — no text layer)"
+     ],
+     "nameEs": "Pasta integral",
+     "guidanceEs": "Solo ciertas marcas cuentan. Revise la lista de marcas abajo. Tamaño: 16 oz. Bolsa o caja, debe ser trigo integral o grano integral.",
+     "allowedEs": [
+      "Bolsa o caja, debe ser de trigo integral o grano integral",
+      "Compre cualquier tipo de estas marcas (marcas impresas como logotipos — sin capa de texto)"
+     ],
+     "sizes": "16 oz",
+     "sizesEs": "16 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Brown Rice",
+     "plainGuidance": "Any brand is OK. Size: 14-32 oz. Box, bag, instant, and boil-in-bag.",
+     "allowed": [
+      "Box, bag, instant, and boil-in-bag"
+     ],
+     "nameEs": "Arroz integral",
+     "guidanceEs": "Cualquier marca está bien. Tamaño: 14-32 oz. Caja, bolsa, instantáneo y para hervir en bolsa.",
+     "allowedEs": [
+      "Caja, bolsa, instantáneo y para hervir en bolsa"
+     ],
+     "sizes": "14-32 oz",
+     "sizesEs": "14-32 oz",
+     "confidence": "high"
+    },
+    {
+     "name": "Other Whole Grains",
+     "plainGuidance": "Any brand is OK. Sizes are listed below — check the size before you buy.",
+     "allowed": [
+      "Kinds you can buy: Barley, Pearl Barley, Pearled Barley, Bulgur, Wheat Bulgur, Sorghum, Millet — Whole Grain Millet, Farro, Oats — Old-Fashioned Oats, Quick 1-Minute Oats, Steel Cut Oats Traditional, Corn Meal — Yellow Corn Meal, Enriched Yellow Corn Meal, Enriched Yellow Corn Meal Extra Fine, Quinoa — Golden Quinoa, Boil in Bag Tri-Color Quinoa, Wild Rice — Wild Rice Blend"
+     ],
+     "nameEs": "Otros granos integrales",
+     "guidanceEs": "Cualquier marca está bien. Los tamaños están en la lista de abajo — revise el tamaño antes de comprar.",
+     "allowedEs": [
+      "Tipos que puede comprar: Barley, Pearl Barley, Pearled Barley, Bulgur, Wheat Bulgur, Sorghum, Millet — Whole Grain Millet, Farro, Oats — Old-Fashioned Oats, Quick 1-Minute Oats, Steel Cut Oats Traditional, Corn Meal — Yellow Corn Meal, Enriched Yellow Corn Meal, Enriched Yellow Corn Meal Extra Fine, Quinoa — Golden Quinoa, Boil in Bag Tri-Color Quinoa, Wild Rice — Wild Rice Blend"
+     ],
+     "sizes": "Other Whole Grains: 10-48 oz (panel heading; brown rice 14-32 oz and pasta 16 oz have their own printed sizes)",
+     "sizesEs": "Otros granos integrales: 10-48 oz (encabezado del panel; el arroz integral 14-32 oz y la pasta 16 oz tienen sus propios tamaños impresos)",
+     "confidence": "high"
+    }
+   ]
+  }
+ ]
+}
