@@ -56,6 +56,7 @@ const STR = {
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state}: the state's barcode list ({date}). It can say yes or no for a barcode.",
     dataTier2: "{state}: the state's food list ({date}). It gives rules to check foods. It does not list barcodes.",
+    dataTagLine: "Food data: {tag}",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
     stopScan: "Turn off the camera",
@@ -329,6 +330,7 @@ const STR = {
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
     dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
+    dataTagLine: "Datos de alimentos: {tag}",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
     stopScan: "Apagar la cámara",
@@ -560,11 +562,70 @@ let STATES = {
   IN: { name: "Indiana", tier: 2, browseFile: "data/browse-in.json", sourceNote: "Indiana WIC Food Card v1.4 — effective October 30, 2024 (Indiana Department of Health)", sourceDate: "October 30, 2024" },
   WI: { name: "Wisconsin", tier: 2, browseFile: "data/browse-wi.json", sourceNote: "Wisconsin WIC Shopping Guide P-44578 — effective April 2026", sourceDate: "April 2026" }
 };
+/* ------------------------------------------------------------- data source
+   Data packs live in their own repository now (CoveredCart/data), served
+   from DATA_BASE on the same origin (Bill, 2026-12-14). One dataset serves
+   every stage. The manifest guard keeps code and data independent: the
+   app only accepts remote packs whose manifest schema it understands, and
+   the in-repo data/ copy stays as the fallback, so a data-site outage can
+   never brick the app. */
+const DATA_BASE = "https://coveredcart.com/data/";
+const DATA_SCHEMA_KNOWN = 1;
+let dataSource = "local";   // "remote" once the manifest is accepted
+let dataTag = null;         // manifest tag of the dataset in use (footer line)
+
+function dataUrl(path) {
+  const rel = String(path).replace(/^data\//, "");
+  return dataSource === "remote" ? DATA_BASE + rel : "data/" + rel;
+}
+
+/* Decide where packs come from. Accept the remote dataset when its
+   manifest schema is one this build understands. When the data site is
+   unreachable or the schema is too new, keep using the last accepted
+   remote dataset if one was saved on this phone (the service worker holds
+   its packs in cache); otherwise use the in-repo packs. */
+async function initData() {
+  let saved = null;
+  try { saved = store.get("dataManifest", null); } catch (e) { /* ignore */ }
+  try {
+    const res = await fetch(DATA_BASE + "manifest.json", { cache: "no-cache" });
+    if (res.ok) {
+      const m = await res.json();
+      if (m && typeof m.schema === "number" && m.schema <= DATA_SCHEMA_KNOWN) {
+        dataSource = "remote";
+        dataTag = m.tag || null;
+        try { store.set("dataManifest", { schema: m.schema, tag: dataTag }); } catch (e) { /* ignore */ }
+        return;
+      }
+      /* Schema newer than this build understands: refuse the remote packs. */
+    }
+  } catch (e) { /* data site unreachable — fall through to saved/local */ }
+  if (saved && typeof saved.schema === "number" && saved.schema <= DATA_SCHEMA_KNOWN) {
+    dataSource = "remote";
+    dataTag = saved.tag || null;
+  }
+}
+
+/* Fetch one pack as JSON from the chosen source. If the remote fetch
+   fails, retry against the in-repo copy before giving up. */
+async function fetchPackJson(path) {
+  const rel = String(path).replace(/^data\//, "");
+  try {
+    const res = await fetch(dataUrl(rel));
+    if (res.ok) return await res.json();
+    throw new Error("pack " + rel + " " + res.status);
+  } catch (e) {
+    if (dataSource !== "remote") throw e;
+    const res = await fetch("data/" + rel);
+    if (!res.ok) throw e;
+    return await res.json();
+  }
+}
+
 async function loadStates() {
   try {
-    const res = await fetch("data/states.json");
-    if (!res.ok) return;
-    const list = await res.json();
+    const list = await fetchPackJson("states.json");
+    if (!Array.isArray(list)) return;
     const map = {};
     list.forEach((s) => { map[s.code] = { name: s.name, tier: s.tier, browseFile: s.browseFile, sourceNote: s.sourceNote, sourceDate: s.sourceDate, aplDate: s.aplDate }; });
     if (Object.keys(map).length) STATES = map;
@@ -672,7 +733,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.42";
+const APP_VERSION = "v0.1.43";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -700,11 +761,13 @@ function setChrome() {
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
   document.getElementById("foot-save").textContent = "📲 " + t("saveLink");
+  const dataLine = stateCode && STATES[stateCode]
+    ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
+        { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
+    : "";
+  const tagLine = dataTag ? t("dataTagLine", { tag: dataTag }) : "";
   document.getElementById("foot-data").textContent =
-    stateCode && STATES[stateCode]
-      ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
-          { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
-      : "";
+    [dataLine, tagLine].filter(Boolean).join(" · ");
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
@@ -716,17 +779,13 @@ document.getElementById("foot-save").addEventListener("click", () => {
 /* ------------------------------------------------------------- data */
 async function loadBrowse(code) {
   if (dataCache[code]) return dataCache[code];
-  const res = await fetch(STATES[code].browseFile);
-  if (!res.ok) throw new Error("browse " + code);
-  dataCache[code] = await res.json();
+  dataCache[code] = await fetchPackJson(STATES[code].browseFile);
   return dataCache[code];
 }
 async function loadApl() {
   const code = stateCode;
   if (aplPacks[code]) return aplPacks[code];
-  const res = await fetch(`data/${code.toLowerCase()}-apl.json`);
-  if (!res.ok) throw new Error("apl");
-  aplPacks[code] = await res.json();
+  aplPacks[code] = await fetchPackJson(code.toLowerCase() + "-apl.json");
   return aplPacks[code];
 }
 /* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
@@ -2530,7 +2589,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-loadStates().then(() => { setChrome(); route(); });
+initData().then(() => loadStates()).then(() => { setChrome(); route(); });
 
 /* Exported for headless tests (harmless in the browser). */
 if (typeof module !== "undefined" && module.exports) {

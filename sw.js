@@ -10,7 +10,7 @@ const STAGE = (() => {
   const seg = self.location.pathname.split("/").filter(Boolean)[0] || "";
   return seg === "dev" || seg === "test" ? seg : "";
 })();
-const CACHE = "coveredcart-v0.1.42" + (STAGE ? "-" + STAGE : "");
+const CACHE = "coveredcart-v0.1.43" + (STAGE ? "-" + STAGE : "");
 function ownCache(k) {
   if (!k.startsWith("coveredcart-") && !k.startsWith("fullpantry-")) return false; /* legacy prefix included so pre-rename caches still get cleaned up */
   return STAGE ? k.endsWith("-" + STAGE) : !/-(dev|test)$/.test(k);
@@ -34,18 +34,29 @@ const PRECACHE = [
   "assets/brand/lockup-dark.svg",
   "assets/brand/mark-color.svg",
   "assets/brand/mark-dark.svg",
-  "assets/brand/mark-onecolor.svg",
-  "data/il-apl.json",
-  "data/states.json",
-  "data/browse-il.json",
-  "data/browse-in.json",
-  "data/browse-wi.json"
+  "assets/brand/mark-onecolor.svg"
 ];
+/* Data packs live in the CoveredCart/data repo, served from the same
+   origin at /data/ (Bill, 2026-12-14). The small packs are precached from
+   there so a first visit works offline in the store. These adds are
+   best-effort: a data-site hiccup during install must never block the
+   app shell from installing — the app also keeps an in-repo data/ copy
+   as its fallback. */
+const DATA_BASE = "https://coveredcart.com/data/";
+const DATA_PRECACHE = [
+  "manifest.json",
+  "states.json",
+  "il-apl.json",
+  "browse-il.json",
+  "browse-in.json",
+  "browse-wi.json"
+].map((f) => DATA_BASE + f);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => cache.addAll(PRECACHE)
+        .then(() => Promise.all(DATA_PRECACHE.map((u) => cache.add(u).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
@@ -83,8 +94,29 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  /* Everything else (data packs, brand assets, fonts): serve the cache
-     instantly and refresh it in the background for next time. */
+  /* Data packs from the data site (coveredcart.com/data/*) get the same
+     treatment as everything below: serve the cache instantly and refresh
+     it in the background for next time. They are same-origin, so the
+     generic rule already covers them; the branch is spelled out so the
+     data path is never accidentally caught by the shell rule above. */
+  const isData = url.origin === self.location.origin && url.pathname.startsWith("/data/");
+  if (isData) {
+    event.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((hit) => {
+        const refresh = fetch(req).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        }).catch(() => hit);
+        return hit || refresh;
+      })
+    );
+    return;
+  }
+  /* Everything else (in-repo fallback packs, brand assets, fonts): serve
+     the cache instantly and refresh it in the background for next time. */
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       const refresh = fetch(req).then((res) => {
