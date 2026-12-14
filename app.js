@@ -15,6 +15,7 @@ const STR = {
     browseFoods: "Browse Foods",
     browseFoodsSub: "See what you can buy",
     myList: "My Shopping List",
+    myListShort: "My List",
     items: "items",
     item: "item",
     pickState: "Pick your state",
@@ -291,6 +292,7 @@ const STR = {
     browseFoods: "Ver alimentos",
     browseFoodsSub: "Vea qué puede comprar",
     myList: "Mi lista de compras",
+    myListShort: "Mi lista",
     items: "productos",
     item: "producto",
     pickState: "Elija su estado",
@@ -740,7 +742,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.48";
+const APP_VERSION = "v0.1.49";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -775,6 +777,8 @@ function setChrome() {
   const tagLine = dataTag ? t("dataTagLine", { tag: dataTag }) : "";
   document.getElementById("foot-data").textContent =
     [dataLine, tagLine].filter(Boolean).join(" · ");
+  const pillLabel = document.getElementById("list-shortcut-label");
+  if (pillLabel) pillLabel.textContent = t("myListShort");
   updateListBadge();
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
@@ -911,10 +915,16 @@ function renderHome() {
       </a>
     </div>
     <div class="home-grid">
+    ${/* The list leads the home actions whenever it has anything on it
+         (Bill, 2026-12-14 — "it should be at the top, if there is a
+         shopping list"); empty, it keeps its usual place. Emitted in
+         DOM order either way, so focus order matches the screen in the
+         phone column and the wide grid alike. */
+      n > 0 ? `<a class="btn hm-list" href="#/list"><span class="icon" aria-hidden="true">${LIST_MARK}</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
     <a class="btn btn-primary hm-search" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
     ${st.tier === 1 ? `<a class="btn hm-check" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn hm-browse" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
-    <a class="btn hm-list" href="#/list"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>
+    ${n > 0 ? "" : `<a class="btn hm-list" href="#/list"><span class="icon" aria-hidden="true">${LIST_MARK}</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>`}
     <a class="slim-row hm-helpers" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="slim-row hm-register" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <p class="screen-link-wrap hm-screen"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
@@ -1215,7 +1225,7 @@ async function runILCheck(raw) {
         ${hit.sizeRule ? `<p class="size-rule" style="margin:4px 0">📏 ${esc(t("sizeRule"))} ${esc(hit.sizeRule)}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
-      <button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToList"))}</button>
+      <button type="button" class="btn btn-primary" id="add-hit">${LIST_MARK} ${esc(t("addToList"))}</button>
       <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
@@ -1266,7 +1276,7 @@ async function runILCheck(raw) {
     ${close.length ? `<h2>${esc(t("closeNumbersTitle"))}</h2>
     <p class="small muted">${esc(t("closeNumbersSub"))}</p>
     <div class="state-list">${close.map(resultRow).join("")}</div>` : ""}
-    <button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToList"))}</button>
+    <button type="button" class="btn" id="add-miss">${LIST_MARK} ${esc(t("addToList"))}</button>
     <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>
     <button type="button" class="btn" id="declined-btn">🧾 ${esc(t("couldntBuyBtn"))}</button>`;
   const addMiss = document.getElementById("add-miss");
@@ -2244,7 +2254,7 @@ async function renderGroupItems(gi) {
         <button type="button" class="row-btn" data-item="${ii}">
           <span>${esc(iname(it))}</span><span class="chev" aria-hidden="true">›</span>
         </button>
-        <button type="button" class="add-mini" data-add="${ii}">🧺 ${esc(t("addShort"))}</button>
+        <button type="button" class="add-mini" data-add="${ii}">${LIST_MARK} ${esc(t("addShort"))}</button>
       </div>`).join("")}
     </div>
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
@@ -2296,7 +2306,7 @@ async function renderItem(gi, ii, from) {
       <h2 style="margin-top:0">${HELPER_META[kind].icon} ${esc(t("helperForItem"))}: ${esc(t(HELPER_META[kind].titleKey))}</h2>
       ${helperWidgetHtml(kind, "ih")}
     </div>` : ""; })()}
-    <button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToList"))}</button>
+    <button type="button" class="btn btn-primary" id="add-item">${LIST_MARK} ${esc(t("addToList"))}</button>
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>
     ${twoListsHtml(pack)}`;
   const addItem = document.getElementById("add-item");
@@ -2408,6 +2418,13 @@ async function resolveListExtras() {
   return extras;
 }
 
+
+/* The Checked Basket brand mark, used wherever a basket glyph stands
+   for My Shopping List (Bill, 2026-12-14 — the logo, consistently,
+   instead of the generic basket emoji). Same assets as the header
+   brand; the picture swap handles dark mode. */
+const LIST_MARK = `<picture class="list-mark" aria-hidden="true"><source srcset="assets/brand/mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/brand/mark-color.svg" alt=""></picture>`;
+
 /* ------------------------------------------------------ shopping list */
 /* A planning list, not a checkout: foods the user picked while browsing
    or checking, saved on this phone only. An entry is a plan, never a
@@ -2459,7 +2476,7 @@ async function renderList() {
   const extras = await resolveListExtras();
   view.innerHTML = `
     <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
-    <h1>🧺 ${esc(t("listTitle"))} — ${n} ${esc(n === 1 ? t("item") : t("items"))} ${esc(t("inYourList"))}</h1>
+    <h1>${LIST_MARK} ${esc(t("listTitle"))} — ${n} ${esc(n === 1 ? t("item") : t("items"))} ${esc(t("inYourList"))}</h1>
     ${n === 0 ? `<div class="card"><p class="big" style="margin:0">${esc(t("listEmpty"))}</p></div>` :
       shopList.map((c) => {
         const ex = extras.get(c.id);
