@@ -117,8 +117,14 @@ p { margin: 8px 0; }
 }
 .btn .icon { font-size: 1.8rem; line-height: 1; }
 .btn .sub { display: block; font-size: 1rem; font-weight: 700; color: var(--sub-ink); }
-.btn-primary { background: var(--green); color: #fff; }
-.btn-primary .sub { color: #FBEED0; }
+/* One button style app-wide (Bill, 2026-12-14 — "make them all the
+   same style"): btn-primary no longer fills dark green anywhere; it
+   is the standard white-card button, exactly like .btn. The class
+   name stays in the markup, the distinct fill does not. (Selected-
+   state fills are not buttons and are untouched: the EN/ES toggle,
+   the helpers' segmented toggle, and pressed option rows.) */
+.btn-primary { background: #fff; color: var(--ink); }
+.btn-primary .sub { color: var(--sub-ink); }
 .btn:active { transform: scale(0.99); }
 .btn-small { min-height: 52px; font-size: 1.1rem; padding: 10px 14px; }
 button:focus-visible, a:focus-visible, input:focus-visible {
@@ -276,8 +282,8 @@ ul.no li::before { content: "🚫"; }
   /* Button words are plain white in dark mode (Bill, 2026-12-12). */
   .btn { background: var(--card); border-color: #3FA463; color: #FFFFFF; }
   .btn .sub { color: #EDE6D6; }
-  .btn-primary { background: var(--green); color: #FFFFFF; }
-  .btn-primary .sub { color: #FBEED0; }
+  .btn-primary { background: var(--card); color: #FFFFFF; }
+  .btn-primary .sub { color: #EDE6D6; }
   .row-btn { background: var(--card); border-color: var(--row-border); color: #FFFFFF; }
   a.row-btn, button.row-btn { color: #FFFFFF; }
   .row-btn .chev { color: #8FD0A8; }
