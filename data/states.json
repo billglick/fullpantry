@@ -9,6 +9,14 @@
   "aplDate": "August 28, 2025"
  },
  {
+  "code": "CO",
+  "name": "Colorado",
+  "tier": 2,
+  "browseFile": "data/browse-co.json",
+  "sourceNote": "Colorado WIC Food List and Shopping Guide — effective March 2026, updated September 2026 (Colorado Department of Public Health and Environment)",
+  "sourceDate": "September 2026"
+ },
+ {
   "code": "IL",
   "name": "Illinois",
   "tier": 1,
@@ -50,6 +58,23 @@
   "sourceDate": "April 20, 2026"
  },
  {
+  "code": "LA",
+  "name": "Louisiana",
+  "tier": 1,
+  "browseFile": "data/browse-la.json",
+  "sourceNote": "Louisiana WIC Program Guide — effective April 2025 (Louisiana Department of Health)",
+  "sourceDate": "April 2025",
+  "aplDate": "December 2026"
+ },
+ {
+  "code": "MD",
+  "name": "Maryland",
+  "tier": 2,
+  "browseFile": "data/browse-md.json",
+  "sourceNote": "Maryland WIC Authorized Foods List — effective February 2026 (Maryland Department of Health)",
+  "sourceDate": "February 2026"
+ },
+ {
   "code": "MI",
   "name": "Michigan",
   "tier": 1,
@@ -66,6 +91,14 @@
   "sourceNote": "Minnesota WIC Shopping Guide — effective 2026 (Minnesota Department of Health)",
   "sourceDate": "2026",
   "aplDate": "December 2026"
+ },
+ {
+  "code": "MS",
+  "name": "Mississippi",
+  "tier": 2,
+  "browseFile": "data/browse-ms.json",
+  "sourceNote": "Mississippi WIC Food Guide — September 2026 (Mississippi State Department of Health)",
+  "sourceDate": "September 2026"
  },
  {
   "code": "MO",
@@ -85,12 +118,45 @@
   "aplDate": "December 2026"
  },
  {
+  "code": "NC",
+  "name": "North Carolina",
+  "tier": 1,
+  "browseFile": "data/browse-nc.json",
+  "sourceNote": "North Carolina WIC Program Shopping Guide — October 2026 (North Carolina Department of Health and Human Services)",
+  "sourceDate": "October 2026",
+  "aplDate": "November 7, 2026"
+ },
+ {
+  "code": "ND",
+  "name": "North Dakota",
+  "tier": 2,
+  "browseFile": "data/browse-nd.json",
+  "sourceNote": "North Dakota WIC Food List — as of April 1, 2026 (North Dakota Department of Health and Human Services)",
+  "sourceDate": "April 1, 2026"
+ },
+ {
   "code": "OH",
   "name": "Ohio",
   "tier": 2,
   "browseFile": "data/browse-oh.json",
   "sourceNote": "Ohio WIC Authorized Food List — October 2026 (Ohio Department of Health)",
   "sourceDate": "October 2026"
+ },
+ {
+  "code": "OK",
+  "name": "Oklahoma",
+  "tier": 2,
+  "browseFile": "data/browse-ok.json",
+  "sourceNote": "Oklahoma WIC Approved Food List — effective October 2026 (Oklahoma State Department of Health)",
+  "sourceDate": "October 2026"
+ },
+ {
+  "code": "PA",
+  "name": "Pennsylvania",
+  "tier": 2,
+  "browseFile": "data/browse-pa.json",
+  "sourceNote": "Pennsylvania WIC Food List 2025–2026 — effective October 1, 2025 (Pennsylvania Department of Health)",
+  "sourceDate": "October 1, 2025"
  },
  {
   "code": "SD",
@@ -132,5 +198,13 @@
   "browseFile": "data/browse-wi.json",
   "sourceNote": "Wisconsin WIC Shopping Guide P-44578 — effective April 2026",
   "sourceDate": "April 2026"
+ },
+ {
+  "code": "WY",
+  "name": "Wyoming",
+  "tier": 2,
+  "browseFile": "data/browse-wy.json",
+  "sourceNote": "Wyoming WIC Food Shopping Guide (web edition) — last updated October 2026 (Wyoming Department of Health)",
+  "sourceDate": "October 2026"
  }
 ]
