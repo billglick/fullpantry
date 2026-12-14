@@ -510,7 +510,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.37";
+const APP_VERSION = "v0.1.38";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -614,8 +614,15 @@ function groupIcon(name) {
 }
 
 /* ------------------------------------------------------------- routing */
+/* Full footer on the home view only; every other view gets the minimal
+   footer (version line only) — Bill, 2026-12-14. */
+function setFooter(full) {
+  const f = document.getElementById("foot");
+  if (f) f.classList.toggle("minimal", !full);
+}
 function route() {
   stopScan();
+  setFooter(false);
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
   if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
@@ -649,6 +656,7 @@ function focusTitle() {
 
 /* ------------------------------------------------------------- home */
 function renderHome() {
+  setFooter(true);
   const st = STATES[stateCode];
   const n = cart.length;
   view.innerHTML = `

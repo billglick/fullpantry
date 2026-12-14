@@ -183,6 +183,10 @@ ul.no li::before { content: "🚫"; }
 /* footer */
 .foot { padding-top: 8px; padding-bottom: 28px; font-size: 0.9rem; color: var(--sub-ink); }
 .foot p { margin: 6px 0; }
+/* Minimal footer on every view except home (Bill, 2026-12-14): the full
+   footer — disclaimer, data line, Save to Home Screen link — belongs to
+   the main page; other pages keep only the version line. */
+.foot.minimal #foot-disclaimer, .foot.minimal #foot-data, .foot.minimal .foot-save-line { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
