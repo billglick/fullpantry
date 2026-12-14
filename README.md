@@ -10,3 +10,4 @@ A free shopping helper for WIC families: check whether an item qualifies, and br
 The software specification and all project data live in the "Covered Cart" folder in Google Drive, which is the project's official record. Data sources: IDHS Illinois WIC APL (informational file, October 14, 2026) and Illinois WIC Food List (February 2026); Indiana WIC Food Card v1.4; Wisconsin WIC Shopping Guide P-44578 (April 2026).
 
 Covered Cart is an independent helper, not an official WIC program product and not affiliated with any state WIC agency.
+
