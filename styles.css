@@ -373,6 +373,39 @@ a.state-card .chev { font-size: 1.6rem; color: var(--sub-ink); }
 .slim-row .sub { display: block; font-size: 0.95rem; font-weight: 700; color: var(--sub-ink); }
 .slim-row .chev { margin-left: auto; color: var(--green); font-weight: 900; font-size: 1.3rem; }
 .screen-link-wrap { text-align: center; margin: 4px 0 0; }
+/* A little extra air above Buying Helpers in the stacked home layout
+   (Bill, 2026-12-14): the main tools (Browse / Search / Check) read as
+   one group and Buying Helpers starts the next. The standard gap
+   between stacked home buttons is 12px (.btn margin 12px 0, collapsed);
+   this makes the gap above Buying Helpers 20px (+8px) — a modest bump,
+   not a section break. Stacked layouts only: at >=900px the home grid
+   zeroes item margins and Buying Helpers already heads the right
+   column, so no extra space is needed (or wanted) there. */
+@media (max-width: 899px) {
+  .hm-helpers { margin-top: 20px; }
+}
+/* Primary vs secondary home buttons (Bill, 2026-12-14): the main
+   tools — My Shopping List, Browse Foods, Search Foods, Check an
+   Item — are full-size cards; the secondary tools — Buying Helpers,
+   At the Register, Share — are slimmer, quieter rows. One style
+   family throughout (white cards, green borders, the same 44px icon
+   slot, so every title still starts at the same x per v0.1.53): the
+   difference is size and weight only. Primaries: min-height 78px,
+   18px vertical padding, 1.42rem titles at weight 900, 2rem icons —
+   about 82px tall as rendered. Secondaries: min-height 48px, 7px
+   vertical padding, 1.05rem titles, 0.9rem subs — about 51px tall.
+   Scoped to the home grid so .btn/.slim-row keep their standard
+   sizes on every other page; in the wide layout the same classes put
+   big primaries in the left column and slim secondaries in the
+   right, so the size language carries over unchanged. Share moved
+   from .btn to .slim-row to sit with the secondary group. */
+.home-grid .btn { min-height: 78px; padding-top: 18px; padding-bottom: 18px;
+  font-size: 1.42rem; font-weight: 900; }
+.home-grid .btn .icon { font-size: 2rem; }
+.home-grid .slim-row { min-height: 48px; padding-top: 7px; padding-bottom: 7px;
+  font-size: 1.05rem; }
+.home-grid .slim-row .sub { font-size: 0.9rem; }
+.home-grid .slim-row .icon { font-size: 1.35rem; }
 .size-rule { font-weight: 800; color: var(--green-dark); }
 .helper-card h2 { font-size: 1.25rem; }
 .helper-widget .oz-in { margin: 6px 0; }

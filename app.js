@@ -742,7 +742,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.53";
+const APP_VERSION = "v0.1.54";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -907,11 +907,11 @@ function renderHome() {
     <div class="card where-card">
       <a class="where-half" href="#/state" aria-label="${esc(t("yourState"))}: ${esc(st.name)}. ${esc(t("change"))}">
         <span class="small muted">${esc(t("stateLabel"))}</span>
-        <strong>${esc(st.name)}</strong>
+        <strong>${esc(stateBarName())}</strong>
       </a>
       <a class="where-half" href="#/store" aria-label="${esc(t("yourStore"))}: ${esc(currentStore() ? currentStore().name : t("anyStore"))}. ${esc(t("change"))}">
         <span class="small muted">${esc(t("storeLabel"))}</span>
-        <strong>${esc(currentStore() ? currentStore().name : t("anyStore"))}</strong>
+        <strong>${esc(storeBarName())}</strong>
       </a>
     </div>
     <div class="home-grid">
@@ -928,7 +928,7 @@ function renderHome() {
     <a class="slim-row hm-helpers" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="slim-row hm-register" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <p class="screen-link-wrap hm-screen"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
-    <button type="button" class="btn hm-share" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
+    <button type="button" class="slim-row hm-share" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
     <div id="share-note" class="small hm-note" role="status" aria-live="polite"></div>
     <div id="save-slot" class="hm-save">${saveCardHtml()}</div>
     </div>`;
@@ -1411,16 +1411,16 @@ const CONCEPTS = [
    lists, so a shopper can filter to what their store actually carries. */
 const STORES = [
   { id: "walmart", name: "Walmart", brands: ["Great Value", "Marketside", "Equate"] },
-  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save, Dillons, Baker's", brands: ["Kroger", "Simple Truth", "Private Selection"] },
+  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save, Dillons, Baker's", short: "Kroger", brands: ["Kroger", "Simple Truth", "Private Selection"] },
   { id: "schnucks", name: "Schnucks", brands: ["Schnucks"] },
   { id: "meijer", name: "Meijer", brands: ["Meijer", "True Goodness"] },
   { id: "hyvee", name: "Hy-Vee", brands: ["Hy-Vee", "That's Smart"] },
   { id: "target", name: "Target", brands: ["Market Pantry", "Good & Gather", "Favorite Day"] },
   { id: "aldi", name: "Aldi", brands: ["Millville", "Friendly Farms", "Happy Farms", "Simply Nature", "Baker's Corner"] },
-  { id: "dollargeneral", name: "Dollar General", brands: ["Clover Valley"] },
-  { id: "independent", name: "IGA & local stores", brands: ["IGA", "Food Club", "Essential Everyday", "Our Family", "Best Choice", "Always Save"] },
+  { id: "dollargeneral", name: "Dollar General", short: "Dollar Gen.", brands: ["Clover Valley"] },
+  { id: "independent", name: "IGA & local stores", short: "IGA", brands: ["IGA", "Food Club", "Essential Everyday", "Our Family", "Best Choice", "Always Save"] },
   { id: "cub", name: "Cub Foods", brands: ["Cub", "Essential Everyday", "Wild Harvest"] },
-  { id: "coborns", name: "Coborn's & Cash Wise", brands: ["Coborn's", "Cash Wise"] },
+  { id: "coborns", name: "Coborn's & Cash Wise", short: "Coborn's", brands: ["Coborn's", "Cash Wise"] },
   { id: "gianteagle", name: "Giant Eagle", brands: ["Giant Eagle", "Nature's Basket"] },
   { id: "foodlion", name: "Food Lion", brands: ["Food Lion", "Nature's Promise", "Taste of Inspirations"] },
   { id: "giantfood", name: "Giant Food", brands: ["Giant", "Nature's Promise"] },
@@ -1429,6 +1429,49 @@ const STORES = [
 ];
 let storeId = prefs.store || "";
 function currentStore() { return STORES.find((s) => s.id === storeId) || null; }
+/* Home State/Store bar short forms (Bill, 2026-12-14 — "if a state name
+   or store name is really really long abbreviate it in the main page").
+   Display-only: these feed ONLY the two value texts in the home
+   where-bar. The pickers, the aria-labels, the stored selection and
+   every other page keep the full names.
+   Thresholds set by measuring the real bar at phone width (390px,
+   v0.1.54 verification): a value gets about 115px next to its label
+   when the other cell is also wide, and the longest everyday values
+   measure "South Dakota" 115px, "Dollar General" 122px, ES
+   "Cualquier tienda" 140px. Pairings past that budget ellipsized
+   mid-word — "South Dak…" / "Dollar Gen…" — which is exactly what
+   this rule exists to prevent.
+   States: a name of 12+ characters shows the USPS code (the STATES
+   key) instead. At 12, South Dakota already overflows in Spanish
+   next to "Cualquier tienda", and in English next to Dollar General.
+   Everyday names stay spelled out: Illinois (8), Minnesota (9),
+   Washington and California (10), Mississippi and Connecticut (11).
+   The 12+ group: South Dakota, North Dakota, Pennsylvania, Rhode
+   Island (12), West Virginia, Massachusetts, New Hampshire (13),
+   the Carolinas (14), District of Columbia (20).
+   Stores: a name of 14+ characters shows the chain's `short` form
+   where one is defined in STORES: Dollar General (14, the longest
+   single chain name) becomes "Dollar Gen.", and the three composite
+   banner lists — the Kroger bundle (49), Coborn's & Cash Wise (20),
+   IGA & local stores (18) — shorten to their lead, recognizable
+   banner. The next longest chain, Giant Eagle (11), stays whole.
+   "Any store" / "Cualquier tienda" (9/16) are untouched: the ES
+   value is not a chain name, so the store rule never applies to it,
+   and it fits in full once long state names are coded. No ellipsis
+   is used by this rule — the only shortened forms are the state
+   codes and the `short` names above. A future long chain with no
+   `short` defined keeps its full name and the bar's existing
+   ellipsis backstop. */
+function stateBarName() {
+  const st = STATES[stateCode];
+  if (!st) return "";
+  return st.name.length >= 12 ? stateCode : st.name;
+}
+function storeBarName() {
+  const s = currentStore();
+  if (!s) return t("anyStore");
+  return s.name.length >= 14 && s.short ? s.short : s.name;
+}
 function isStoreBrand(text) {
   const s = currentStore();
   if (!s || !text) return false;
