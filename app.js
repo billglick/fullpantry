@@ -65,6 +65,7 @@ const STR = {
     cameraProblem: "We could not use the camera. You can type the number below.",
     orType: "…or type the number",
     codeLabel: "Barcode number (or the sticker number on fruits and veggies)",
+    barcodeWord: "Barcode",
     codePlaceholder: "Type the numbers",
     checkBtn: "Check the number",
     codeError: "Type the numbers from the barcode first.",
@@ -342,6 +343,7 @@ const STR = {
     cameraProblem: "No pudimos usar la cámara. Puede escribir el número abajo.",
     orType: "…o escriba el número",
     codeLabel: "Número del código de barras (o el número de la etiqueta de las frutas y verduras)",
+    barcodeWord: "Código de barras",
     codePlaceholder: "Escriba los números",
     checkBtn: "Revisar el número",
     codeError: "Primero escriba los números del código de barras.",
@@ -789,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.57";
+const APP_VERSION = "v0.1.58";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -2452,6 +2454,35 @@ async function renderItem(gi, ii, from) {
    extra — guidance is never invented. */
 const APL_BROWSE_LINKS = {"IL":{"Cheese||Cheese":[4,3,"Cheese"],"Cheese||Lowfat Cheese":[4,3,"Cheese"],"Cheese||Cheese - Kosher":[4,3,"Cheese"],"Cheese||Tofu":[1,2,"Tofu"],"Eggs||Eggs":[1,3,"Eggs"],"Breakfast Cereal||Whole Grain Cereal":[0,7,"Cereal"],"Breakfast Cereal||Non Whole Grain Cere":[0,7,"Cereal"],"Legumes||Peanut Butter":[1,1,"Peanut Butter"],"Legumes||Beans-Dry or Canned":[1,0,"Beans, Peas & Lentils"],"Fish||Light Tuna":[1,4,"Canned Fish"],"Fish||Sardines":[1,4,"Canned Fish"],"Fish||Salmon":[1,4,"Canned Fish"],"Infant Cereal||Infant Cereal":[2,1,"Infant Cereal"],"Infant Fruits & Vegetables||Infant Fruits":[2,3,"Infant Fruits and Vegetables"],"Infant Fruits & Vegetables||InfantFruit&VegCombo":[2,3,"Infant Fruits and Vegetables"],"Infant Fruits & Vegetables||Infant Vegetables":[2,3,"Infant Fruits and Vegetables"],"Infant Meats||Infant Meats":[2,2,"Infant Meats"],"Bread/Whole Grains||100%WholeWheat Bread":[0,0,"100% Whole Wheat Bread, Buns, Bagels, English Muffins"],"Bread/Whole Grains||WholeWheatEngMuffin":[0,0,"100% Whole Wheat Bread, Buns, Bagels, English Muffins"],"Bread/Whole Grains||Whole Wheat Bagel":[0,0,"100% Whole Wheat Bread, Buns, Bagels, English Muffins"],"Bread/Whole Grains||Oatmeal":[0,6,"Oatmeal"],"Bread/Whole Grains||Brown Rice":[0,3,"Brown Rice"],"Bread/Whole Grains||Corn Masa Flour":[0,4,"Corn Masa Flour"],"Bread/Whole Grains||Whole Wheat Tortilla":[0,5,"Tortillas"],"Bread/Whole Grains||Soft Corn Tortilla":[0,5,"Tortillas"],"Bread/Whole Grains||Bulgur":[0,2,"Bulgur"],"Bread/Whole Grains||Whole Wheat Pasta":[0,1,"100% Whole Wheat Pasta"],"Yogurt||Yogurt - Non/Low Fat":[4,2,"Yogurt"],"Yogurt||Yogurt - Whole Milk":[4,2,"Yogurt"],"Milk - Fat Reduced||Soy Milk":[4,1,"Soy Milk"],"Juice - 64 oz||Juice Child - Bottle":[3,4,"Juice"],"Juice - 64 oz||Juice Child- Calcium":[3,4,"Juice"]},"MI":{"Tofu||Tofu":[5,0,"Tofu"],"Legumes||16 - 18 oz Jar Peanut Butter":[7,0,"Peanut Butter"],"Juice 64 oz||Juice 64 oz":[12,0,"Juice — 64 oz (named brands)"],"Infant Meat||INFANT MEATS":[0,2,"Infant Meats"],"Infant Fruits and Vegetables||Infant Fruits":[0,0,"Infant Fruits & Vegetables"],"Infant Fruits and Vegetables||Infant Vegetables":[0,0,"Infant Fruits & Vegetables"],"Infant Fruits and Vegetables||Inf Fruit/Vegetable Combination":[0,0,"Infant Fruits & Vegetables"],"Infant Cereal||Infant Cereal":[0,1,"Infant Cereals"],"Eggs||DOZEN EGGS":[4,0,"Eggs"],"Eggs||DOZEN EGGS CAGE FREE":[4,0,"Eggs"],"Cheese||Low fat Cheese":[9,0,"Cheese"],"Cheese||Low Sodium Cheese":[9,0,"Cheese"],"Cheese||All other cheese":[9,0,"Cheese"],"Fish||Chunk Light Tuna":[6,0,"Fish"],"Fish||Salmon":[6,0,"Fish"],"Fish||Sardines":[6,0,"Fish"],"Fish||Mackerel":[6,0,"Fish"],"Fish||Fish Convenient Pack":[6,0,"Fish"],"Whole Grains||Whole Wheat Bread":[2,0,"Breads"],"Whole Grains||Whole Grain Bread":[2,0,"Breads"],"Whole Grains||Whole Wheat Pita":[2,1,"Other Bread Products"],"Whole Grains||Oatmeal":[2,2,"Oats"],"Whole Grains||Whole Wheat Pasta":[2,3,"Pasta"],"Whole Grains||Soft Corn Tortillas":[2,5,"Tortillas"],"Whole Grains||Whole Wheat Tortillas":[2,5,"Tortillas"],"Whole Grains||Whole Grains":[2,4,"Other Whole Grains"],"Whole Grains||Brown Rice":[2,4,"Other Whole Grains"],"Whole Grains||Bulgur":[2,4,"Other Whole Grains"],"Whole Grains||Quinoa":[2,4,"Other Whole Grains"],"Whole Grains||Corn Masa Flour":[2,4,"Other Whole Grains"],"Whole Grains||Whole Grain Corn Meal":[2,4,"Other Whole Grains"]},"MN":{"Cheese or Tofu||Cheese":[1,5,"Cheese"],"Cheese or Tofu||Lowfat Cheese":[1,5,"Cheese"],"Cheese or Tofu||(12 to 16 oz)pkg WIC-allowed Tofu":[1,4,"Tofu"],"Eggs||Fresh shell eggs - White":[2,0,"Eggs"],"Eggs||Fresh shell eggs - Brown":[2,0,"Eggs"],"Eggs||Fresh shell eggs cage free - White":[2,0,"Eggs"],"Eggs||Fresh shell eggs cage free - Brown":[2,0,"Eggs"],"Legumes||Peanut Butter":[2,1,"Peanut Butter / SunButter"],"Legumes||Peanut Butter-Reduced Fat or Sodium":[2,1,"Peanut Butter / SunButter"],"Legumes||Dry legumes or dry peas":[2,2,"Dry Peas & Beans"],"Legumes||Canned Beans":[2,3,"Canned Beans"],"Fish||Light Tuna":[2,4,"Tuna & Salmon (Fish)"],"Fish||Salmon":[2,4,"Tuna & Salmon (Fish)"],"Infant Cereal||Infant Cereal":[0,2,"Infant Cereal"],"Infant Fruits & Vegetables||Infant Fruits":[0,1,"Infant Food — Fruits & Vegetables"],"Infant Fruits & Vegetables||Infant Vegetables":[0,1,"Infant Food — Fruits & Vegetables"],"Infant Meats||Infant Meats":[0,3,"Infant Food — Meats"],"Breads/Whole Grains||Bread - 100% Whole Wheat":[5,0,"100% Whole Wheat Bread"],"Breads/Whole Grains||Brown Rice":[5,1,"Brown Rice and Wild Rice"],"Breads/Whole Grains||Wild Rice":[5,1,"Brown Rice and Wild Rice"],"Breads/Whole Grains||Oatmeal":[5,2,"Oats (Whole Grain)"],"Breads/Whole Grains||Soft Corn Tortilla":[5,3,"Tortillas"],"Breads/Whole Grains||Whole Wheat Tortilla":[5,3,"Tortillas"],"Breads/Whole Grains||Whole Wheat Pasta":[5,4,"100% Whole Wheat Pasta"],"Yogurt||Yogurt - Whole Milk":[1,6,"Yogurt"],"Yogurt||(32 oz) WIC-allowed LowFat or NonFat Yogurt":[1,6,"Yogurt"],"Milk - Whole||gallon(s) Whole Milk":[1,0,"Fluid Milk"],"Milk - Whole||gallon(s) Whole Lactose Free Milk":[1,0,"Fluid Milk"],"Milk - Whole||(12 oz) can(s) Evaporated Whole Milk":[1,2,"Evaporated and Powdered Milk"],"Milk Low Fat/fat free||gallon(s) Fat Free/Skim Milk":[1,0,"Fluid Milk"],"Milk Low Fat/fat free||gallon(s) 1% Milk":[1,0,"Fluid Milk"],"Milk Low Fat/fat free||gallon(s) 2% Milk":[1,0,"Fluid Milk"],"Milk Low Fat/fat free||gallon(s) Fat Free or 1% Lactose Free Milk":[1,0,"Fluid Milk"],"Milk Low Fat/fat free||gallon(s) Fresh Goat Milk (in qt containers)":[1,3,"Goat Milk"],"Milk Low Fat/fat free||(12 oz) can(s) Evaporated Goat Milk":[1,3,"Goat Milk"],"Milk Low Fat/fat free||gallon(s) WIC-allowed Unflavored Soy Beverage":[1,1,"Soy Beverage"],"Milk Low Fat/fat free||gallon(s) Nonfat Powdered Milk":[1,2,"Evaporated and Powdered Milk"],"Milk Low Fat/fat free||(12 oz) can(s) Fat Free/Skim or 1% Evaporated Milk":[1,2,"Evaporated and Powdered Milk"],"Milk Low Fat/fat free||gallon(s) 2% Lactose Free Milk":[1,0,"Fluid Milk"],"Milk Low Fat/fat free||(12 oz.) can(s) 2% Evaporated Milk":[1,2,"Evaporated and Powdered Milk"],"Juice - 64 oz.||Juice - Frozen Conc":[4,1,"Juice — Frozen Concentrate"],"Juice - 64 oz.||Juice - Single strength,  ready-to-drink":[4,2,"Juice — Non-Refrigerated 64 oz"]},"NE":{"Cheese||Cheese":[1,3,"Cheese"],"Cheese||Tofu":[1,4,"Tofu"],"Eggs||Eggs":[2,0,"Eggs"],"P. B. & Beans||Peanut Butter":[2,1,"Peanut Butter / Nut and Seed Butters"],"P. B. & Beans||Canned Beans":[2,2,"Canned Beans"],"Canned Fish||Chunk Light Tuna":[2,4,"Fish"],"Canned Fish||Pink Salmon":[2,4,"Fish"],"Canned Fish||Sardines":[2,4,"Fish"],"Canned Fish||Mackerel":[2,4,"Fish"],"Infant Cereal||Infant Cereal":[0,2,"Infant Cereal"],"Baby Foods||Infant Fruits":[0,1,"Baby Food — Fruits & Vegetables"],"Baby Foods||Infant Vegetables":[0,1,"Baby Food — Fruits & Vegetables"],"Baby Foods||Infant Combinations":[0,1,"Baby Food — Fruits & Vegetables"],"Infant Meats||Infant Meats":[0,3,"Infant Meats"],"Whole Grains||Whole Wheat Bread":[5,0,"100% Whole Wheat and Whole Grain Bread"],"Whole Grains||Brown Rice":[5,3,"Brown Rice, Wild Rice, Quinoa and Oats"],"Whole Grains||Old Fashioned Oats":[5,3,"Brown Rice, Wild Rice, Quinoa and Oats"],"Whole Grains||Tortillas-Soft Corn":[5,1,"Soft Corn Tortillas"],"Whole Grains||Tortillas-Whole Wheat":[5,2,"100% Whole Wheat Tortillas"],"Whole Grains||Whole Wheat Pasta":[5,4,"100% Whole Wheat Pasta"],"Yogurt||Whole Milk Yogurt":[1,5,"Yogurt — Whole Milk (children 1 year)"],"Yogurt||Non/Low Fat Yogurt":[1,6,"Yogurt — Lowfat / Nonfat (children 2-5 & women)"],"Whole Milk||Whole Milk":[1,0,"Fluid Milk"],"Whole Milk||Lactose Free Whole Milk":[1,0,"Fluid Milk"],"Fat Reduced Milk||1% or Skim Milk":[1,0,"Fluid Milk"],"Fat Reduced Milk||Lactose Free 1% or Skim Milk":[1,0,"Fluid Milk"],"Fat Reduced Milk||2% Milk":[1,0,"Fluid Milk"],"Fat Reduced Milk||Lactose Free 2% Milk":[1,0,"Fluid Milk"],"Soy Beverage||Soy-Based Beverage":[1,2,"Plant-Based Milk Beverage"],"Soy Beverage||Plant-Based Beverage":[1,2,"Plant-Based Milk Beverage"],"Juice||Shelf Stable Juice":[4,0,"Juice — 64 oz Plastic Bottle"]},"VA":{"MILK LOW FAT/FAT FREE||2 PERCENT MILK":[1,0,"Cow's Milk"],"MILK LOW FAT/FAT FREE||1 PERCENT MILK":[1,0,"Cow's Milk"],"MILK LOW FAT/FAT FREE||SKIM MILK":[1,0,"Cow's Milk"],"MILK - WHOLE||COW S MILK - GENERIC":[1,0,"Cow's Milk"],"MILK - WHOLE||ULTRA HIGH TEMPERATU":[1,0,"Cow's Milk"],"MILK LOW FAT/FAT FREE||ULTRA HIGH TEMPERATU":[1,0,"Cow's Milk"],"MILK - WHOLE||WHOLE LACTOSE FREE M":[1,0,"Cow's Milk"],"MILK LOW FAT/FAT FREE||1% SKIM LACTOSE FREE":[1,1,"Specialty Milk — Lactose-Free and UHT"],"MILK LOW FAT/FAT FREE||SOY MILK - LOW FAT O":[1,2,"Soy Milk"],"JUICE 12 OZ - FROZEN CONC||FROZEN CONCENTRATED":[5,0,"Juice — Frozen (women only)"],"JUICE 64 OZ - LIQUID||JUICE 64 OZ":[5,1,"Juice — Liquid (children only)"],"BREAD/WHOLE GRAINS||WHOLE WHEAT TORTILLA":[4,3,"Tortillas"],"BREAD/WHOLE GRAINS||SOFT CORN TORTILLA":[4,3,"Tortillas"],"BREAD/WHOLE GRAINS||100% WHOLE WHEAT BRE":[4,0,"Whole Wheat Breads"],"BREAD/WHOLE GRAINS||BROWN RICE":[4,2,"Brown Rice"],"BREAD/WHOLE GRAINS||WHOLE WHEAT PASTA":[4,1,"Whole Wheat Pasta"],"LEGUMES||PEANUT BUTTER - 18 O":[2,2,"Peanut Butter"],"LEGUMES||CANNED BEANS":[2,1,"Canned Beans"],"LEGUMES||DRY LEGUMES OR DRY P":[2,0,"Dried Peas, Beans, Lentils"],"BREAKFAST CEREAL||CEREAL - WHOLE GRAIN":[4,4,"Breakfast Cereal — Cold"],"BREAKFAST CEREAL||CEREAL - NON WHOLE G":[4,4,"Breakfast Cereal — Cold"],"YOGURT||LOW FAT/NON FAT YOGU":[1,5,"Yogurt"],"YOGURT||WHOLE FAT YOGURT":[1,5,"Yogurt"],"CHEESE OR TOFU||SLICED CHEESE IN 16":[1,4,"Cheese"],"CHEESE OR TOFU||BLOCK CHEESE IN 16 O":[1,4,"Cheese"],"EGGS||EGGS":[1,3,"Eggs"],"FISH||CANNED CHUNK LIGHT T":[2,3,"Canned Fish — Tuna"],"FISH||CANNED ALASKA OR PIN":[2,4,"Canned Fish — Pink Salmon"],"INFANT FRUITS AND VEGETABLES||INFANT FRUITS":[0,2,"Infant Food — Fruits & Vegetables"],"INFANT FRUITS AND VEGETABLES||INFANT FRUIT/VEGETAB":[0,2,"Infant Food — Fruits & Vegetables"],"INFANT FRUITS AND VEGETABLES||INFANT VEGETABLES":[0,2,"Infant Food — Fruits & Vegetables"],"INFANT MEAT||INFANT MEATS":[0,3,"Infant Food — Meats"],"INFANT CEREAL||INFANT CEREAL":[0,1,"Infant Cereal"]},"AR":{"Cheese||Cheese":[1,3,"Cheese"],"Cheese||Cheese-Lowfat":[1,3,"Cheese"],"Eggs||Eggs":[2,0,"Eggs"],"Legumes||Peanut Butter":[2,4,"Peanut Butter"],"Legumes||Peanut Butter-":[2,4,"Peanut Butter"],"Legumes||Dry legumes or dry":[2,2,"Beans, Lentils, and Peas — Dry"],"Legumes||Canned beans":[2,3,"Beans, Lentils, and Peas — Canned"],"Infant Cereal||Infant Cereal":[0,3,"Infant Cereal"],"Infant Fruits &||Infant Fruits":[0,1,"Infant Fruits & Vegetables"],"Infant Fruits &||Infant Vegetables":[0,1,"Infant Fruits & Vegetables"],"Infant Fruits &||Infant Fruits or":[0,1,"Infant Fruits & Vegetables"],"Infant Meats||Infant Meats":[0,2,"Infant Meats"],"Whole Wheat||Whole Wheat Bread":[5,0,"Bread"],"Whole Wheat||Whole Grain Bread":[5,0,"Bread"],"Whole Wheat||Brown Rice":[5,4,"Brown Rice"],"Whole Wheat||Oatmeal":[5,3,"Oats (Whole Grain choice)"],"Whole Wheat||Soft corn Tortilla":[5,1,"Tortillas"],"Whole Wheat||Whole Weat Pasta":[5,2,"Pasta"],"Yogurt||Yogurt-Whole Milk":[1,2,"Yogurt"],"Yogurt||Yogurt-Low fat":[1,2,"Yogurt"],"Yogurt||Yogurt-Non fat":[1,2,"Yogurt"],"Whole Milk||Cow's Milk":[1,0,"Fluid Milk"],"Whole Milk||Lactose reduced or":[1,0,"Fluid Milk"],"Fat Reduced Milk||Fat Reduced Milk-All":[1,0,"Fluid Milk"],"Fat Reduced Milk||Fat Free Milk":[1,0,"Fluid Milk"],"Fat Reduced Milk||Low Fat Milk (1%)":[1,0,"Fluid Milk"],"Fat Reduced Milk||Buttermilk Low fat":[1,0,"Fluid Milk"],"Fat Reduced Milk||Lactose free Milk-":[1,0,"Fluid Milk"],"Fat Reduced Milk||Lactose Free Milk-":[1,0,"Fluid Milk"],"Fat Reduced Milk||Soy based beverage":[1,1,"Soy-Based Beverage"],"Women's Juice||Frozen Concentrate":[4,1,"Juice — Women (frozen concentrate / single strength)"],"Women's Juice||Ready to Drink 46-48":[4,1,"Juice — Women (frozen concentrate / single strength)"],"Child's Juice||Ready to Drink 64 oz":[4,0,"Juice — Children (64 oz)"],"Child's Juice||Calcuim Fortified":[4,0,"Juice — Children (64 oz)"]}};
 
+/* List-context guidance cleanup (Bill, 2026-12-14): pack guidance is
+   written for the detail page, where the sizes and brand lists really
+   are below the text. In My Shopping List the size line sits ABOVE the
+   guidance, so positional references ("sizes are listed below", "la
+   lista de abajo") are wrong there. This display-side pass — used only
+   when composing a list entry's guidance line, never on detail pages
+   and never written back to the packs — drops the positional phrases:
+   a "<positional clause> — <advice>" sentence keeps only its advice,
+   and a trailing "below / abajo / a continuación" is removed. The
+   result is tidied (single spaces, no space before punctuation), and a
+   line left with no words is dropped by the caller as no guidance. */
+function neutralizeListGuidance(text) {
+  let s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  const marker = /(listed below|lista(?: de)? abajo|se (?:enumeran|indican|muestran) a continuación)/i;
+  const sentences = s.split(/(?<=[.!?])\s+/).map((sent) => {
+    const dash = sent.match(/^([^—]*)—\s*/);
+    if (dash && marker.test(dash[1])) {
+      const rest = sent.slice(dash[0].length).trim();
+      return rest.charAt(0).toUpperCase() + rest.slice(1);
+    }
+    return sent;
+  });
+  s = sentences.join(" ");
+  s = s.replace(/\s+(?:below|abajo|a continuación)(?=[.!?)]|\s*\(|$)/gi, "");
+  s = s.replace(/\s+/g, " ").replace(/\s+([.!?,;:])/g, "$1").trim();
+  s = s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).join(" ").trim();
+  return s;
+}
 function shortGuidance(text) {
   const s = String(text || "").trim().replace(/\s+/g, " ");
   if (!s) return "";
@@ -2485,7 +2516,10 @@ function findBrowseItem(pack, entry) {
   }
   return null;
 }
-function findAplBrowseItem(aplPack, browsePack, entry) {
+/* Which APL category an entry belongs to, resolved at render time:
+   by the saved barcode or category index, else by matching the stored
+   detail line (either language) or the product name. -1 = unknown. */
+function resolveAplCatIdx(aplPack, entry) {
   let catIdx = -1;
   if (entry.ref && entry.ref.kind === "apl") {
     if (entry.ref.code && aplPack.codes[entry.ref.code]) catIdx = aplPack.codes[entry.ref.code][1];
@@ -2504,6 +2538,10 @@ function findAplBrowseItem(aplPack, browsePack, entry) {
     Object.values(aplPack.codes).forEach((v) => { if (v[0] === entry.name) catsForName.add(v[1]); });
     if (catsForName.size === 1) catIdx = [...catsForName][0];
   }
+  return catIdx;
+}
+function findAplBrowseItem(aplPack, browsePack, entry) {
+  const catIdx = resolveAplCatIdx(aplPack, entry);
   if (catIdx < 0) return null;
   const link = (APL_BROWSE_LINKS[stateCode] || {})[aplPack.cats[catIdx]];
   if (!link) return null;
@@ -2512,24 +2550,58 @@ function findAplBrowseItem(aplPack, browsePack, entry) {
   if (!it || it.name !== link[2]) return null;
   return { gi: link[0], ii: link[1], it, g };
 }
+/* Render-time display resolution for list entries (extended v0.1.58).
+   Entries store the name and detail line as they read when the food was
+   added — in whatever language the app was in at that moment — so a list
+   built in English kept showing English after switching to Spanish
+   (Bill, 2026-12-14). The stored strings stay as the fallback, but at
+   render each entry is resolved against the loaded packs and its name,
+   category/size line, and guidance are rebuilt in the current language,
+   the same way the detail page picks its fields:
+   - browse entries: the item's name and its group + sizes, per language;
+   - barcode hits: the product name is APL data and exists only in
+     English (it stays), but the category line is rebuilt from the
+     pack's category list (cats / catsEs);
+   - barcode misses: the "not in the list" line is recomputed with t()
+     and the saved "Barcode <digits>" label is reworded per language.
+   Guidance passes through neutralizeListGuidance (list context only).
+   An entry that cannot be resolved keeps its stored strings. */
 async function resolveListExtras() {
   const extras = new Map();
   if (!shopList.length || !stateCode || !STATES[stateCode]) return extras;
   let browsePack = null;
   try { browsePack = await loadBrowse(stateCode); } catch (e) { /* no pack, no lines */ }
-  if (!browsePack) return extras;
   let aplPack = null;
   if (STATES[stateCode].tier === 1 && shopList.some((c) => c.verdict === "yes")) {
     try { aplPack = await loadApl(); } catch (e) { /* barcode lines skipped */ }
   }
   shopList.forEach((c) => {
+    const out = {};
     let found = null;
-    if (c.verdict === "check") found = findBrowseItem(browsePack, c);
-    else if (c.verdict === "yes" && aplPack) found = findAplBrowseItem(aplPack, browsePack, c);
-    if (found) extras.set(c.id, {
-      guidance: shortGuidance(esField(found.it, "guidanceEs", "plainGuidance")),
-      href: "#/item/" + found.gi + "/" + found.ii + "/list"
-    });
+    if (c.verdict === "check" && browsePack) {
+      found = findBrowseItem(browsePack, c);
+      if (found) {
+        out.name = iname(found.it);
+        const sizes = esField(found.it, "sizesEs", "sizes");
+        out.detail = gname(found.g) + (sizes ? " • " + sizes : "");
+      }
+    } else if (c.verdict === "yes" && aplPack) {
+      const catIdx = resolveAplCatIdx(aplPack, c);
+      if (catIdx >= 0) {
+        const parts = ((lang === "es" && aplPack.catsEs) ? aplPack.catsEs[catIdx] : aplPack.cats[catIdx]).split("||");
+        out.detail = parts.join(" • ");
+      }
+      if (browsePack) found = findAplBrowseItem(aplPack, browsePack, c);
+    } else if (c.verdict === "no") {
+      out.detail = t("noTitle", { state: STATES[stateCode].name });
+      const digits = String(c.name || "").replace(/^Barcode\s+/i, "");
+      if (digits && digits !== String(c.name || "")) out.name = t("barcodeWord") + " " + digits;
+    }
+    if (found) {
+      out.guidance = shortGuidance(neutralizeListGuidance(esField(found.it, "guidanceEs", "plainGuidance")));
+      out.href = "#/item/" + found.gi + "/" + found.ii + "/list";
+    }
+    if (found || out.name || out.detail) extras.set(c.id, out);
   });
   return extras;
 }
@@ -2596,20 +2668,22 @@ async function renderList() {
     ${n === 0 ? `<div class="card"><p class="big" style="margin:0">${esc(t("listEmpty"))}</p></div>` :
       shopList.map((c) => {
         const ex = extras.get(c.id);
+        const dispName = ex && ex.name ? ex.name : c.name;
+        const dispDetail = ex && typeof ex.detail === "string" ? ex.detail : c.detail;
         const qty = c.qty || 1;
         return `
       <div class="card list-row">
         <div class="grow">
           ${verdictBadge(c.verdict)}
           <p style="margin:6px 0 0">${ex && ex.href
-            ? `<a class="list-name" href="${ex.href}"><strong>${esc(c.name)}</strong> <span class="chev" aria-hidden="true">›</span></a>`
-            : `<strong>${esc(c.name)}</strong>`}</p>
-          ${c.detail ? `<p class="small muted" style="margin:2px 0 0">${esc(c.detail)}</p>` : ""}
+            ? `<a class="list-name" href="${ex.href}"><strong>${esc(dispName)}</strong> <span class="chev" aria-hidden="true">›</span></a>`
+            : `<strong>${esc(dispName)}</strong>`}</p>
+          ${dispDetail ? `<p class="small muted" style="margin:2px 0 0">${esc(dispDetail)}</p>` : ""}
           ${ex && ex.guidance ? `<p class="small list-guide">${esc(ex.guidance)}</p>` : ""}
           <div class="qty-ctrl">
-            <button type="button" class="qty-btn" data-dec="${esc(c.id)}" aria-label="${esc(t("qtyLess"))}: ${esc(c.name)}" ${qty <= 1 ? "disabled" : ""}>−</button>
+            <button type="button" class="qty-btn" data-dec="${esc(c.id)}" aria-label="${esc(t("qtyLess"))}: ${esc(dispName)}" ${qty <= 1 ? "disabled" : ""}>−</button>
             <span class="qty-num">${qty}</span>
-            <button type="button" class="qty-btn" data-inc="${esc(c.id)}" aria-label="${esc(t("qtyMore"))}: ${esc(c.name)}" ${qty >= 99 ? "disabled" : ""}>+</button>
+            <button type="button" class="qty-btn" data-inc="${esc(c.id)}" aria-label="${esc(t("qtyMore"))}: ${esc(dispName)}" ${qty >= 99 ? "disabled" : ""}>+</button>
           </div>
         </div>
         <button type="button" class="remove-btn" data-remove="${esc(c.id)}">${esc(t("remove"))}</button>
