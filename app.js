@@ -791,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.62";
+const APP_VERSION = "v0.1.63";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -2183,7 +2183,13 @@ function renderDeclined(showSummary) {
    states (Federal Register 91 FR 23050; WIC Policy Memorandum #2026-5),
    effective July 1, 2026 – June 30, 2027. Every state in the app was
    verified at 185% from an official state source on 2026-12-13 — a state
-   that cannot be verified does not get the screener (WIC_SCREEN_STATES). */
+   that cannot be verified does not get the screener (WIC_SCREEN_STATES).
+   Expansion round 2026-12-14: 32 more jurisdictions verified the same way
+   (official clinic/apply page opened + 185% confirmed from a state or FNS
+   source; see ~/workspace/wic-checker/clinic-verification-2026-12-14.md).
+   DC stays out — its clinic pages verify, but no DC-published income
+   figure could be confirmed. AK and HI stay out by rule: they use their
+   own higher poverty guidelines, so this table would be wrong for them. */
 const WIC_LIMITS_MONTHLY = { 1: 2461, 2: 3337, 3: 4212, 4: 5088, 5: 5964, 6: 6839, 7: 7715, 8: 8591 };
 const WIC_LIMIT_EXTRA = 876; // per person past 8
 const WIC_CLINICS = {
@@ -2202,7 +2208,39 @@ const WIC_CLINICS = {
   TN: "https://www.tn.gov/health/wic.html",
   OH: "https://odh.ohio.gov/know-our-programs/women-infants-children/resources/ohio-wic-program-eligibility",
   VA: "http://www.vahealth.org/wic/",
-  WV: "https://dhhr.wv.gov/WIC/apply/Pages/Do%20I%20Qualify%20For%20WIC.aspx"
+  WV: "https://dhhr.wv.gov/WIC/apply/Pages/Do%20I%20Qualify%20For%20WIC.aspx",
+  AL: "https://www.alabamapublichealth.gov/WIC/apply.html",
+  AZ: "https://www.azdhs.gov/prevention/azwic/families/index.php",
+  CA: "https://www.cdph.ca.gov/Programs/CFH/DWICSN/Pages/HowCanIGetWIC.aspx",
+  CO: "https://www.coloradowic.gov/eligibility",
+  CT: "https://portal.ct.gov/DPH/WIC/How-To-Apply",
+  DE: "https://delaware.wicresources.org/what-is-wic/",
+  FL: "https://santarosa.floridahealth.gov/programs-services/clinical-and-nutrition-services/wic/",
+  GA: "http://dph.georgia.gov/WIC",
+  ID: "http://healthandwelfare.idaho.gov/services-programs/food-assistance/apply-wic",
+  LA: "https://louisianawic.org/about-wic/how-to-apply/",
+  ME: "http://maine.gov/WIC",
+  MD: "https://health.maryland.gov/phpa/wic/Pages/wic-apply.aspx",
+  MA: "https://www.mass.gov/info-details/check-eligibility-for-wic",
+  MS: "https://healthyms.com/page/41,25323,128.html",
+  MT: "https://dphhs.mt.gov/ecfsd/WIC/Eligibility",
+  NH: "https://www.dhhs.nh.gov/programs-services/population-health/women-infant-children-nutrition-program",
+  NJ: "https://www.nj.gov/health/fhs/wic/",
+  NM: "https://www.nmwic.org/locations/",
+  NV: "https://nevadawic.org/eligibility/",
+  NY: "https://www.health.ny.gov/prevention/nutrition/wic/eligibility.htm",
+  NC: "https://www.ncdhhs.gov/divisions/child-and-family-well-being/community-nutrition-services-section/wic/apply-wic",
+  ND: "https://www.hhs.nd.gov/food-programs/WIC/apply",
+  OK: "https://oklahoma.gov/health/services/children-family-health/wic.html",
+  OR: "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/income.aspx",
+  PA: "https://www.pa.gov/agencies/health/programs/maternal-health-and-infant-care/wic",
+  RI: "https://health.ri.gov/women-infants-and-children/check-eligibility-and-apply-wic",
+  SC: "https://dph.sc.gov/health-wellness/family-planning/women-infants-and-children-wic-nutrition-program/apply-wic-its-easy",
+  TX: "https://www.texaswic.org/apply",
+  UT: "https://wic.utah.gov/about/apply/",
+  VT: "https://www.healthvermont.gov/family/wic/apply-wic",
+  WA: "https://doh.wa.gov/you-and-your-family/wic/wic-eligibility",
+  WY: "https://health.wyo.gov/publichealth/wic/wic-clinic-locator/"
 };
 const WIC_SCREEN_STATES = Object.keys(WIC_CLINICS);
 let scr = null;
