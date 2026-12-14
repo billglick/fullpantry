@@ -791,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.63";
+const APP_VERSION = "v0.1.64";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -3041,10 +3041,20 @@ function checkVersion() {
     .then((data) => {
       versionCheckBusy = false;
       if (!data || !versionIsNewer(data.version, APP_VERSION)) return;
+      /* The guard is a timestamp, not a one-shot flag (Bill, 2026-12-14:
+         the test app never auto-updated until he forced it). The old
+         one-shot guard was spent by the first reload even when that
+         reload landed mid-propagation — version.json flips before
+         app.js does — so the phone kept running the old code with the
+         guard already used up, and no later check would ever retry for
+         that version within the session. Now: at most one reload per
+         version per 2 minutes (still loop-safe), retrying until the
+         running version actually catches up. */
       const guardKey = "cc_version_reload_" + data.version;
       try {
-        if (sessionStorage.getItem(guardKey)) return;
-        sessionStorage.setItem(guardKey, "1");
+        const last = Number(sessionStorage.getItem(guardKey) || 0);
+        if (last && Date.now() - last < 120000) return;
+        sessionStorage.setItem(guardKey, String(Date.now()));
       } catch (e) { /* private mode: reload anyway, once per check is rare */ }
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
         navigator.serviceWorker.getRegistration()
@@ -3059,6 +3069,9 @@ window.addEventListener("load", checkVersion);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") checkVersion();
 });
+/* While the app sits open (a phone left on the counter), re-check every
+   few minutes so a fix still arrives without a foreground cycle. */
+setInterval(() => { if (document.visibilityState === "visible") checkVersion(); }, 300000);
 
 /* ------------------------------------------------------------- boot */
 if ("serviceWorker" in navigator) {
