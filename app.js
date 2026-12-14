@@ -742,7 +742,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.50";
+const APP_VERSION = "v0.1.51";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -921,9 +921,9 @@ function renderHome() {
          DOM order either way, so focus order matches the screen in the
          phone column and the wide grid alike. */
       n > 0 ? `<a class="btn hm-list" href="#/list"><span class="icon" aria-hidden="true">${LIST_MARK}</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
+    <a class="btn hm-browse" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     <a class="btn btn-primary hm-search" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
     ${st.tier === 1 ? `<a class="btn hm-check" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
-    <a class="btn hm-browse" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${n > 0 ? "" : `<a class="btn hm-list" href="#/list"><span class="icon" aria-hidden="true">${LIST_MARK}</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>`}
     <a class="slim-row hm-helpers" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="slim-row hm-register" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
