@@ -791,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.65";
+const APP_VERSION = "v0.1.66";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -2619,14 +2619,16 @@ function findAplBrowseItem(aplPack, browsePack, entry) {
 async function resolveListExtras() {
   const extras = new Map();
   if (!shopList.length || !stateCode || !STATES[stateCode]) return extras;
-  /* v0.1.60: entries remember the state they were added in (entry.st),
-     and each entry resolves against ITS OWN state's pack. Before this,
-     resolution always used the currently selected state, so a list
-     built in Illinois stopped translating after the shopper switched
-     states — the item names differ per state ("Infant Fruits and
-     Vegetables" in IL, "Infant Fruits & Vegetables" in WI), the match
-     failed, and the stored add-time (English) strings showed through
-     (Bill, 2026-12-14). */
+  /* v0.1.60: entries remember the state they were added in (entry.st).
+     v0.1.66 (Bill, 2026-12-14): resolution order flipped — an entry
+     first resolves against the CURRENTLY selected state's pack, so the
+     list shows the sizes and guidance of the state you are shopping in
+     now (Illinois' "Infant Fruits and Vegetables" finds Arkansas'
+     "Infant Fruits & Vegetables" through normalized name matching).
+     Only when the food does not appear in the current state's list at
+     all does the entry fall back to its home state's data, so it still
+     renders in the current language instead of the frozen add-time
+     strings. */
   const browseByState = new Map();
   const aplByState = new Map();
   const getBrowse = async (code) => {
@@ -2651,34 +2653,46 @@ async function resolveListExtras() {
   for (const c of shopList) {
     const out = {};
     let found = null;
-    const entryState = (c.st && STATES[c.st]) ? c.st : stateCode;
-    const browsePack = await getBrowse(entryState);
-    if (c.verdict === "check" && browsePack) {
-      found = findBrowseItem(browsePack, c);
+    let foundIn = null;
+    const homeState = (c.st && STATES[c.st]) ? c.st : stateCode;
+    if (c.verdict === "check") {
+      const curPack = await getBrowse(stateCode);
+      if (curPack) { found = findBrowseItem(curPack, c); if (found) foundIn = stateCode; }
+      if (!found && homeState !== stateCode) {
+        const homePack = await getBrowse(homeState);
+        if (homePack) { found = findBrowseItem(homePack, c); if (found) foundIn = homeState; }
+      }
       if (found) {
         out.name = iname(found.it);
         const sizes = esField(found.it, "sizesEs", "sizes");
         out.detail = gname(found.g) + (sizes ? " • " + sizes : "");
       }
     } else if (c.verdict === "yes") {
-      const aplPack = await getApl(entryState);
-      if (aplPack) {
-        const catIdx = resolveAplCatIdx(aplPack, c);
-        if (catIdx >= 0) {
-          const parts = ((lang === "es" && aplPack.catsEs) ? aplPack.catsEs[catIdx] : aplPack.cats[catIdx]).split("||");
-          out.detail = parts.join(" • ");
+      let aplPack = await getApl(stateCode);
+      let aplIn = stateCode;
+      let catIdx = aplPack ? resolveAplCatIdx(aplPack, c) : -1;
+      if (catIdx < 0 && homeState !== stateCode) {
+        const homeApl = await getApl(homeState);
+        if (homeApl) { aplPack = homeApl; aplIn = homeState; catIdx = resolveAplCatIdx(aplPack, c); }
+      }
+      if (aplPack && catIdx >= 0) {
+        const parts = ((lang === "es" && aplPack.catsEs) ? aplPack.catsEs[catIdx] : aplPack.cats[catIdx]).split("||");
+        out.detail = parts.join(" • ");
+        if (aplIn === stateCode) {
+          const curPack = await getBrowse(stateCode);
+          if (curPack) found = findAplBrowseItem(aplPack, curPack, c);
+          if (found) foundIn = stateCode;
         }
-        if (browsePack && entryState === stateCode) found = findAplBrowseItem(aplPack, browsePack, c);
       }
     } else if (c.verdict === "no") {
-      out.detail = t("noTitle", { state: STATES[entryState].name });
+      out.detail = t("noTitle", { state: STATES[homeState].name });
       const digits = String(c.name || "").replace(/^Barcode\s+/i, "");
       if (digits && digits !== String(c.name || "")) out.name = t("barcodeWord") + " " + digits;
     }
     if (found) {
       out.guidance = shortGuidance(neutralizeListGuidance(esField(found.it, "guidanceEs", "plainGuidance")));
-      if (entryState === stateCode) out.href = "#/item/" + found.gi + "/" + found.ii + "/list";
-      if (!c.ref || c.ref.gi !== found.gi || c.ref.ii !== found.ii) {
+      if (foundIn === stateCode) out.href = "#/item/" + found.gi + "/" + found.ii + "/list";
+      if (foundIn === homeState && (!c.ref || c.ref.gi !== found.gi || c.ref.ii !== found.ii)) {
         c.ref = { kind: "browse", gi: found.gi, ii: found.ii };
         dirty = true;
       }
