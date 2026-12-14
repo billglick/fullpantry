@@ -742,7 +742,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.54";
+const APP_VERSION = "v0.1.55";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -978,6 +978,12 @@ const STORE_NAME_PATTERNS = [
   ["cub foods", "cub"], ["cub", "cub"], ["coborn", "coborns"], ["cash wise", "coborns"],
   ["giant eagle", "gianteagle"], ["food lion", "foodlion"], ["food city", "foodcity"],
   ["harps", "harps"], ["giant food", "giantfood"], ["giant", "giantfood"],
+  ["king soopers", "kroger"], ["city market", "kroger"], ["harris teeter", "kroger"],
+  ["safeway", "safeway"], ["albertsons", "safeway"],
+  ["crest", "cresthomeland"], ["homeland", "cresthomeland"],
+  ["rouses", "rouses"], ["winn-dixie", "winndixie"], ["winn dixie", "winndixie"],
+  ["weis", "weis"], ["shoprite", "shoprite"], ["shop rite", "shoprite"],
+  ["wegmans", "wegmans"], ["hornbacher", "coborns"],
 ];
 function chainForStoreName(name) {
   const n = String(name || "").toLowerCase();
@@ -1426,6 +1432,13 @@ const STORES = [
   { id: "giantfood", name: "Giant Food", brands: ["Giant", "Nature's Promise"] },
   { id: "foodcity", name: "Food City", brands: ["Food City"] },
   { id: "harps", name: "Harps", brands: ["Harps", "Best Choice", "Always Save"] },
+  { id: "safeway", name: "Safeway & Albertsons", short: "Safeway", brands: ["Signature Select", "O Organics", "Lucerne", "Open Nature"] },
+  { id: "cresthomeland", name: "Crest & Homeland", short: "Crest", brands: ["Crest", "Homeland", "Best Choice", "Always Save"] },
+  { id: "rouses", name: "Rouses", brands: ["Rouses"] },
+  { id: "winndixie", name: "Winn-Dixie", brands: ["Winn-Dixie", "Winn Dixie", "SE Grocers"] },
+  { id: "weis", name: "Weis Markets", short: "Weis", brands: ["Weis"] },
+  { id: "shoprite", name: "ShopRite", brands: ["ShopRite", "Bowl & Basket"] },
+  { id: "wegmans", name: "Wegmans", brands: ["Wegmans"] },
 ];
 let storeId = prefs.store || "";
 function currentStore() { return STORES.find((s) => s.id === storeId) || null; }
