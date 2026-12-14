@@ -791,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.59";
+const APP_VERSION = "v0.1.60";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -843,8 +843,8 @@ async function loadBrowse(code) {
   dataCache[code] = await fetchPackJson(STATES[code].browseFile);
   return dataCache[code];
 }
-async function loadApl() {
-  const code = stateCode;
+async function loadApl(code) {
+  code = code || stateCode;
   if (aplPacks[code]) return aplPacks[code];
   aplPacks[code] = await fetchPackJson(code.toLowerCase() + "-apl.json");
   return aplPacks[code];
@@ -1293,7 +1293,7 @@ async function runILCheck(raw) {
       <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
-      addToList({ name: hit.description, detail: (lang === "es" ? hit.categoryEs : hit.category) + " • " + (lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
+      addToList({ name: hit.description, detail: (lang === "es" ? hit.categoryEs : hit.category) + " • " + (lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
       e.target.textContent = t("added");
     });
     return;
@@ -1345,7 +1345,7 @@ async function runILCheck(raw) {
     <button type="button" class="btn" id="declined-btn">🧾 ${esc(t("couldntBuyBtn"))}</button>`;
   const addMiss = document.getElementById("add-miss");
   if (addMiss) addMiss.addEventListener("click", (e) => {
-    addToList({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no", qty: 1 });
+    addToList({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no", qty: 1, st: stateCode });
     e.target.textContent = t("added");
   });
   out.querySelectorAll("[data-code]").forEach((r) =>
@@ -2499,19 +2499,31 @@ function shortGuidance(text) {
   const sp = cut.lastIndexOf(" ");
   return (sp > 60 ? cut.slice(0, sp) : cut).trim() + "…";
 }
+/* Name comparison for list-entry resolution: pack rebuilds and sister
+   states vary small things — "&" vs "and", curly vs straight quotes,
+   extra spaces — and an exact-string match fails forever on those. */
+function normName(s) {
+  return String(s || "").toLowerCase().replace(/[\u2019\u2018]/g, "'").replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}' ]/gu, " ").replace(/\s+/g, " ").trim();
+}
+function nameMatches(it, stored) {
+  const n = normName(stored);
+  return n !== "" && (normName(it.name) === n || (it.nameEs && normName(it.nameEs) === n));
+}
 function findBrowseItem(pack, entry) {
   if (entry.ref && entry.ref.kind === "browse") {
     const g = pack.groups[entry.ref.gi];
     const it = g && g.items[entry.ref.ii];
-    if (it && (it.name === entry.name || it.nameEs === entry.name)) return { gi: entry.ref.gi, ii: entry.ref.ii, it, g };
+    if (it && nameMatches(it, entry.name)) return { gi: entry.ref.gi, ii: entry.ref.ii, it, g };
   }
   const matches = [];
   pack.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
-    if (it.name === entry.name || (it.nameEs && it.nameEs === entry.name)) matches.push({ gi, ii, it, g });
+    if (nameMatches(it, entry.name)) matches.push({ gi, ii, it, g });
   }));
   if (matches.length === 1) return matches[0];
   if (matches.length > 1 && entry.detail) {
-    const byGroup = matches.filter((m) => entry.detail.startsWith(m.g.name) || (m.g.nameEs && entry.detail.startsWith(m.g.nameEs)));
+    const nd = normName(entry.detail);
+    const byGroup = matches.filter((m) => nd.startsWith(normName(m.g.name)) || (m.g.nameEs && nd.startsWith(normName(m.g.nameEs))));
     if (byGroup.length === 1) return byGroup[0];
   }
   return null;
@@ -2569,15 +2581,40 @@ function findAplBrowseItem(aplPack, browsePack, entry) {
 async function resolveListExtras() {
   const extras = new Map();
   if (!shopList.length || !stateCode || !STATES[stateCode]) return extras;
-  let browsePack = null;
-  try { browsePack = await loadBrowse(stateCode); } catch (e) { /* no pack, no lines */ }
-  let aplPack = null;
-  if (STATES[stateCode].tier === 1 && shopList.some((c) => c.verdict === "yes")) {
-    try { aplPack = await loadApl(); } catch (e) { /* barcode lines skipped */ }
-  }
-  shopList.forEach((c) => {
+  /* v0.1.60: entries remember the state they were added in (entry.st),
+     and each entry resolves against ITS OWN state's pack. Before this,
+     resolution always used the currently selected state, so a list
+     built in Illinois stopped translating after the shopper switched
+     states — the item names differ per state ("Infant Fruits and
+     Vegetables" in IL, "Infant Fruits & Vegetables" in WI), the match
+     failed, and the stored add-time (English) strings showed through
+     (Bill, 2026-12-14). */
+  const browseByState = new Map();
+  const aplByState = new Map();
+  const getBrowse = async (code) => {
+    if (!browseByState.has(code)) {
+      let p = null;
+      try { p = await loadBrowse(code); } catch (e) { /* no pack, no lines */ }
+      browseByState.set(code, p);
+    }
+    return browseByState.get(code);
+  };
+  const getApl = async (code) => {
+    if (!aplByState.has(code)) {
+      let p = null;
+      if (STATES[code] && STATES[code].tier === 1) {
+        try { p = await loadApl(code); } catch (e) { /* barcode lines skipped */ }
+      }
+      aplByState.set(code, p);
+    }
+    return aplByState.get(code);
+  };
+  let dirty = false;
+  for (const c of shopList) {
     const out = {};
     let found = null;
+    const entryState = (c.st && STATES[c.st]) ? c.st : stateCode;
+    const browsePack = await getBrowse(entryState);
     if (c.verdict === "check" && browsePack) {
       found = findBrowseItem(browsePack, c);
       if (found) {
@@ -2585,24 +2622,72 @@ async function resolveListExtras() {
         const sizes = esField(found.it, "sizesEs", "sizes");
         out.detail = gname(found.g) + (sizes ? " • " + sizes : "");
       }
-    } else if (c.verdict === "yes" && aplPack) {
-      const catIdx = resolveAplCatIdx(aplPack, c);
-      if (catIdx >= 0) {
-        const parts = ((lang === "es" && aplPack.catsEs) ? aplPack.catsEs[catIdx] : aplPack.cats[catIdx]).split("||");
-        out.detail = parts.join(" • ");
+    } else if (c.verdict === "yes") {
+      const aplPack = await getApl(entryState);
+      if (aplPack) {
+        const catIdx = resolveAplCatIdx(aplPack, c);
+        if (catIdx >= 0) {
+          const parts = ((lang === "es" && aplPack.catsEs) ? aplPack.catsEs[catIdx] : aplPack.cats[catIdx]).split("||");
+          out.detail = parts.join(" • ");
+        }
+        if (browsePack && entryState === stateCode) found = findAplBrowseItem(aplPack, browsePack, c);
       }
-      if (browsePack) found = findAplBrowseItem(aplPack, browsePack, c);
     } else if (c.verdict === "no") {
-      out.detail = t("noTitle", { state: STATES[stateCode].name });
+      out.detail = t("noTitle", { state: STATES[entryState].name });
       const digits = String(c.name || "").replace(/^Barcode\s+/i, "");
       if (digits && digits !== String(c.name || "")) out.name = t("barcodeWord") + " " + digits;
     }
     if (found) {
       out.guidance = shortGuidance(neutralizeListGuidance(esField(found.it, "guidanceEs", "plainGuidance")));
-      out.href = "#/item/" + found.gi + "/" + found.ii + "/list";
+      if (entryState === stateCode) out.href = "#/item/" + found.gi + "/" + found.ii + "/list";
+      if (!c.ref || c.ref.gi !== found.gi || c.ref.ii !== found.ii) {
+        c.ref = { kind: "browse", gi: found.gi, ii: found.ii };
+        dirty = true;
+      }
     }
     if (found || out.name || out.detail) extras.set(c.id, out);
-  });
+  }
+  /* Legacy migration: entries saved before v0.1.60 carry no state stamp.
+     One that did not resolve in the current state's pack may belong to
+     another state (added while testing or traveling). Search the other
+     packs for a unique name + detail match and adopt that state, so the
+     entry renders in the current language from its own state's data. */
+  for (const c of shopList) {
+    if (c.st || c.verdict !== "check" || !c.name) continue;
+    const ex0 = extras.get(c.id);
+    if (ex0 && ex0.name) continue;
+    const candidates = [];
+    for (const code of Object.keys(STATES)) {
+      if (code === stateCode) continue;
+      const pack = await getBrowse(code);
+      if (!pack) continue;
+      pack.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
+        if (!nameMatches(it, c.name)) return;
+        if (c.detail) {
+          const szEn = it.sizes || "";
+          const szEs = it.sizesEs || it.sizes || "";
+          const dEn = g.name + (szEn ? " • " + szEn : "");
+          const dEs = (g.nameEs || g.name) + (szEs ? " • " + szEs : "");
+          if (normName(c.detail) !== normName(dEn) && normName(c.detail) !== normName(dEs)) return;
+        }
+        candidates.push({ code, gi, ii, it, g });
+      }));
+      if (candidates.length > 1) break;
+    }
+    if (candidates.length === 1) {
+      const m = candidates[0];
+      c.st = m.code;
+      c.ref = { kind: "browse", gi: m.gi, ii: m.ii };
+      dirty = true;
+      const out = extras.get(c.id) || {};
+      out.name = iname(m.it);
+      const sizes = esField(m.it, "sizesEs", "sizes");
+      out.detail = gname(m.g) + (sizes ? " • " + sizes : "");
+      out.guidance = shortGuidance(neutralizeListGuidance(esField(m.it, "guidanceEs", "plainGuidance")));
+      extras.set(c.id, out);
+    }
+  }
+  if (dirty) saveList();
   return extras;
 }
 
@@ -2620,7 +2705,7 @@ const LIST_MARK = `<picture class="list-mark" aria-hidden="true"><source srcset=
    note under the list says the register is the final word. */
 function listEntryForItem(g, it, gi, ii) {
   const sizes = esField(it, "sizesEs", "sizes");
-  return { name: iname(it), detail: gname(g) + (sizes ? " • " + sizes : ""), verdict: "check", qty: 1,
+  return { name: iname(it), detail: gname(g) + (sizes ? " • " + sizes : ""), verdict: "check", qty: 1, st: stateCode,
            ref: (gi != null && ii != null) ? { kind: "browse", gi, ii } : null };
 }
 /* Adding a food that is already on the list adds one more to its
