@@ -637,6 +637,53 @@ async function loadStates() {
     if (Object.keys(map).length) STATES = map;
   } catch (e) { /* fallback STATES stay */ }
 }
+
+/* The store list is part of the dataset (Bill, 2026-12-14): stores.json
+   in CoveredCart/data carries the chains, their own brands, the map-name
+   patterns, and the states each chain operates in, so a state import can
+   update the store list with the food data. Loaded under the same
+   discipline as the packs — the manifest guard in initData has already
+   decided whether the remote dataset may be used, and the built-in
+   STORES_BUILTIN / STORE_NAME_PATTERNS_BUILTIN copies stay as the
+   fallback when the file cannot be fetched or fails validation. */
+function storeAppliesTo(s, code) {
+  if (!s) return false;
+  if (!code) return true;
+  if (!Array.isArray(s.states) || !s.states.length) return true;
+  return s.states.includes("all") || s.states.includes(code);
+}
+
+/* A saved store selection must still resolve against the store data in
+   use and the selected state; when it cannot, fall back to Any store
+   (the where-bar and brand highlighting read currentStore(), so they
+   follow the reset on their next render). */
+function resolveStoreSelection() {
+  if (!storeId) return;
+  const s = STORES.find((x) => x.id === storeId);
+  if (!s || !storeAppliesTo(s, stateCode)) {
+    storeId = "";
+    prefs.store = "";
+    savePrefs();
+  }
+}
+
+async function loadStores() {
+  try {
+    const d = await fetchPackJson("stores.json");
+    if (!d || !Array.isArray(d.stores) || !d.stores.length) return;
+    const okStore = (s) => s && typeof s.id === "string" && typeof s.name === "string" &&
+      Array.isArray(s.brands) && s.brands.every((b) => typeof b === "string") &&
+      (s.states === undefined ||
+        (Array.isArray(s.states) && s.states.every((c) => typeof c === "string")));
+    if (!d.stores.every(okStore)) return;
+    STORES = d.stores;
+    if (Array.isArray(d.namePatterns) && d.namePatterns.length &&
+        d.namePatterns.every((p) => Array.isArray(p) && typeof p[0] === "string" && typeof p[1] === "string")) {
+      STORE_NAME_PATTERNS = d.namePatterns;
+    }
+  } catch (e) { /* bundled fallback stays */ }
+  resolveStoreSelection();
+}
 /* Rough state boxes for on-device detection. Coordinates are used only in
    this moment, on this phone — never stored, never sent anywhere. */
 const STATE_BOXES = [
@@ -742,7 +789,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.55";
+const APP_VERSION = "v0.1.56";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -944,7 +991,10 @@ function renderStore() {
       <span class="state-name">${esc(t("anyStore"))}</span>
       ${!storeId ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
     </button>`]
-    .concat(STORES.map((s) => `<button type="button" class="state-row" data-store="${s.id}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
+    .concat(STORES
+      .filter((s) => storeAppliesTo(s, stateCode))
+      .sort((a, b) => a.name.localeCompare(b.name, lang))
+      .map((s) => `<button type="button" class="state-row" data-store="${s.id}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
       <span class="state-name">${esc(s.name)}</span>
       ${s.id === storeId ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
     </button>`)).join("");
@@ -969,22 +1019,20 @@ function renderStore() {
 }
 
 /* Store names as map data spells them -> our store list. */
-const STORE_NAME_PATTERNS = [
-  ["walmart", "walmart"], ["kroger", "kroger"], ["mariano", "kroger"],
-  ["pick 'n save", "kroger"], ["pick n save", "kroger"], ["dillons", "kroger"],
-  ["baker's", "kroger"], ["bakers", "kroger"],
+const STORE_NAME_PATTERNS_BUILTIN = [
+  ["walmart", "walmart"], ["kroger", "kroger"], ["mariano", "kroger"], ["pick 'n save", "kroger"],
+  ["pick n save", "kroger"], ["dillons", "kroger"], ["baker's", "kroger"], ["bakers", "kroger"],
   ["schnucks", "schnucks"], ["meijer", "meijer"], ["hy-vee", "hyvee"], ["hyvee", "hyvee"],
   ["target", "target"], ["aldi", "aldi"], ["dollar general", "dollargeneral"], ["iga", "independent"],
   ["cub foods", "cub"], ["cub", "cub"], ["coborn", "coborns"], ["cash wise", "coborns"],
-  ["giant eagle", "gianteagle"], ["food lion", "foodlion"], ["food city", "foodcity"],
-  ["harps", "harps"], ["giant food", "giantfood"], ["giant", "giantfood"],
-  ["king soopers", "kroger"], ["city market", "kroger"], ["harris teeter", "kroger"],
-  ["safeway", "safeway"], ["albertsons", "safeway"],
-  ["crest", "cresthomeland"], ["homeland", "cresthomeland"],
-  ["rouses", "rouses"], ["winn-dixie", "winndixie"], ["winn dixie", "winndixie"],
-  ["weis", "weis"], ["shoprite", "shoprite"], ["shop rite", "shoprite"],
-  ["wegmans", "wegmans"], ["hornbacher", "coborns"],
+  ["giant eagle", "gianteagle"], ["food lion", "foodlion"], ["food city", "foodcity"], ["harps", "harps"],
+  ["giant food", "giantfood"], ["giant", "giantfood"], ["king soopers", "kroger"], ["city market", "kroger"],
+  ["harris teeter", "kroger"], ["safeway", "safeway"], ["albertsons", "safeway"], ["crest", "cresthomeland"],
+  ["homeland", "cresthomeland"], ["rouses", "rouses"], ["winn-dixie", "winndixie"], ["winn dixie", "winndixie"],
+  ["weis", "weis"], ["shoprite", "shoprite"], ["shop rite", "shoprite"], ["wegmans", "wegmans"],
+  ["hornbacher", "coborns"],
 ];
+let STORE_NAME_PATTERNS = STORE_NAME_PATTERNS_BUILTIN;
 function chainForStoreName(name) {
   const n = String(name || "").toLowerCase();
   for (const [pat, id] of STORE_NAME_PATTERNS) if (n.includes(pat)) return id;
@@ -1046,7 +1094,9 @@ async function suggestStoreFromLocation() {
   }
   const byChain = new Map();
   for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
-  const matches = [...byChain.values()].sort((a, b) => a.dist - b.dist).slice(0, 3);
+  const matches = [...byChain.values()]
+    .filter((f) => storeAppliesTo(STORES.find((x) => x.id === f.id), stateCode))
+    .sort((a, b) => a.dist - b.dist).slice(0, 3);
   if (!matches.length) { note.textContent = t("storeGeoNone"); return; }
   note.textContent = "";
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
@@ -1106,6 +1156,12 @@ function renderState(firstRun) {
 function pickState(code, wasDetected) {
   stateCode = code;
   prefs.state = code;
+  /* A store that does not operate in the newly selected state cannot
+     stay selected — reset to Any store (Bill, 2026-12-14). */
+  if (storeId && !storeAppliesTo(currentStore(), code)) {
+    storeId = "";
+    prefs.store = "";
+  }
   detectedOnce = !!wasDetected;
   prefs.detected = detectedOnce;
   savePrefs();
@@ -1414,32 +1470,36 @@ const CONCEPTS = [
 
 /* Store brands (Bill, 2026-12-12): each chain's own brands, matched against
    the brand chips in the food lists and the product names in the barcode
-   lists, so a shopper can filter to what their store actually carries. */
-const STORES = [
-  { id: "walmart", name: "Walmart", brands: ["Great Value", "Marketside", "Equate"] },
-  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save, Dillons, Baker's", short: "Kroger", brands: ["Kroger", "Simple Truth", "Private Selection"] },
-  { id: "schnucks", name: "Schnucks", brands: ["Schnucks"] },
-  { id: "meijer", name: "Meijer", brands: ["Meijer", "True Goodness"] },
-  { id: "hyvee", name: "Hy-Vee", brands: ["Hy-Vee", "That's Smart"] },
-  { id: "target", name: "Target", brands: ["Market Pantry", "Good & Gather", "Favorite Day"] },
-  { id: "aldi", name: "Aldi", brands: ["Millville", "Friendly Farms", "Happy Farms", "Simply Nature", "Baker's Corner"] },
-  { id: "dollargeneral", name: "Dollar General", short: "Dollar Gen.", brands: ["Clover Valley"] },
-  { id: "independent", name: "IGA & local stores", short: "IGA", brands: ["IGA", "Food Club", "Essential Everyday", "Our Family", "Best Choice", "Always Save"] },
-  { id: "cub", name: "Cub Foods", brands: ["Cub", "Essential Everyday", "Wild Harvest"] },
-  { id: "coborns", name: "Coborn's & Cash Wise", short: "Coborn's", brands: ["Coborn's", "Cash Wise"] },
-  { id: "gianteagle", name: "Giant Eagle", brands: ["Giant Eagle", "Nature's Basket"] },
-  { id: "foodlion", name: "Food Lion", brands: ["Food Lion", "Nature's Promise", "Taste of Inspirations"] },
-  { id: "giantfood", name: "Giant Food", brands: ["Giant", "Nature's Promise"] },
-  { id: "foodcity", name: "Food City", brands: ["Food City"] },
-  { id: "harps", name: "Harps", brands: ["Harps", "Best Choice", "Always Save"] },
-  { id: "safeway", name: "Safeway & Albertsons", short: "Safeway", brands: ["Signature Select", "O Organics", "Lucerne", "Open Nature"] },
-  { id: "cresthomeland", name: "Crest & Homeland", short: "Crest", brands: ["Crest", "Homeland", "Best Choice", "Always Save"] },
-  { id: "rouses", name: "Rouses", brands: ["Rouses"] },
-  { id: "winndixie", name: "Winn-Dixie", brands: ["Winn-Dixie", "Winn Dixie", "SE Grocers"] },
-  { id: "weis", name: "Weis Markets", short: "Weis", brands: ["Weis"] },
-  { id: "shoprite", name: "ShopRite", brands: ["ShopRite", "Bowl & Basket"] },
-  { id: "wegmans", name: "Wegmans", brands: ["Wegmans"] },
+   lists, so a shopper can filter to what their store actually carries.
+   The list itself is dataset content now (Bill, 2026-12-14): the live
+   copy is stores.json in CoveredCart/data, loaded by loadStores(); this
+   built-in copy (with each chain's operating states) is the fallback. */
+const STORES_BUILTIN = [
+  { id: "walmart", name: "Walmart", brands: ["Great Value", "Marketside", "Equate"], states: ["all"] },
+  { id: "kroger", name: "Kroger, Mariano's, Pick 'n Save, Dillons, Baker's", short: "Kroger", brands: ["Kroger", "Simple Truth", "Private Selection"], states: ["AR", "CO", "IL", "IN", "KS", "KY", "MD", "MI", "MO", "MS", "NC", "NE", "OH", "TN", "VA", "WI", "WV", "WY"] },
+  { id: "schnucks", name: "Schnucks", brands: ["Schnucks"], states: ["IL", "IN", "MO"] },
+  { id: "meijer", name: "Meijer", brands: ["Meijer", "True Goodness"], states: ["IL", "IN", "KY", "MI", "OH", "WI"] },
+  { id: "hyvee", name: "Hy-Vee", brands: ["Hy-Vee", "That's Smart"], states: ["IA", "IL", "IN", "KS", "MN", "MO", "NE", "SD", "WI"] },
+  { id: "target", name: "Target", brands: ["Market Pantry", "Good & Gather", "Favorite Day"], states: ["all"] },
+  { id: "aldi", name: "Aldi", brands: ["Millville", "Friendly Farms", "Happy Farms", "Simply Nature", "Baker's Corner"], states: ["all"] },
+  { id: "dollargeneral", name: "Dollar General", short: "Dollar Gen.", brands: ["Clover Valley"], states: ["all"] },
+  { id: "independent", name: "IGA & local stores", short: "IGA", brands: ["IGA", "Food Club", "Essential Everyday", "Our Family", "Best Choice", "Always Save"], states: ["all"] },
+  { id: "cub", name: "Cub Foods", brands: ["Cub", "Essential Everyday", "Wild Harvest"], states: ["MN"] },
+  { id: "coborns", name: "Coborn's & Cash Wise", short: "Coborn's", brands: ["Coborn's", "Cash Wise"], states: ["MN", "ND", "SD", "WI"] },
+  { id: "gianteagle", name: "Giant Eagle", brands: ["Giant Eagle", "Nature's Basket"], states: ["IN", "MD", "OH", "PA", "WV"] },
+  { id: "foodlion", name: "Food Lion", brands: ["Food Lion", "Nature's Promise", "Taste of Inspirations"], states: ["KY", "MD", "NC", "PA", "TN", "VA", "WV"] },
+  { id: "giantfood", name: "Giant Food", brands: ["Giant", "Nature's Promise"], states: ["MD", "PA", "VA", "WV"] },
+  { id: "foodcity", name: "Food City", brands: ["Food City"], states: ["KY", "TN", "VA"] },
+  { id: "harps", name: "Harps", brands: ["Harps", "Best Choice", "Always Save"], states: ["AR", "KS", "MO", "OK"] },
+  { id: "safeway", name: "Safeway & Albertsons", short: "Safeway", brands: ["Signature Select", "O Organics", "Lucerne", "Open Nature"], states: ["CO", "MD", "SD", "VA", "WY"] },
+  { id: "cresthomeland", name: "Crest & Homeland", short: "Crest", brands: ["Crest", "Homeland", "Best Choice", "Always Save"], states: ["OK"] },
+  { id: "rouses", name: "Rouses", brands: ["Rouses"], states: ["LA", "MS"] },
+  { id: "winndixie", name: "Winn-Dixie", brands: ["Winn-Dixie", "Winn Dixie", "SE Grocers"], states: ["LA", "MS"] },
+  { id: "weis", name: "Weis Markets", short: "Weis", brands: ["Weis"], states: ["MD", "PA", "VA", "WV"] },
+  { id: "shoprite", name: "ShopRite", brands: ["ShopRite", "Bowl & Basket"], states: ["MD", "PA"] },
+  { id: "wegmans", name: "Wegmans", brands: ["Wegmans"], states: ["MD", "NC", "PA", "VA"] },
 ];
+let STORES = STORES_BUILTIN;
 let storeId = prefs.store || "";
 function currentStore() { return STORES.find((s) => s.id === storeId) || null; }
 /* Home State/Store bar short forms (Bill, 2026-12-14 — "if a state name
@@ -2828,7 +2888,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-initData().then(() => loadStates()).then(() => { setChrome(); route(); });
+initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route(); });
 
 /* Exported for headless tests (harmless in the browser). */
 if (typeof module !== "undefined" && module.exports) {
