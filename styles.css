@@ -69,6 +69,10 @@ a, a:visited, button { color: inherit; }
   border: 2px solid var(--green); border-radius: 999px;
   background: #fff; color: var(--green-dark); font-size: 1.3rem; text-decoration: none;
 }
+/* The button's icon is the Checked Basket brand mark itself (Bill,
+   2026-12-14 — the logo, not the generic basket emoji), reusing the
+   same mark-color/mark-dark assets as the header brand. */
+.list-shortcut img { display: block; height: 30px; width: auto; }
 .list-badge {
   position: absolute; top: -6px; right: -6px;
   min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px;
@@ -84,6 +88,7 @@ a, a:visited, button { color: inherit; }
   .brand-name { font-size: 1.45rem; }
   .top-actions { gap: 8px; }
   .list-shortcut { width: 44px; height: 44px; font-size: 1.15rem; }
+  .list-shortcut img { height: 26px; }
   .lang-toggle button { padding: 8px; }
 }
 
