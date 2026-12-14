@@ -510,7 +510,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.38";
+const APP_VERSION = "v0.1.39";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -676,7 +676,7 @@ function renderHome() {
     ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
-    <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">🧮</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
     <button type="button" class="btn" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
     <div id="share-note" class="small" role="status" aria-live="polite"></div>
@@ -1433,7 +1433,7 @@ function renderHelpers() {
   const st = STATES[stateCode];
   view.innerHTML = `
     <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
-    <h1>🧮 ${esc(t("helpersTitle"))} — ${esc(st.name)}</h1>
+    <h1>${CALC_GLYPH} ${esc(t("helpersTitle"))} — ${esc(st.name)}</h1>
     <p class="big">${esc(t("helpersSub"))}</p>
     ${availableHelpers().map((kind) => `
       <a class="btn" href="#/helper/${kind}"><span class="icon" aria-hidden="true">${HELPER_META[kind].icon}</span><span>${esc(t(HELPER_META[kind].titleKey))}<span class="sub">${esc(t(HELPER_META[kind].subKey))}</span></span></a>`).join("")}`;
@@ -1786,6 +1786,11 @@ function saveCardShouldShow() {
   if (prefs.saveDismissed) return false; // ✕ tapped once — never nag again
   return true;
 }
+
+/* Calculator glyph for Buying Helpers (Bill, 2026-12-14): the 🧮 emoji
+   renders as a wooden abacus most users don't recognize; a drawn
+   calculator reads instantly on every platform. */
+const CALC_GLYPH = `<svg class="calc-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7"/><circle cx="8.7" cy="12" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/><circle cx="15.3" cy="12" r="0.6" fill="currentColor"/><circle cx="8.7" cy="15.5" r="0.6" fill="currentColor"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="15.3" cy="15.5" r="0.6" fill="currentColor"/></svg>`;
 
 const SHARE_GLYPH = `<svg class="share-glyph" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4"/><path d="M7.5 8L12 3.5L16.5 8"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>`;
 
