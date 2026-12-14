@@ -436,7 +436,7 @@ const STAGE = (() => {
   const seg = location.pathname.split("/").filter(Boolean)[0] || "";
   return seg === "dev" || seg === "test" ? seg : "";
 })();
-const LS_PREFIX = "fp_" + (STAGE ? STAGE + "_" : "");
+const LS_PREFIX = "cc_" + (STAGE ? STAGE + "_" : "");
 
 /* Cart contents live in localStorage (data, not a setting). */
 const store = {
@@ -445,12 +445,12 @@ const store = {
 };
 
 /* All user settings (language, state, and future preferences) live in ONE
-   cookie named "fullpantry" holding a small JSON object. localStorage
+   cookie named "coveredcart" holding a small JSON object. localStorage
    mirrors it as a fallback for browsers that block cookies. Non-production
    stages use their own cookie name and storage prefix (above), so a
    stage's saved state never leaks into another stage on the shared
    origin. */
-const PREFS_COOKIE = STAGE ? "fullpantry-" + STAGE : "fullpantry";
+const PREFS_COOKIE = STAGE ? "coveredcart-" + STAGE : "coveredcart";
 function loadPrefs() {
   try {
     const m = document.cookie.match(new RegExp("(?:^|; )" + PREFS_COOKIE + "=([^;]*)"));
@@ -510,7 +510,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.36";
+const APP_VERSION = "v0.1.37";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1915,7 +1915,7 @@ function checkVersion() {
     .then((data) => {
       versionCheckBusy = false;
       if (!data || !versionIsNewer(data.version, APP_VERSION)) return;
-      const guardKey = "fp_version_reload_" + data.version;
+      const guardKey = "cc_version_reload_" + data.version;
       try {
         if (sessionStorage.getItem(guardKey)) return;
         sessionStorage.setItem(guardKey, "1");

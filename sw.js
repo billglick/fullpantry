@@ -10,9 +10,9 @@ const STAGE = (() => {
   const seg = self.location.pathname.split("/").filter(Boolean)[0] || "";
   return seg === "dev" || seg === "test" ? seg : "";
 })();
-const CACHE = "fullpantry-v0.1.36" + (STAGE ? "-" + STAGE : "");
+const CACHE = "coveredcart-v0.1.37" + (STAGE ? "-" + STAGE : "");
 function ownCache(k) {
-  if (!k.startsWith("fullpantry-")) return false;
+  if (!k.startsWith("coveredcart-") && !k.startsWith("fullpantry-")) return false; /* legacy prefix included so pre-rename caches still get cleaned up */
   return STAGE ? k.endsWith("-" + STAGE) : !/-(dev|test)$/.test(k);
 }
 const PRECACHE = [
