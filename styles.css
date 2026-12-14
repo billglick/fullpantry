@@ -38,11 +38,14 @@ main:focus { outline: none; }
 a, a:visited, button { color: inherit; }
 
 /* header */
+/* The sticky wrapper holds the stage banner (dev/test) and the topbar
+   together, so both stay visible at the top while the page scrolls. */
+.sticky-head { position: sticky; top: 0; z-index: 10; }
 .topbar {
   background: var(--cream);
   border-bottom: 3px solid var(--green);
   display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 16px; position: sticky; top: 0; z-index: 10;
+  padding: 8px 16px;
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand img { display: block; height: 48px; width: auto; }

@@ -10,7 +10,7 @@ const STAGE = (() => {
   const seg = self.location.pathname.split("/").filter(Boolean)[0] || "";
   return seg === "dev" || seg === "test" ? seg : "";
 })();
-const CACHE = "fullpantry-v0.1.32" + (STAGE ? "-" + STAGE : "");
+const CACHE = "fullpantry-v0.1.33" + (STAGE ? "-" + STAGE : "");
 function ownCache(k) {
   if (!k.startsWith("fullpantry-")) return false;
   return STAGE ? k.endsWith("-" + STAGE) : !/-(dev|test)$/.test(k);
