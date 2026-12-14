@@ -44,7 +44,8 @@ a, a:visited, button { color: inherit; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 16px; position: sticky; top: 0; z-index: 10;
 }
-.brand img { display: block; height: 44px; width: auto; }
+.brand img { display: block; height: 56px; width: auto; }
+@media (max-width: 380px) { .brand img { height: 48px; } }
 .lang-toggle { display: flex; border: 2px solid var(--green); border-radius: 999px; overflow: hidden; }
 .lang-toggle button {
   font: inherit; font-weight: 800; font-size: 1rem;
