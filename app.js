@@ -1,5 +1,5 @@
 "use strict";
-/* Covered Cart — Phase 1 prototype: browse + check + cart for IL / IN / WI.
+/* Covered Cart — Phase 1 prototype: browse + check + shopping list.
    No accounts, no tracking, nothing leaves the phone. */
 
 /* ------------------------------------------------------------- language */
@@ -14,7 +14,7 @@ const STR = {
     checkItemSub: "Scan a barcode or type the number",
     browseFoods: "Browse Foods",
     browseFoodsSub: "See what you can buy",
-    myCart: "My Cart",
+    myList: "My Shopping List",
     items: "items",
     item: "item",
     pickState: "Pick your state",
@@ -85,17 +85,20 @@ const STR = {
     sizesTitle: "Sizes WIC pays for",
     brandsTitle: "Brands WIC pays for",
     sourceLine: "Source:",
-    addToCart: "Add to cart",
+    addToList: "Add to My Shopping List",
+    addShort: "Add to list",
     added: "Added ✓",
     browseTitle: "Browse Foods",
     back: "← Back",
-    cartTitle: "My Cart",
-    cartEmpty: "Your cart is empty. Check an item or browse foods to add things.",
-    cartNote: "This cart does not check your WIC balance. It only keeps the foods you checked. Balances will come in a later version.",
+    listTitle: "My Shopping List",
+    listEmpty: "Your shopping list is empty. Check an item or browse foods to add things.",
+    listNote: "This list does not check your WIC balance. It only keeps the foods you picked. The store register is the final word.",
     remove: "Remove",
-    clearCart: "Clear the whole cart",
-    clearConfirm: "Take everything out of your cart?",
-    inYourCart: "in your cart",
+    clearList: "Clear the whole list",
+    clearAsk: "Take everything off your list?",
+    clearYes: "Yes, clear my list",
+    keepList: "Keep my list",
+    inYourList: "on your list",
     verdictYes: "You can buy this",
     verdictCheck: "Probably — check the rules",
     verdictNo: "WIC doesn't pay for this one",
@@ -229,7 +232,7 @@ const STR = {
     registerLinkSub: "How checking out with WIC works",
     registerIntro: "Checking out with WIC is easier when you plan ahead. Here is how it usually works.",
     regBeforeTitle: "Before you get in line",
-    regBefore1: "Keep your WIC foods apart from your other foods in the cart. It makes checking out faster and easier.",
+    regBefore1: "Keep your WIC foods apart from your other foods, in their own pile. It makes checking out faster and easier.",
     regBefore2: "Have your WIC card ready. Tell the cashier you are paying with WIC before they start.",
     regFirstTitle: "Pay for WIC foods first",
     regFirst1: "In most stores, your WIC foods are paid for first, in their own payment. Then you pay for everything else.",
@@ -284,7 +287,7 @@ const STR = {
     checkItemSub: "Escanee el código de barras o escriba el número",
     browseFoods: "Ver alimentos",
     browseFoodsSub: "Vea qué puede comprar",
-    myCart: "Mi carrito",
+    myList: "Mi lista de compras",
     items: "productos",
     item: "producto",
     pickState: "Elija su estado",
@@ -355,17 +358,20 @@ const STR = {
     sizesTitle: "Tamaños que WIC paga",
     brandsTitle: "Marcas que WIC paga",
     sourceLine: "Fuente:",
-    addToCart: "Agregar al carrito",
+    addToList: "Agregar a mi lista de compras",
+    addShort: "Agregar a la lista",
     added: "Agregado ✓",
     browseTitle: "Ver alimentos",
     back: "← Atrás",
-    cartTitle: "Mi carrito",
-    cartEmpty: "Su carrito está vacío. Revise un producto o vea los alimentos para agregar cosas.",
-    cartNote: "Este carrito no revisa su saldo de WIC. Solo guarda los alimentos que revisó. Los saldos llegarán en una versión futura.",
+    listTitle: "Mi lista de compras",
+    listEmpty: "Su lista de compras está vacía. Revise un producto o vea los alimentos para agregar cosas.",
+    listNote: "Esta lista no revisa su saldo de WIC. Solo guarda los alimentos que usted eligió. La caja registradora de la tienda tiene la última palabra.",
     remove: "Quitar",
-    clearCart: "Vaciar todo el carrito",
-    clearConfirm: "¿Sacar todo de su carrito?",
-    inYourCart: "en su carrito",
+    clearList: "Vaciar toda la lista",
+    clearAsk: "¿Sacar todo de su lista?",
+    clearYes: "Sí, vaciar mi lista",
+    keepList: "Dejar mi lista",
+    inYourList: "en su lista",
     verdictYes: "Puede comprar esto",
     verdictCheck: "Probablemente — revise las reglas",
     verdictNo: "Este no lo paga WIC",
@@ -499,7 +505,7 @@ const STR = {
     registerLinkSub: "Cómo funciona pagar con WIC",
     registerIntro: "Pagar con WIC es más fácil cuando lo planea un poco antes. Así es como funciona casi siempre.",
     regBeforeTitle: "Antes de formarse en la fila",
-    regBefore1: "Mantenga sus alimentos de WIC apartados de sus otros alimentos en el carrito. Así pagar es más rápido y fácil.",
+    regBefore1: "Mantenga sus alimentos de WIC apartados de sus otros alimentos, en un grupo aparte. Así pagar es más rápido y fácil.",
     regBefore2: "Tenga su tarjeta de WIC lista. Diga al cajero que va a pagar con WIC antes de que empiece.",
     regFirstTitle: "Pague primero los alimentos de WIC",
     regFirst1: "En la mayoría de las tiendas, sus alimentos de WIC se cobran primero, en un pago aparte. Luego usted paga todo lo demás.",
@@ -588,7 +594,7 @@ const STAGE = (() => {
 })();
 const LS_PREFIX = "cc_" + (STAGE ? STAGE + "_" : "");
 
-/* Cart contents live in localStorage (data, not a setting). */
+/* List contents live in localStorage (data, not a setting). */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(LS_PREFIX + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(LS_PREFIX + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
@@ -635,12 +641,18 @@ function deviceLang() {
 let lang = prefs.lang || deviceLang();
 let stateCode = prefs.state || null;
 let detectedOnce = !!prefs.detected;
-let cart = store.get("cart", []);
+let shopList = store.get("list", []);
 if (!prefs.lang) prefs.lang = lang;   // persist the device-detected language
 savePrefs();
-/* Cart shelved by Bill's decision 2026-12-12 — set true to bring it back.
-   Known bug to fix on revival: "Clear the whole cart" did not work for Bill. */
-const CART_ENABLED = false;
+/* The shopping list (Bill, 2026-12-14): revived from the cart that was
+   shelved 2026-12-12, and renamed — it is a LIST, never a "cart".
+   Clear-all bug, root-caused at revival: the old clear button's only
+   path ran through window.confirm(), which is not implemented in some
+   in-app browsers/webviews — there it returns false silently, no dialog
+   appears, and the tap did nothing (Bill's 2026-12-12 report). The list
+   view confirms inline in the page instead, so clearing works in every
+   browser. The storage key moved "cart" -> "list"; the feature never
+   shipped enabled, so no real user data exists under the old key. */
 const dataCache = {};   // browse packs by state code
 const aplPacks = {};    // per-state APL packs (loaded on first check)
 
@@ -653,14 +665,14 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-function saveCart() { store.set("cart", cart); }
+function saveList() { store.set("list", shopList); }
 
 const view = document.getElementById("view");
 
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.41";
+const APP_VERSION = "v0.1.42";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -795,7 +807,7 @@ function route() {
   if (parts[0] === "browse" && parts[1] != null) return renderGroupItems(+parts[1]);
   if (parts[0] === "browse") return renderBrowse();
   if (parts[0] === "item") return renderItem(+parts[1], +parts[2], parts[3] || "browse");
-  if (parts[0] === "cart") return CART_ENABLED ? renderCart() : renderHome();
+  if (parts[0] === "list") return renderList();
   return renderHome();
 }
 window.addEventListener("hashchange", route);
@@ -810,7 +822,7 @@ function focusTitle() {
 function renderHome() {
   setFooter(true);
   const st = STATES[stateCode];
-  const n = cart.length;
+  const n = shopList.length;
   view.innerHTML = `
     <h1>${esc(t("tagline"))}</h1>
     ${detectedOnce ? `<div class="banner" role="status"><span class="grow">📍 ${esc(t("detected", { state: st.name }))}</span></div>` : ""}
@@ -827,7 +839,7 @@ function renderHome() {
     <a class="btn btn-primary" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
     ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
-    ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
+    <a class="btn" href="#/list"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>
     <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="slim-row" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
@@ -1127,11 +1139,11 @@ async function runILCheck(raw) {
         ${hit.sizeRule ? `<p class="size-rule" style="margin:4px 0">📏 ${esc(t("sizeRule"))} ${esc(hit.sizeRule)}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
-      ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}
+      <button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToList"))}</button>
       <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
-      addToCart({ name: hit.description, detail: hit.category + " • " + hit.subcategory, verdict: "yes" });
+      addToList({ name: hit.description, detail: (lang === "es" ? hit.categoryEs : hit.category) + " • " + (lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes" });
       e.target.textContent = t("added");
     });
     return;
@@ -1178,12 +1190,12 @@ async function runILCheck(raw) {
     ${close.length ? `<h2>${esc(t("closeNumbersTitle"))}</h2>
     <p class="small muted">${esc(t("closeNumbersSub"))}</p>
     <div class="state-list">${close.map(resultRow).join("")}</div>` : ""}
-    ${CART_ENABLED ? `<button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToCart"))}</button>` : ""}
+    <button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToList"))}</button>
     <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>
     <button type="button" class="btn" id="declined-btn">🧾 ${esc(t("couldntBuyBtn"))}</button>`;
   const addMiss = document.getElementById("add-miss");
   if (addMiss) addMiss.addEventListener("click", (e) => {
-    addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no" });
+    addToList({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no" });
     e.target.textContent = t("added");
   });
   out.querySelectorAll("[data-code]").forEach((r) =>
@@ -1576,7 +1588,7 @@ function wireProduce(p) {
   function spent() { return items.reduce((s, it) => s + it.cost, 0); }
   function renderItems() {
     itemsBox.innerHTML = items.map((it, i) => `
-      <div class="card cart-row">
+      <div class="card list-row">
         <div class="grow">
           <p style="margin:0"><strong>${esc(fmtMoney(it.cost))}</strong></p>
           <p class="small muted" style="margin:2px 0 0">${esc(fmtMoney(it.price))} ${esc(t(it.perLb ? "perLbShort" : "perEachShort"))} × ${esc(fmtOz(it.qty))}${it.perLb ? " lb" : ""}</p>
@@ -1891,7 +1903,7 @@ function renderDeclined(showSummary) {
     ${list.length ? `<a class="btn" href="#/declined/show">🧾 ${esc(t("declinedShowBtn"))}</a>` : ""}
     <div id="dc-list">
     ${list.length ? list.map((e) => `
-      <div class="card cart-row">
+      <div class="card list-row">
         ${e.photo ? `<img class="declined-thumb" src="${e.photo}" alt="">` : ""}
         <div class="grow">
           <p style="margin:0"><strong>${esc(e.name || t("declinedTitle"))}</strong></p>
@@ -2149,13 +2161,22 @@ async function renderGroupItems(gi) {
     ${groupKinds.map((kind) => `
       <a class="slim-row" href="#/helper/${kind}"><span class="icon" aria-hidden="true">${HELPER_META[kind].icon}</span><span>${esc(t(HELPER_META[kind].titleKey))}<span class="sub">${esc(t(HELPER_META[kind].subKey))}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join("")}
     ${g.items.map((it, ii) => `
-      <button type="button" class="row-btn" data-item="${ii}">
-        <span>${esc(iname(it))}</span><span class="chev" aria-hidden="true">›</span>
-      </button>`).join("")}
+      <div class="item-row">
+        <button type="button" class="row-btn" data-item="${ii}">
+          <span>${esc(iname(it))}</span><span class="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="add-mini" data-add="${ii}">🧺 ${esc(t("addShort"))}</button>
+      </div>`).join("")}
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
     ${twoListsHtml(pack)}`;
   view.querySelectorAll("[data-item]").forEach((b) =>
     b.addEventListener("click", () => { location.hash = `#/item/${gi}/${b.getAttribute("data-item")}/browse`; }));
+  view.querySelectorAll("[data-add]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const it2 = g.items[+b.getAttribute("data-add")];
+      addToList(listEntryForItem(g, it2));
+      b.textContent = t("added");
+    }));
   focusTitle();
 }
 
@@ -2194,12 +2215,12 @@ async function renderItem(gi, ii, from) {
       <h2 style="margin-top:0">${HELPER_META[kind].icon} ${esc(t("helperForItem"))}: ${esc(t(HELPER_META[kind].titleKey))}</h2>
       ${helperWidgetHtml(kind, "ih")}
     </div>` : ""; })()}
-    ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToCart"))}</button>` : ""}
+    <button type="button" class="btn btn-primary" id="add-item">🧺 ${esc(t("addToList"))}</button>
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}. ${esc(t("registerFinal"))}</p>
     ${twoListsHtml(pack)}`;
   const addItem = document.getElementById("add-item");
   if (addItem) addItem.addEventListener("click", (e) => {
-    addToCart({ name: it.name, detail: g.name + " • " + pack.state, verdict: "check" });
+    addToList(listEntryForItem(g, it));
     e.target.textContent = t("added");
   });
   const itemKind = itemHelperKind(it);
@@ -2209,24 +2230,36 @@ async function renderItem(gi, ii, from) {
   focusTitle();
 }
 
-/* ------------------------------------------------------------- cart */
-function addToCart(entry) {
+/* ------------------------------------------------------ shopping list */
+/* A planning list, not a checkout: foods the user picked while browsing
+   or checking, saved on this phone only. An entry is a plan, never a
+   promise — each row keeps the verdict badge it was added with, and the
+   note under the list says the register is the final word. */
+function listEntryForItem(g, it) {
+  const sizes = esField(it, "sizesEs", "sizes");
+  return { name: iname(it), detail: gname(g) + (sizes ? " • " + sizes : ""), verdict: "check" };
+}
+function addToList(entry) {
   entry.id = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
-  cart.push(entry);
-  saveCart();
+  /* One entry per food: adding the same food again must not pile up
+     duplicates — the list is a plan, not a count. */
+  if (shopList.some((c) => c.name === entry.name && c.detail === entry.detail)) return;
+  shopList.push(entry);
+  saveList();
 }
 function verdictBadge(v) {
   if (v === "yes") return `<span class="badge badge-yes">✅ ${esc(t("verdictYes"))}</span>`;
   if (v === "no") return `<span class="badge badge-no">❌ ${esc(t("verdictNo"))}</span>`;
   return `<span class="badge badge-check">⚠️ ${esc(t("verdictCheck"))}</span>`;
 }
-function renderCart() {
-  const n = cart.length;
+function renderList() {
+  const n = shopList.length;
   view.innerHTML = `
-    <h1>🧺 ${esc(t("cartTitle"))} — ${n} ${esc(n === 1 ? t("item") : t("items"))} ${esc(t("inYourCart"))}</h1>
-    ${n === 0 ? `<div class="card"><p class="big" style="margin:0">${esc(t("cartEmpty"))}</p></div>` :
-      cart.map((c) => `
-      <div class="card cart-row">
+    <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
+    <h1>🧺 ${esc(t("listTitle"))} — ${n} ${esc(n === 1 ? t("item") : t("items"))} ${esc(t("inYourList"))}</h1>
+    ${n === 0 ? `<div class="card"><p class="big" style="margin:0">${esc(t("listEmpty"))}</p></div>` :
+      shopList.map((c) => `
+      <div class="card list-row">
         <div class="grow">
           ${verdictBadge(c.verdict)}
           <p style="margin:6px 0 0"><strong>${esc(c.name)}</strong></p>
@@ -2234,19 +2267,35 @@ function renderCart() {
         </div>
         <button type="button" class="remove-btn" data-remove="${esc(c.id)}">${esc(t("remove"))}</button>
       </div>`).join("")}
-    <div class="card"><p style="margin:0">ℹ️ ${esc(t("cartNote"))}</p></div>
-    ${n > 0 ? `<button type="button" class="btn" id="clear-cart">🗑️ ${esc(t("clearCart"))}</button>` : ""}
+    <div class="card"><p style="margin:0">ℹ️ ${esc(t("listNote"))}</p></div>
+    ${n > 0 ? `<div id="clear-zone"><button type="button" class="btn" id="clear-list">🗑️ ${esc(t("clearList"))}</button></div>` : ""}
     ${STATES[stateCode].tier === 1 ? `<a class="btn btn-primary" href="#/check">📷 ${esc(t("checkItem"))}</a>` : ""}`;
   view.querySelectorAll("[data-remove]").forEach((b) =>
     b.addEventListener("click", () => {
-      cart = cart.filter((c) => c.id !== b.getAttribute("data-remove"));
-      saveCart(); renderCart();
+      shopList = shopList.filter((c) => c.id !== b.getAttribute("data-remove"));
+      saveList(); renderList();
     }));
-  const clearBtn = document.getElementById("clear-cart");
-  if (clearBtn) clearBtn.addEventListener("click", () => {
-    if (window.confirm(t("clearConfirm"))) { cart = []; saveCart(); renderCart(); }
-  });
+  const clearBtn = document.getElementById("clear-list");
+  if (clearBtn) clearBtn.addEventListener("click", showClearAsk);
   focusTitle();
+}
+/* Clear-all confirms INLINE, in the page — never window.confirm(). That
+   native dialog is not implemented in some in-app browsers/webviews,
+   where the old cart's clear button silently did nothing at all (the
+   bug Bill reported 2026-12-12, root-caused at this revival). */
+function showClearAsk() {
+  const zone = document.getElementById("clear-zone");
+  if (!zone) return;
+  zone.innerHTML = `
+    <div class="card">
+      <p class="big" style="margin-top:0">${esc(t("clearAsk"))}</p>
+      <button type="button" class="btn" id="clear-yes">🗑️ ${esc(t("clearYes"))}</button>
+      <button type="button" class="btn" id="clear-no">${esc(t("keepList"))}</button>
+    </div>`;
+  document.getElementById("clear-yes").addEventListener("click", () => {
+    shopList = []; saveList(); renderList();
+  });
+  document.getElementById("clear-no").addEventListener("click", renderList);
 }
 
 /* ------------------------------------------- save to home screen (v0.1.26)

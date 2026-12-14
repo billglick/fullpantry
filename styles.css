@@ -169,16 +169,23 @@ ul.no li::before { content: "🚫"; }
 .chip { background: var(--green-bg); border: 1.5px solid var(--green); color: var(--ink);
   border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 1rem; }
 
-/* cart */
+/* shopping list */
 .badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1rem;
   border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
 .badge-yes { background: var(--green-bg); color: var(--green-dark); border: 1.5px solid var(--green); }
 .badge-no { background: var(--red-bg); color: var(--red); border: 1.5px solid var(--red); }
 .badge-check { background: var(--amber-bg); color: #7a4d00; border: 1.5px solid var(--orange); }
-.cart-row { display: flex; gap: 12px; align-items: flex-start; }
-.cart-row .grow { flex: 1; }
+.list-row { display: flex; gap: 12px; align-items: flex-start; }
+.list-row .grow { flex: 1; }
 .remove-btn { font: inherit; font-weight: 800; color: var(--red); background: #fff;
   border: 2px solid var(--red); border-radius: 12px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+/* Browse group rows: the food's own row plus a compact add-to-list
+   button beside it (Bill, 2026-12-14 — planning happens in Browse). */
+.item-row { display: flex; gap: 8px; align-items: stretch; }
+.item-row .row-btn { flex: 1; min-width: 0; }
+.add-mini { font: inherit; font-weight: 800; font-size: 1rem; color: var(--green-dark);
+  background: #fff; border: 2px solid var(--green); border-radius: var(--radius);
+  padding: 8px 12px; margin: 8px 0; min-height: 44px; cursor: pointer; white-space: nowrap; }
 
 /* footer */
 .foot { padding-top: 8px; padding-bottom: 28px; font-size: 0.9rem; color: var(--sub-ink); }
@@ -239,6 +246,7 @@ ul.no li::before { content: "🚫"; }
   .badge-no { color: #F0938C; border-color: #E0655E; }
   .badge-check { color: #F5C877; }
   .remove-btn { background: var(--card); color: #F0938C; border-color: #E0655E; }
+  .add-mini { background: var(--card); color: #8FD0A8; border-color: #3FA463; }
 }
 
 /* State picker — app-style searchable list (v0.1.16) */
