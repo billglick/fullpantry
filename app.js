@@ -510,7 +510,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.35";
+const APP_VERSION = "v0.1.36";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1823,9 +1823,10 @@ async function promptInstall() {
 
 /* Share the app (Bill, 2026-12-13): the phone's own share sheet where the
    browser offers one (Messages, WhatsApp, mail…), otherwise copy the link
-   and say so. The shared address is the stage's public address, so testers
-   share the test build and, once launched, everyone shares coveredcart.com. */
-const SHARE_URL = "https://coveredcart.com/" + (STAGE ? STAGE + "/" : "");
+   and say so. The shared address is ALWAYS the production site
+   (coveredcart.com), no matter which stage the person sharing is using —
+   recipients should land on the real thing, never a dev/test build. */
+const SHARE_URL = "https://coveredcart.com/";
 async function shareApp() {
   const note = document.getElementById("share-note");
   if (navigator.share) {
