@@ -69,6 +69,14 @@
   "sourceDate": "2025–2027"
  },
  {
+  "code": "DC",
+  "name": "District of Columbia",
+  "tier": 2,
+  "browseFile": "data/browse-dc.json",
+  "sourceNote": "District of Columbia WIC Food List — December 2025 (DC Health)",
+  "sourceDate": "December 2025"
+ },
+ {
   "code": "FL",
   "name": "Florida",
   "tier": 2,
