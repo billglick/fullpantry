@@ -10,6 +10,12 @@
   var stage = seg === "dev" || seg === "test" ? seg : "";
   if (!stage) return;
 
+  /* Which stages are gated. Bill opened the test build back up on
+     2026-12-13 ("no restricted access to the test site for now"); only dev
+     is gated. Flip test back to true here to re-gate it. */
+  var GATED = { dev: true, test: false };
+  if (!GATED[stage]) return;
+
   var HASHES = {
     test: "78fb876b38a27517350c8330e58eb45144898f9c9f8069fd7047930690444be2",
     dev: "7a47cf9f0df01f725becdf0fea34ad455ef733be15fa89f9e80879a8ed99b1f1"
