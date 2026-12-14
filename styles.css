@@ -336,6 +336,15 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .result-row:last-child { border-bottom: 0; }
 
+/* At the register + "couldn't buy this" capture (v0.1.40). Colors ride
+   the shared variables, so both modes work; text-bearing controls name
+   their color through their existing classes (.btn, .link-btn,
+   .remove-btn), and the photo input names its own. */
+.declined-photo { display: block; max-width: 100%; height: auto; border-radius: 12px; margin: 10px 0; }
+.declined-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; flex: none; }
+.declined-upc { font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; margin: 6px 0 0; color: var(--ink); }
+input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); padding: 8px 0; width: 100%; }
+
 /* Save to home screen (v0.1.26) — a slim card low on the home screen.
    Every text-bearing element names its color (the iOS link-blue rule). */
 .save-card { position: relative; }

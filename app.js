@@ -197,7 +197,82 @@ const STR = {
     andStep2: "Tap “Install app”",
     andStep2Sub: "It may also say “Add to Home screen”.",
     andStep3: "Tap “Install”",
-    saveDesktopNote: "In Chrome or Edge, click the install icon in the address bar to save Covered Cart as an app."
+    saveDesktopNote: "In Chrome or Edge, click the install icon in the address bar to save Covered Cart as an app.",
+    /* --- v0.1.40: check-path honesty — produce PLU answer + typed-digit guard */
+    produceTitle: "Fresh produce works a different way",
+    produceBody: "Fresh fruits and vegetables are usually bought with your fruit & veggie money. The small sticker number (PLU) is not a barcode, so it is not in the barcode list. The register uses the sticker number when you check out.",
+    produceHelperBtn: "🍎 Use the Fruit & Veggie Money Helper",
+    youTyped: "You typed: {code}",
+    codeLengthTitle: "Check the numbers",
+    codeLengthNote: "That number has {n} digits. Barcodes have 12 or 13 digits. One number may be typed wrong. Check the package and try again.",
+    closeNumbersTitle: "Foods with numbers close to this one ARE on the list:",
+    closeNumbersSub: "The same food in a different size may count. Tap one to check it.",
+    couldntBuyBtn: "Save a food the register said no to",
+    checkOutTipsBtn: "🧾 See how checking out works",
+    /* --- v0.1.40: helpers remember — produce running tally */
+    amountLbQ: "How many pounds will you buy?",
+    amountEachQ: "How many will you buy?",
+    amountPh: "Type the amount",
+    addFoodBtn: "＋ Add this food",
+    tallySpent: "So far: {n}",
+    moneyLeftLine: "You have {n} left for fruits and veggies.",
+    moneyOverLine: "That is {n} over your fruit & veggie money.",
+    moneyExactLine: "That uses all your fruit & veggie money. Perfect.",
+    typeMoneyFirst: "Type your fruit & veggie money to start.",
+    canBuyLeftLb: "With the money you have left, you can buy about {n} lb of this food.",
+    canBuyLeftEach: "With the money you have left, you can buy about {n} of this food.",
+    thisCosts: "This food costs about {n}. Tap “Add this food.”",
+    perLbShort: "per lb",
+    perEachShort: "each",
+    /* --- v0.1.40: at the register */
+    registerTitle: "At the Register",
+    registerLinkSub: "How checking out with WIC works",
+    registerIntro: "Checking out with WIC goes best with a little plan. Here is how it usually works.",
+    regBeforeTitle: "Before you get in line",
+    regBefore1: "Keep your WIC foods apart from your other foods in the cart. It makes checking out faster and easier.",
+    regBefore2: "Have your WIC card ready. Tell the cashier you are paying with WIC before they start.",
+    regFirstTitle: "Pay for WIC foods first",
+    regFirst1: "In most stores, your WIC foods ring up first, in their own payment. Then you pay for everything else.",
+    regFirst2: "If your store does it a different way, the cashier will tell you. Stores do this part differently.",
+    regWatchTitle: "Watch the receipt in the middle",
+    regWatch1: "Many registers print or show a receipt partway through. It lists what WIC is paying for.",
+    regWatch2: "Look at it before you finish paying. If a food you expected is missing, ask about it right then — that is the easiest time to fix it.",
+    regSelfTitle: "Self-checkout",
+    regSelf1: "Some stores let you use self-checkout with WIC, and some do not. It changes from store to store.",
+    regSelf2: "If you are not sure, ask a store worker before you start scanning.",
+    regNoTitle: "If the register says no to a food",
+    regNo1: "Stay calm. It happens a lot, and it is often a small thing — like the size or the brand.",
+    regNo2: "Check the food against this app: the brand, the size, and the kind.",
+    regNo3: "You can ask the cashier what the register screen says about the food.",
+    regNo4: "You can set the food aside, or pay for it yourself. If you pay yourself, WIC will not pay you back.",
+    regNo5: "The register is the final word at the store. But if you think the register was wrong, your WIC clinic can look into it. Save the food's name and barcode number to show them.",
+    regReceiptTitle: "Keep your receipt",
+    regReceipt1: "Your receipt shows what you have left for next time. It is your balance record.",
+    regReceipt2: "Keep it in your purse or on your fridge. Look at it before your next trip.",
+    regCardNote: "These tips are general. Your store may do some steps a little differently.",
+    /* --- v0.1.40: "I couldn't buy this" local capture */
+    declinedTitle: "Foods I Couldn't Buy",
+    declinedSub: "Save a food the store register said no to. Show the list at your WIC clinic — they can look into it.",
+    declinedOnlyPhone: "This list is saved only on this phone. Covered Cart cannot send it to WIC or to anyone.",
+    declinedNameQ: "What is the food?",
+    declinedNamePh: "Example: whole milk, 1 gallon",
+    declinedUpcQ: "Barcode number (if you have it)",
+    declinedUpcPh: "Type the numbers",
+    declinedPhotoBtn: "📷 Add a photo of the food",
+    declinedPhotoNote: "A photo of the food and its barcode helps the clinic.",
+    declinedSaveBtn: "Save this food",
+    declinedNeedOne: "Add a name, a barcode number, or a photo first.",
+    declinedSaved: "Saved ✓",
+    declinedEmpty: "You have not saved any foods yet.",
+    declinedShowBtn: "Show this at the WIC clinic",
+    declinedClinicTitle: "For my WIC clinic",
+    declinedClinicIntro: "The store register said no to these foods. Please help me check them.",
+    declinedBackBtn: "Back to my list",
+    declinedFull: "Your list is full ({n} foods). Delete an old food to add a new one.",
+    declinedSaveError: "We could not save that. Your phone may be out of room. Try deleting an old food first.",
+    declinedStoreLine: "Store: {store}",
+    declinedDateLine: "Date: {date}",
+    declinedUpcLine: "Barcode: {code}"
   },
   es: {
     tagline: "Sepa qué puede comprar con WIC, antes de pagar.",
@@ -392,7 +467,82 @@ const STR = {
     andStep2: "Toque «Instalar aplicación»",
     andStep2Sub: "También puede decir «Agregar a la pantalla principal».",
     andStep3: "Toque «Instalar»",
-    saveDesktopNote: "En Chrome o Edge, haga clic en el icono de instalar en la barra de direcciones para guardar Covered Cart como una aplicación."
+    saveDesktopNote: "En Chrome o Edge, haga clic en el icono de instalar en la barra de direcciones para guardar Covered Cart como una aplicación.",
+    /* --- v0.1.40: check-path honesty — produce PLU answer + typed-digit guard */
+    produceTitle: "Las frutas y verduras frescas funcionan de otra manera",
+    produceBody: "Las frutas y verduras frescas casi siempre se compran con su dinero para frutas y verduras. El número de la etiqueta pequeña (PLU) no es un código de barras, así que no está en la lista de códigos. La caja usa el número de la etiqueta cuando usted paga.",
+    produceHelperBtn: "🍎 Usar la ayuda para el dinero de frutas y verduras",
+    youTyped: "Usted escribió: {code}",
+    codeLengthTitle: "Revise los números",
+    codeLengthNote: "Ese número tiene {n} dígitos. Los códigos de barras tienen 12 o 13 dígitos. Puede que un número esté mal escrito. Revise el paquete e inténtelo de nuevo.",
+    closeNumbersTitle: "Alimentos con números parecidos a este que SÍ están en la lista:",
+    closeNumbersSub: "El mismo alimento en otro tamaño puede contar. Toque uno para revisarlo.",
+    couldntBuyBtn: "Guardar un alimento que la caja no aceptó",
+    checkOutTipsBtn: "🧾 Ver cómo funciona pagar",
+    /* --- v0.1.40: helpers remember — produce running tally */
+    amountLbQ: "¿Cuántas libras va a comprar?",
+    amountEachQ: "¿Cuántos va a comprar?",
+    amountPh: "Escriba la cantidad",
+    addFoodBtn: "＋ Agregar este alimento",
+    tallySpent: "Hasta ahora: {n}",
+    moneyLeftLine: "Le quedan {n} para frutas y verduras.",
+    moneyOverLine: "Eso pasa por {n} de su dinero para frutas y verduras.",
+    moneyExactLine: "Eso usa todo su dinero para frutas y verduras. Perfecto.",
+    typeMoneyFirst: "Escriba su dinero para frutas y verduras para empezar.",
+    canBuyLeftLb: "Con el dinero que le queda, puede comprar unas {n} lb de este alimento.",
+    canBuyLeftEach: "Con el dinero que le queda, puede comprar unos {n} de este alimento.",
+    thisCosts: "Este alimento cuesta unos {n}. Toque «Agregar este alimento».",
+    perLbShort: "por lb",
+    perEachShort: "cada uno",
+    /* --- v0.1.40: at the register */
+    registerTitle: "En la caja",
+    registerLinkSub: "Cómo funciona pagar con WIC",
+    registerIntro: "Pagar con WIC sale mejor con un poco de plan. Así es como funciona casi siempre.",
+    regBeforeTitle: "Antes de formarse en la fila",
+    regBefore1: "Mantenga sus alimentos de WIC apartados de sus otros alimentos en el carrito. Así pagar es más rápido y fácil.",
+    regBefore2: "Tenga su tarjeta de WIC lista. Diga al cajero que va a pagar con WIC antes de que empiece.",
+    regFirstTitle: "Pague primero los alimentos de WIC",
+    regFirst1: "En la mayoría de las tiendas, sus alimentos de WIC se cobran primero, en un pago aparte. Luego usted paga todo lo demás.",
+    regFirst2: "Si su tienda lo hace de otra manera, el cajero le dirá. Las tiendas hacen esta parte de formas distintas.",
+    regWatchTitle: "Revise el recibo del medio",
+    regWatch1: "Muchas cajas imprimen o muestran un recibo a mitad del pago. Dice qué está pagando WIC.",
+    regWatch2: "Revíselo antes de terminar de pagar. Si falta un alimento que usted esperaba, pregunte en ese momento — es el momento más fácil para arreglarlo.",
+    regSelfTitle: "Cajas de autopago",
+    regSelf1: "Algunas tiendas dejan usar el autopago con WIC, y otras no. Cambia de tienda en tienda.",
+    regSelf2: "Si no está seguro, pregunte a un trabajador de la tienda antes de empezar a escanear.",
+    regNoTitle: "Si la caja dice que no a un alimento",
+    regNo1: "Mantenga la calma. Pasa mucho, y muchas veces es algo pequeño — como el tamaño o la marca.",
+    regNo2: "Compare el alimento con esta aplicación: la marca, el tamaño y el tipo.",
+    regNo3: "Puede preguntar al cajero qué dice la pantalla de la caja sobre el alimento.",
+    regNo4: "Puede dejar el alimento a un lado, o pagarlo usted. Si paga usted, WIC no le devolverá el dinero.",
+    regNo5: "La caja tiene la última palabra en la tienda. Pero si usted cree que la caja se equivocó, su clínica de WIC puede revisarlo. Guarde el nombre del alimento y el número de código para mostrárselos.",
+    regReceiptTitle: "Guarde su recibo",
+    regReceipt1: "Su recibo muestra cuánto le queda para la próxima vez. Es su registro de saldo.",
+    regReceipt2: "Guárdelo en su bolsa o en su refrigerador. Revíselo antes de su próximo viaje.",
+    regCardNote: "Estos consejos son generales. Su tienda puede hacer algunos pasos un poco diferentes.",
+    /* --- v0.1.40: "I couldn't buy this" local capture */
+    declinedTitle: "Alimentos que no pude comprar",
+    declinedSub: "Guarde un alimento que la caja de la tienda no aceptó. Muestre la lista en su clínica de WIC — ellos pueden revisarlo.",
+    declinedOnlyPhone: "Esta lista se guarda solo en este teléfono. Covered Cart no puede enviarla a WIC ni a nadie.",
+    declinedNameQ: "¿Qué alimento es?",
+    declinedNamePh: "Ejemplo: leche entera, 1 galón",
+    declinedUpcQ: "Número de código de barras (si lo tiene)",
+    declinedUpcPh: "Escriba los números",
+    declinedPhotoBtn: "📷 Agregar una foto del alimento",
+    declinedPhotoNote: "Una foto del alimento y de su código ayuda a la clínica.",
+    declinedSaveBtn: "Guardar este alimento",
+    declinedNeedOne: "Primero agregue un nombre, un número de código o una foto.",
+    declinedSaved: "Guardado ✓",
+    declinedEmpty: "Todavía no ha guardado ningún alimento.",
+    declinedShowBtn: "Mostrar esto en la clínica de WIC",
+    declinedClinicTitle: "Para mi clínica de WIC",
+    declinedClinicIntro: "La caja de la tienda no aceptó estos alimentos. Por favor, ayúdenme a revisarlos.",
+    declinedBackBtn: "Volver a mi lista",
+    declinedFull: "Su lista está llena ({n} alimentos). Borre un alimento viejo para agregar uno nuevo.",
+    declinedSaveError: "No pudimos guardar eso. Su teléfono puede estar sin espacio. Pruebe borrar un alimento viejo primero.",
+    declinedStoreLine: "Tienda: {store}",
+    declinedDateLine: "Fecha: {date}",
+    declinedUpcLine: "Código: {code}"
   }
 };
 
@@ -510,7 +660,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.39";
+const APP_VERSION = "v0.1.40";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -636,6 +786,8 @@ function route() {
   if (parts[0] === "helpers") return renderHelpers();
   if (parts[0] === "helper" && parts[1]) return renderHelper(parts[1]);
   if (parts[0] === "screen") return renderScreen();
+  if (parts[0] === "register") return renderRegister();
+  if (parts[0] === "declined") return renderDeclined(parts[1] === "show");
   if (parts[0] === "save") return renderSave();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
@@ -677,6 +829,7 @@ function renderHome() {
     <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
     <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="slim-row" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
     <button type="button" class="btn" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
     <div id="share-note" class="small" role="status" aria-live="polite"></div>
@@ -963,7 +1116,6 @@ async function runILCheck(raw) {
   try { pack = await loadApl(); }
   catch (e) { out.innerHTML = `<p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   const hit = lookupIL(pack, digits);
-  const isPlu = digits.length >= 4 && digits.length <= 5;
   if (hit) {
     out.innerHTML = `
       <div class="verdict verdict-yes">
@@ -975,29 +1127,96 @@ async function runILCheck(raw) {
         ${hit.sizeRule ? `<p class="size-rule" style="margin:4px 0">📏 ${esc(t("sizeRule"))} ${esc(hit.sizeRule)}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
-      ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}`;
+      ${CART_ENABLED ? `<button type="button" class="btn btn-primary" id="add-hit">🧺 ${esc(t("addToCart"))}</button>` : ""}
+      <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
       addToCart({ name: hit.description, detail: hit.category + " • " + hit.subcategory, verdict: "yes" });
       e.target.textContent = t("added");
     });
-  } else {
-    out.innerHTML = `
-      <div class="verdict verdict-no">
-        <span class="vicon" aria-hidden="true">❌</span>
-        <span class="vtitle">${esc(t("noTitle", { state: pack.state }))}</span>
-        <p style="margin:4px 0">${esc(t("noSub", { state: pack.state, date: pack.sourceDate }))}</p>
-        ${isPlu ? `<p style="margin:4px 0">${esc(t("pluNote"))}</p>` : ""}
-        <p class="small" style="margin:4px 0">${esc(t("registerFinal"))}</p>
-      </div>
-      ${CART_ENABLED ? `<button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToCart"))}</button>` : ""}
-      <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
-    const addMiss = document.getElementById("add-miss");
-    if (addMiss) addMiss.addEventListener("click", (e) => {
-      addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no" });
-      e.target.textContent = t("added");
-    });
+    return;
   }
+  /* Miss. Before showing any verdict, work out WHY it most likely missed
+     (UX review, 2026-12-14): a 4–5 digit number is a produce PLU, which
+     is not a barcode at all and must never get the red ❌; a number whose
+     length is wrong for a UPC is most likely a typing slip, so say that
+     instead of "not covered." Only a full-length barcode that truly is
+     not in the list earns the ❌ — and even that screen gets an exit:
+     covered foods whose numbers start the same way. */
+  const isPlu = digits.length >= 4 && digits.length <= 5;
+  if (isPlu) {
+    out.innerHTML = `
+      <div class="verdict verdict-check">
+        <span class="vicon" aria-hidden="true">🍎</span>
+        <span class="vtitle">${esc(t("produceTitle"))}</span>
+        <p style="margin:4px 0">${esc(t("produceBody"))}</p>
+        <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))}</p>
+      </div>
+      <a class="btn btn-primary" href="#/helper/produce">${esc(t("produceHelperBtn"))}</a>
+      <a class="btn btn-small" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
+    return;
+  }
+  if (digits.length < 12 || digits.length > 13) {
+    out.innerHTML = `
+      <div class="verdict verdict-check">
+        <span class="vicon" aria-hidden="true">⚠️</span>
+        <span class="vtitle">${esc(t("codeLengthTitle"))}</span>
+        <p style="margin:4px 0">${esc(t("codeLengthNote", { n: digits.length }))}</p>
+        <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))} ${esc(t("registerFinal"))}</p>
+      </div>
+      <a class="btn btn-small" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
+    return;
+  }
+  const close = similarByCode(pack, digits);
+  out.innerHTML = `
+    <div class="verdict verdict-no">
+      <span class="vicon" aria-hidden="true">❌</span>
+      <span class="vtitle">${esc(t("noTitle", { state: pack.state }))}</span>
+      <p style="margin:4px 0">${esc(t("noSub", { state: pack.state, date: pack.sourceDate }))}</p>
+      <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))} ${esc(t("registerFinal"))}</p>
+    </div>
+    ${close.length ? `<h2>${esc(t("closeNumbersTitle"))}</h2>
+    <p class="small muted">${esc(t("closeNumbersSub"))}</p>
+    <div class="state-list">${close.map(resultRow).join("")}</div>` : ""}
+    ${CART_ENABLED ? `<button type="button" class="btn" id="add-miss">🧺 ${esc(t("addToCart"))}</button>` : ""}
+    <a class="btn btn-primary" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>
+    <button type="button" class="btn" id="declined-btn">🧾 ${esc(t("couldntBuyBtn"))}</button>`;
+  const addMiss = document.getElementById("add-miss");
+  if (addMiss) addMiss.addEventListener("click", (e) => {
+    addToCart({ name: "Barcode " + digits, detail: t("noTitle", { state: pack.state }), verdict: "no" });
+    e.target.textContent = t("added");
+  });
+  out.querySelectorAll("[data-code]").forEach((r) =>
+    r.addEventListener("click", () => goCheckWithCode(r.getAttribute("data-code"))));
+  const decBtn = document.getElementById("declined-btn");
+  if (decBtn) decBtn.addEventListener("click", () => {
+    pendingDeclinedCode = digits;
+    location.hash = "#/declined";
+  });
+}
+
+/* Covered foods whose barcode numbers start the same way as the typed
+   one. A bare barcode carries no name to match (Search matches names),
+   so the honest equivalent for a ❌ is the number family: sizes of the
+   same food from the same maker usually share their first digits, and
+   the wrong-size twin is the most common real near-miss. Requires at
+   least 5 shared leading digits so the list stays meaningful. */
+function similarByCode(pack, digits) {
+  const target = normalizeCode(digits);
+  if (target.length < 6) return [];
+  let best = [];
+  let bestLen = 4;
+  for (const [code, v] of Object.entries(pack.codes)) {
+    let p = 0;
+    while (p < code.length && p < target.length && code[p] === target[p]) p++;
+    if (p > bestLen) {
+      bestLen = p;
+      best = [{ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null }];
+    } else if (p === bestLen && p >= 5 && best.length < 40) {
+      best.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+    }
+  }
+  return bestLen >= 5 ? best.slice(0, 5) : [];
 }
 
 /* Tier 2 (IN/WI): no barcode list exists — pick the kind of food instead. */
@@ -1259,7 +1478,9 @@ function goCheckWithCode(code) {
 
 /* ------------------------------------------------- buying helpers (v0.1.25)
    Three small calculators, one family: "Buying Helpers". Fresh design —
-   no account, nothing stored; the math happens on the phone.
+   no account; the math happens on the phone. (v0.1.40: entries are saved
+   on this phone only, so the math survives the trip — see wireProduce /
+   wireOunces.)
    Availability is data-driven, per state:
    - produce: every state — the shopper types the fruit & veggie dollars
      from their own WIC list, so no state number is needed.
@@ -1306,57 +1527,121 @@ function numVal(id) {
   return isNaN(v) ? null : v;
 }
 
-/* --- produce widget (shared by the full screen and the item-page embed) */
+/* --- produce widget (shared by the full screen and the item-page embed)
+   v0.1.40: a running tally, not a one-shot calculator (UX review,
+   2026-12-14). The shopper types her fruit & veggie money once, then
+   adds each food (price, per-lb or per-each, amount) and watches the
+   money left go down. Everything — money, half-typed next food, and the
+   items so far — is saved on this phone (localStorage `store`) as she
+   goes, so leaving to check another food and coming back loses nothing.
+   The helper page and the item-page embed share the same saved tally. */
 function produceWidgetHtml(p) {
   return `
   <div class="helper-widget" data-helper="produce">
     <label class="flabel" for="${p}-money">${esc(t("produceMoneyQ"))}</label>
     <input class="code" id="${p}-money" inputmode="decimal" autocomplete="off" placeholder="${esc(t("moneyPh"))}">
+    <div id="${p}-items"></div>
     <label class="flabel" for="${p}-price">${esc(t("producePriceQ"))}</label>
     <input class="code" id="${p}-price" inputmode="decimal" autocomplete="off" placeholder="${esc(t("pricePh"))}">
     <div class="seg" role="group" aria-label="${esc(t("producePriceQ"))}">
       <button type="button" class="seg-btn" id="${p}-per-lb" aria-pressed="true">${esc(t("perPound"))}</button>
       <button type="button" class="seg-btn" id="${p}-per-each" aria-pressed="false">${esc(t("perEach"))}</button>
     </div>
-    <div class="helper-out" id="${p}-out" aria-live="polite"><p class="big">${esc(t("typeBoth"))}</p></div>
+    <label class="flabel" for="${p}-qty" id="${p}-qty-label">${esc(t("amountLbQ"))}</label>
+    <input class="code" id="${p}-qty" inputmode="decimal" autocomplete="off" placeholder="${esc(t("amountPh"))}">
+    <button type="button" class="btn btn-small" id="${p}-add">${esc(t("addFoodBtn"))}</button>
+    <div class="helper-out" id="${p}-out" aria-live="polite"></div>
+    <button type="button" class="link-btn" id="${p}-clear">${esc(t("startOver"))}</button>
   </div>`;
 }
 function wireProduce(p) {
-  let perLb = true;
+  const SKEY = "helper-produce";
+  const saved = store.get(SKEY, null) || {};
+  let items = Array.isArray(saved.items) ? saved.items : [];
+  let perLb = saved.perLb !== false;
+  const moneyEl = document.getElementById(p + "-money");
+  const priceEl = document.getElementById(p + "-price");
+  const qtyEl = document.getElementById(p + "-qty");
+  const qtyLabel = document.getElementById(p + "-qty-label");
   const out = document.getElementById(p + "-out");
+  const itemsBox = document.getElementById(p + "-items");
   const lbBtn = document.getElementById(p + "-per-lb");
   const eachBtn = document.getElementById(p + "-per-each");
+  if (saved.money != null) moneyEl.value = saved.money;
+  if (saved.price != null) priceEl.value = saved.price;
+  if (saved.qty != null) qtyEl.value = saved.qty;
+  function persist() {
+    store.set(SKEY, { money: moneyEl.value, price: priceEl.value, qty: qtyEl.value, perLb, items });
+  }
+  function spent() { return items.reduce((s, it) => s + it.cost, 0); }
+  function renderItems() {
+    itemsBox.innerHTML = items.map((it, i) => `
+      <div class="card cart-row">
+        <div class="grow">
+          <p style="margin:0"><strong>${esc(fmtMoney(it.cost))}</strong></p>
+          <p class="small muted" style="margin:2px 0 0">${esc(fmtMoney(it.price))} ${esc(t(it.perLb ? "perLbShort" : "perEachShort"))} × ${esc(fmtOz(it.qty))}${it.perLb ? " lb" : ""}</p>
+        </div>
+        <button type="button" class="remove-btn" data-rm="${i}">${esc(t("remove"))}</button>
+      </div>`).join("");
+    itemsBox.querySelectorAll("[data-rm]").forEach((b) =>
+      b.addEventListener("click", () => {
+        items.splice(+b.getAttribute("data-rm"), 1);
+        persist(); renderItems(); calc();
+      }));
+  }
   function calc() {
     const money = numVal(p + "-money");
     const price = numVal(p + "-price");
-    if (money == null || price == null || price <= 0 || money < 0) {
-      out.innerHTML = `<p class="big">${esc(t("typeBoth"))}</p>`;
+    const qty = numVal(p + "-qty");
+    if (money == null) {
+      out.innerHTML = `<p class="big">${esc(t("typeMoneyFirst"))}</p>`;
       return;
     }
-    if (perLb) {
-      const lbs = money / price;
-      out.innerHTML = `<p class="helper-big">${esc(t("youCanBuyLb", { n: fmtOz(lbs) }))}</p>
-        <p class="small muted">${esc(t("costLineLb", { a: fmtMoney(price), b: fmtMoney(price * 2), c: fmtMoney(price * 3) }))}</p>`;
-    } else {
-      const count = Math.floor(money / price);
-      out.innerHTML = `<p class="helper-big">${esc(t("youCanBuyEach", { n: count }))}</p>
-        <p class="small muted">${esc(t("costLineEach", { a: fmtMoney(price), b: fmtMoney(price * 2), c: fmtMoney(price * 3) }))}</p>`;
+    const sp = spent();
+    const left = money - sp;
+    let html = `<p class="big" style="margin-bottom:2px">${esc(t("tallySpent", { n: fmtMoney(sp) }))}</p>`;
+    if (left > 0.004) html += `<p class="helper-big">${esc(t("moneyLeftLine", { n: fmtMoney(left) }))}</p>`;
+    else if (left < -0.004) html += `<p class="helper-big over">${esc(t("moneyOverLine", { n: fmtMoney(-left) }))}</p>`;
+    else html += `<p class="helper-big">${esc(t("moneyExactLine"))}</p>`;
+    if (price != null && price > 0) {
+      if (qty != null && qty > 0) {
+        html += `<p class="small muted">${esc(t("thisCosts", { n: fmtMoney(price * qty) }))}</p>`;
+      } else if (left > 0) {
+        /* The original one-shot answer, kept as a live hint: how much of
+           THIS food the money she still has left would buy. */
+        const can = perLb ? left / price : Math.floor(left / price);
+        html += `<p class="small muted">${esc(t(perLb ? "canBuyLeftLb" : "canBuyLeftEach", { n: perLb ? fmtOz(can) : can }))}</p>`;
+      }
     }
+    out.innerHTML = html;
   }
-  ["money", "price"].forEach((k) =>
-    document.getElementById(p + "-" + k).addEventListener("input", calc));
-  lbBtn.addEventListener("click", () => {
-    perLb = true;
-    lbBtn.setAttribute("aria-pressed", "true");
-    eachBtn.setAttribute("aria-pressed", "false");
-    calc();
+  function setMode(lb) {
+    perLb = lb;
+    lbBtn.setAttribute("aria-pressed", lb ? "true" : "false");
+    eachBtn.setAttribute("aria-pressed", lb ? "false" : "true");
+    qtyLabel.textContent = t(lb ? "amountLbQ" : "amountEachQ");
+  }
+  [moneyEl, priceEl, qtyEl].forEach((el) => el.addEventListener("input", () => { persist(); calc(); }));
+  lbBtn.addEventListener("click", () => { setMode(true); persist(); calc(); });
+  eachBtn.addEventListener("click", () => { setMode(false); persist(); calc(); });
+  document.getElementById(p + "-add").addEventListener("click", () => {
+    const price = numVal(p + "-price");
+    const qty = numVal(p + "-qty");
+    if (price == null || price <= 0 || qty == null || qty <= 0) { qtyEl.focus(); return; }
+    items.push({ price, perLb, qty, cost: Math.round(price * qty * 100) / 100 });
+    priceEl.value = ""; qtyEl.value = "";
+    persist(); renderItems(); calc();
+    priceEl.focus();
   });
-  eachBtn.addEventListener("click", () => {
-    perLb = false;
-    eachBtn.setAttribute("aria-pressed", "true");
-    lbBtn.setAttribute("aria-pressed", "false");
-    calc();
+  document.getElementById(p + "-clear").addEventListener("click", () => {
+    items = [];
+    moneyEl.value = ""; priceEl.value = ""; qtyEl.value = "";
+    persist(); renderItems(); calc();
+    moneyEl.focus();
   });
+  setMode(perLb);
+  renderItems();
+  calc();
 }
 
 /* --- ounces widget (cereal with a state total, or grains with the
@@ -1376,12 +1661,40 @@ function ounceWidgetHtml(p, kind) {
     </div>
     <button type="button" class="btn btn-small" id="${p}-add">${esc(t(isCereal ? "addBox" : "addPkg"))}</button>
     <div class="helper-out" id="${p}-out" aria-live="polite"></div>
+    <button type="button" class="link-btn" id="${p}-clear">${esc(t("startOver"))}</button>
   </div>`;
 }
 function wireOunces(p, kind) {
   const out = document.getElementById(p + "-out");
   const boxes = document.getElementById(p + "-boxes");
   const sizeLabel = t(kind === "cereal" ? "boxSizeQ" : "packageSizeQ");
+  const targetEl = document.getElementById(p + "-target");
+  /* v0.1.40: entries persist on this phone (UX review, 2026-12-14) —
+     add up boxes at home, leave to check a brand, come back, and the
+     ounces are still here. Saved per helper kind via the `store`. */
+  const SKEY = "helper-" + kind;
+  const saved = store.get(SKEY, null) || {};
+  function addInput(val) {
+    const inp = document.createElement("input");
+    inp.className = "code oz-in";
+    inp.setAttribute("inputmode", "decimal");
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("placeholder", t("ozPh"));
+    inp.setAttribute("aria-label", sizeLabel);
+    if (val != null) inp.value = val;
+    boxes.appendChild(inp);
+    return inp;
+  }
+  if (Array.isArray(saved.boxes) && saved.boxes.length) {
+    boxes.innerHTML = "";
+    saved.boxes.forEach((v) => addInput(v));
+  }
+  if (targetEl && saved.target != null && saved.target !== "") targetEl.value = saved.target;
+  function persist() {
+    const vals = [];
+    boxes.querySelectorAll(".oz-in").forEach((el) => vals.push(el.value));
+    store.set(SKEY, { target: targetEl ? targetEl.value : "", boxes: vals });
+  }
   function total() {
     let sum = 0;
     boxes.querySelectorAll(".oz-in").forEach((el) => {
@@ -1404,18 +1717,19 @@ function wireOunces(p, kind) {
     else line = `<p class="helper-big">${esc(t("ozLeft", { n: fmtOz(target - sum) }))}</p>`;
     out.innerHTML = `<p class="big" style="margin-bottom:2px">${esc(t("totalSoFar", { n: fmtOz(sum) }))}</p>` + line;
   }
-  boxes.addEventListener("input", calc);
-  const targetEl = document.getElementById(p + "-target");
-  if (targetEl) targetEl.addEventListener("input", calc);
+  boxes.addEventListener("input", () => { persist(); calc(); });
+  if (targetEl) targetEl.addEventListener("input", () => { persist(); calc(); });
   document.getElementById(p + "-add").addEventListener("click", () => {
-    const inp = document.createElement("input");
-    inp.className = "code oz-in";
-    inp.setAttribute("inputmode", "decimal");
-    inp.setAttribute("autocomplete", "off");
-    inp.setAttribute("placeholder", t("ozPh"));
-    inp.setAttribute("aria-label", sizeLabel);
-    boxes.appendChild(inp);
+    const inp = addInput("");
+    persist();
     inp.focus();
+    calc();
+  });
+  document.getElementById(p + "-clear").addEventListener("click", () => {
+    boxes.innerHTML = "";
+    addInput("");
+    if (targetEl) targetEl.value = "";
+    persist();
     calc();
   });
   calc();
@@ -1448,6 +1762,201 @@ function renderHelper(kind) {
     ${helperWidgetHtml(kind, "hw")}
     <p class="small muted">${esc(t("registerFinal"))}</p>`;
   wireHelperWidget(kind, "hw");
+  focusTitle();
+}
+
+/* ------------------------------------------------- at the register (v0.1.40)
+   One offline, plain-language card for the highest-stakes 90 seconds of
+   the trip (UX review, 2026-12-14): WIC foods separate and first, watch
+   the mid-transaction receipt, what to do when an item is declined, and
+   "keep your receipt — it's your balance record." Written generally on
+   purpose: checkout choreography varies by store and state, and the app
+   has no verified per-chain facts, so it names the pattern and never
+   invents a per-store rule. */
+function renderRegister() {
+  view.innerHTML = `
+    <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
+    <h1>🧾 ${esc(t("registerTitle"))}</h1>
+    <p class="big">${esc(t("registerIntro"))}</p>
+    <div class="card">
+      <h2 style="margin-top:0">🛒 ${esc(t("regBeforeTitle"))}</h2>
+      <p>${esc(t("regBefore1"))}</p>
+      <p>${esc(t("regBefore2"))}</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">💳 ${esc(t("regFirstTitle"))}</h2>
+      <p>${esc(t("regFirst1"))}</p>
+      <p>${esc(t("regFirst2"))}</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">👀 ${esc(t("regWatchTitle"))}</h2>
+      <p>${esc(t("regWatch1"))}</p>
+      <p>${esc(t("regWatch2"))}</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">🏪 ${esc(t("regSelfTitle"))}</h2>
+      <p>${esc(t("regSelf1"))}</p>
+      <p>${esc(t("regSelf2"))}</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">📋 ${esc(t("regNoTitle"))}</h2>
+      <p>${esc(t("regNo1"))}</p>
+      <p>${esc(t("regNo2"))}</p>
+      <p>${esc(t("regNo3"))}</p>
+      <p>${esc(t("regNo4"))}</p>
+      <p>${esc(t("regNo5"))}</p>
+      <a class="btn" href="#/declined">📷 ${esc(t("couldntBuyBtn"))}</a>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">🧾 ${esc(t("regReceiptTitle"))}</h2>
+      <p>${esc(t("regReceipt1"))}</p>
+      <p>${esc(t("regReceipt2"))}</p>
+    </div>
+    <p class="small muted">${esc(t("regCardNote"))} ${esc(t("registerFinal"))}</p>`;
+  focusTitle();
+}
+
+/* ------------------------------------------- "I couldn't buy this" (v0.1.40)
+   Local-only capture for a wrongful denial (UX review, 2026-12-14): when
+   the register says no to a food the shopper believes counts, the state
+   guidance everywhere is "photograph the food and its UPC and take it to
+   your WIC clinic." This assembles that packet on the phone — name,
+   barcode, store, date, photo — into a list and a big plain summary
+   screen to show at the clinic. Honest limits, stated on the screens:
+   the list lives ONLY on this phone and Covered Cart cannot send or
+   submit it anywhere. Photos are downscaled to ~800px JPEG on a canvas
+   before saving, and the list is capped at DECLINED_MAX entries, because
+   localStorage is small (roughly 5 MB) and a handful of full-size phone
+   photos would blow it and silently break saving. */
+let pendingDeclinedCode = null;   // set when a ❌ verdict sends the user here
+let declinedPhoto = null;         // dataURL being composed, not yet saved
+const DECLINED_MAX = 10;
+
+function loadDeclined() {
+  const l = store.get("declined", []);
+  return Array.isArray(l) ? l : [];
+}
+function saveDeclinedList(list) {
+  /* Direct setItem (not `store`) so a full phone reports back instead of
+     failing silently behind the store's try/catch. */
+  try { localStorage.setItem(LS_PREFIX + "declined", JSON.stringify(list)); return true; }
+  catch (e) { return false; }
+}
+function declinedDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString(lang === "es" ? "es-US" : "en-US",
+    { year: "numeric", month: "long", day: "numeric" });
+}
+function declinedMetaHtml(e) {
+  return `<p class="small muted" style="margin:2px 0 0">${esc(t("declinedDateLine", { date: declinedDate(e.date) }))} · ${esc(t("declinedStoreLine", { store: e.store || t("anyStore") }))}</p>
+    ${e.upc ? `<p class="small muted" style="margin:2px 0 0">${esc(t("declinedUpcLine", { code: e.upc }))}</p>` : ""}`;
+}
+function renderDeclined(showSummary) {
+  const list = loadDeclined();
+  if (showSummary) {
+    view.innerHTML = `
+      <a class="link-btn" href="#/declined">${esc(t("declinedBackBtn"))}</a>
+      <h1>🏥 ${esc(t("declinedClinicTitle"))}</h1>
+      <p class="big">${esc(t("declinedClinicIntro"))}</p>
+      ${list.length ? list.map((e) => `
+      <div class="card">
+        <p class="big" style="margin:0"><strong>${esc(e.name || t("declinedTitle"))}</strong></p>
+        ${e.upc ? `<p class="declined-upc">${esc(e.upc)}</p>` : ""}
+        ${declinedMetaHtml(e)}
+        ${e.photo ? `<img class="declined-photo" src="${e.photo}" alt="">` : ""}
+      </div>`).join("") : `<div class="card"><p class="big" style="margin:0">${esc(t("declinedEmpty"))}</p></div>`}
+      <p class="small muted">${esc(t("declinedOnlyPhone"))} ${esc(t("registerFinal"))}</p>`;
+    focusTitle();
+    return;
+  }
+  const prefill = pendingDeclinedCode || "";
+  view.innerHTML = `
+    <a class="link-btn" href="#/register">${esc(t("back"))} ${esc(t("registerTitle"))}</a>
+    <h1>📷 ${esc(t("declinedTitle"))}</h1>
+    <p class="big">${esc(t("declinedSub"))}</p>
+    <p class="small muted">${esc(t("declinedOnlyPhone"))}</p>
+    <div class="card">
+      <label class="flabel" for="dc-name">${esc(t("declinedNameQ"))}</label>
+      <input class="code" id="dc-name" autocomplete="off" placeholder="${esc(t("declinedNamePh"))}">
+      <label class="flabel" for="dc-upc">${esc(t("declinedUpcQ"))}</label>
+      <input class="code" id="dc-upc" inputmode="numeric" autocomplete="off" placeholder="${esc(t("declinedUpcPh"))}" value="${esc(prefill)}">
+      <label class="flabel" for="dc-photo">${esc(t("declinedPhotoBtn"))}</label>
+      <input type="file" id="dc-photo" class="photo-input" accept="image/*" capture="environment">
+      <p class="small muted">${esc(t("declinedPhotoNote"))}</p>
+      <img id="dc-preview" class="declined-photo" alt="" hidden>
+      <p id="dc-error" class="small error-text" aria-live="polite"></p>
+      <button type="button" class="btn btn-primary" id="dc-save">💾 ${esc(t("declinedSaveBtn"))}</button>
+      <p id="dc-saved" class="small" role="status" aria-live="polite"></p>
+    </div>
+    ${list.length ? `<a class="btn" href="#/declined/show">🧾 ${esc(t("declinedShowBtn"))}</a>` : ""}
+    <div id="dc-list">
+    ${list.length ? list.map((e) => `
+      <div class="card cart-row">
+        ${e.photo ? `<img class="declined-thumb" src="${e.photo}" alt="">` : ""}
+        <div class="grow">
+          <p style="margin:0"><strong>${esc(e.name || t("declinedTitle"))}</strong></p>
+          ${declinedMetaHtml(e)}
+        </div>
+        <button type="button" class="remove-btn" data-del="${esc(e.id)}">${esc(t("remove"))}</button>
+      </div>`).join("") : `<div class="card"><p class="big" style="margin:0">${esc(t("declinedEmpty"))}</p></div>`}
+    </div>`;
+  pendingDeclinedCode = null;
+  declinedPhoto = null;
+  const err = document.getElementById("dc-error");
+  document.getElementById("dc-photo").addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      /* Downscale to ~800px on the long side as JPEG — see the section
+         comment for why (localStorage size). */
+      const scale = Math.min(1, 800 / Math.max(img.width || 1, img.height || 1));
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round((img.width || 1) * scale));
+      cv.height = Math.max(1, Math.round((img.height || 1) * scale));
+      const ctx = cv.getContext("2d");
+      if (!ctx) { declinedPhoto = null; return; }
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      try { declinedPhoto = cv.toDataURL("image/jpeg", 0.72); } catch (e2) { declinedPhoto = null; }
+      const pv = document.getElementById("dc-preview");
+      if (pv && declinedPhoto) { pv.src = declinedPhoto; pv.hidden = false; }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  document.getElementById("dc-save").addEventListener("click", () => {
+    const name = document.getElementById("dc-name").value.trim();
+    const upc = document.getElementById("dc-upc").value.replace(/\D/g, "");
+    if (!name && !upc && !declinedPhoto) { err.textContent = t("declinedNeedOne"); return; }
+    const cur = loadDeclined();
+    if (cur.length >= DECLINED_MAX) { err.textContent = t("declinedFull", { n: DECLINED_MAX }); return; }
+    err.textContent = "";
+    const entry = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      date: new Date().toISOString(),
+      name, upc,
+      store: currentStore() ? currentStore().name : "",
+      photo: declinedPhoto
+    };
+    cur.unshift(entry);
+    if (!saveDeclinedList(cur)) {
+      /* Phone storage is full — retry once without the photo rather
+         than losing the entry entirely. */
+      entry.photo = null;
+      if (!saveDeclinedList(cur)) { err.textContent = t("declinedSaveError"); return; }
+    }
+    declinedPhoto = null;
+    renderDeclined(false);
+    const note = document.getElementById("dc-saved");
+    if (note) note.textContent = t("declinedSaved");
+  });
+  view.querySelectorAll("[data-del]").forEach((b) =>
+    b.addEventListener("click", () => {
+      saveDeclinedList(loadDeclined().filter((e) => e.id !== b.getAttribute("data-del")));
+      renderDeclined(false);
+    }));
   focusTitle();
 }
 
