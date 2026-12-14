@@ -176,6 +176,10 @@ const STR = {
     saveHowBtn: "Show me how",
     saveClose: "Close",
     saveLink: "Save to home screen",
+    shareBtn: "Share Covered Cart",
+    shareSub: "Send it to someone who uses WIC",
+    shareText: "Covered Cart helps you check if a food is covered by WIC in your state before you check out. It's free and needs no account.",
+    shareCopied: "Link copied — paste it in a text or message to share it.",
     stageTest: "TEST BUILD",
     stageDev: "DEV BUILD",
     stageTagTest: "TEST BUILD",
@@ -367,6 +371,10 @@ const STR = {
     saveHowBtn: "Muéstrame cómo",
     saveClose: "Cerrar",
     saveLink: "Guardar en la pantalla de inicio",
+    shareBtn: "Compartir Covered Cart",
+    shareSub: "Envíeselo a alguien que usa WIC",
+    shareText: "Covered Cart le ayuda a ver si un alimento está cubierto por WIC en su estado antes de pagar. Es gratis y no necesita una cuenta.",
+    shareCopied: "Enlace copiado — péguelo en un texto o mensaje para compartirlo.",
     stageTest: "VERSIÓN DE PRUEBA",
     stageDev: "VERSIÓN EN DESARROLLO",
     stageTagTest: "VERSIÓN DE PRUEBA",
@@ -502,7 +510,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.34";
+const APP_VERSION = "v0.1.35";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -662,8 +670,11 @@ function renderHome() {
     ${CART_ENABLED ? `<a class="btn" href="#/cart"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myCart"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>` : ""}
     <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">🧮</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
+    <button type="button" class="btn" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
+    <div id="share-note" class="small" role="status" aria-live="polite"></div>
     <div id="save-slot">${saveCardHtml()}</div>`;
   detectedOnce = false; prefs.detected = false; savePrefs();
+  document.getElementById("share-btn").addEventListener("click", shareApp);
   wireSaveCard();
   focusTitle();
 }
@@ -1807,6 +1818,27 @@ async function promptInstall() {
     if (btn) btn.textContent = "📲 " + t("saveHowBtn");
     const viewBtn = document.getElementById("save-view-btn");
     if (viewBtn) viewBtn.remove();
+  }
+}
+
+/* Share the app (Bill, 2026-12-13): the phone's own share sheet where the
+   browser offers one (Messages, WhatsApp, mail…), otherwise copy the link
+   and say so. The shared address is the stage's public address, so testers
+   share the test build and, once launched, everyone shares coveredcart.com. */
+const SHARE_URL = "https://coveredcart.com/" + (STAGE ? STAGE + "/" : "");
+async function shareApp() {
+  const note = document.getElementById("share-note");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Covered Cart", text: t("shareText"), url: SHARE_URL });
+    } catch (e) { /* the user closed the share sheet — nothing to do */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(SHARE_URL);
+    if (note) note.textContent = t("shareCopied");
+  } catch (e) {
+    if (note) note.textContent = SHARE_URL;
   }
 }
 
