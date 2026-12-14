@@ -733,7 +733,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.43";
+const APP_VERSION = "v0.1.44";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -846,6 +846,13 @@ function route() {
   setFooter(false);
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
+  /* Wide-screen layout (v0.1.44): home, browse and search use the full
+     desktop width; every other view keeps a centered reading column.
+     The class only has an effect at 900px and up (see styles.css) —
+     phone rendering is untouched. */
+  const wideLayout = parts.length === 0 || parts[0] === "browse" || parts[0] === "search";
+  view.classList.toggle("layout-wide", wideLayout);
+  document.getElementById("foot").classList.toggle("layout-wide", wideLayout);
   if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
   if (!stateCode && parts[0] !== "state") return renderState(true);
   if (parts.length === 0) return renderHome();
@@ -895,16 +902,18 @@ function renderHome() {
         <strong>${esc(currentStore() ? currentStore().name : t("anyStore"))}</strong>
       </a>
     </div>
-    <a class="btn btn-primary" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
-    ${st.tier === 1 ? `<a class="btn" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
-    <a class="btn" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
-    <a class="btn" href="#/list"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>
-    <a class="slim-row" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
-    <a class="slim-row" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
-    <p class="screen-link-wrap"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
-    <button type="button" class="btn" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
-    <div id="share-note" class="small" role="status" aria-live="polite"></div>
-    <div id="save-slot">${saveCardHtml()}</div>`;
+    <div class="home-grid">
+    <a class="btn btn-primary hm-search" href="#/search"><span class="icon" aria-hidden="true">🔍</span><span>${esc(t("searchFoods"))}<span class="sub">${esc(t("searchFoodsSub"))}</span></span></a>
+    ${st.tier === 1 ? `<a class="btn hm-check" href="#/check"><span class="icon" aria-hidden="true">📷</span><span>${esc(t("checkItem"))}<span class="sub">${esc(t("checkItemSub"))}</span></span></a>` : ""}
+    <a class="btn hm-browse" href="#/browse"><span class="icon" aria-hidden="true">🛒</span><span>${esc(t("browseFoods"))}<span class="sub">${esc(t("browseFoodsSub"))}</span></span></a>
+    <a class="btn hm-list" href="#/list"><span class="icon" aria-hidden="true">🧺</span><span>${esc(t("myList"))} (${n} ${esc(n === 1 ? t("item") : t("items"))})</span></a>
+    <a class="slim-row hm-helpers" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="slim-row hm-register" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <p class="screen-link-wrap hm-screen"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
+    <button type="button" class="btn hm-share" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
+    <div id="share-note" class="small hm-note" role="status" aria-live="polite"></div>
+    <div id="save-slot" class="hm-save">${saveCardHtml()}</div>
+    </div>`;
   detectedOnce = false; prefs.detected = false; savePrefs();
   document.getElementById("share-btn").addEventListener("click", shareApp);
   wireSaveCard();
@@ -1440,7 +1449,7 @@ async function runSearch(q) {
         }
       }
       if (exact.length) {
-        html += `<h2>${esc(t("barcodeMatches", { state: st.name }))}</h2><div class="state-list">`;
+        html += `<h2>${esc(t("barcodeMatches", { state: st.name }))}</h2><div class="state-list result-list">`;
         html += exact.slice(0, 25).map(resultRow).join("");
         html += `</div>`;
         if (exact.length > 25) html += `<p class="small muted">${esc(t("moreResults", { n: exact.length - 25 }))}</p>`;
@@ -1464,7 +1473,7 @@ async function runSearch(q) {
         }
         const shownCodes = new Set(similar.map((s) => s.code));
         if (similar.length) {
-          html += `<h2>${esc(t("similarNames"))}</h2><div class="state-list">`;
+          html += `<h2>${esc(t("similarNames"))}</h2><div class="state-list result-list">`;
           html += similar.slice(0, 10).map(resultRow).join("");
           html += `</div>`;
         }
@@ -1484,7 +1493,7 @@ async function runSearch(q) {
           }
           if (related.length) {
             relatedShown = true;
-            html += `<h2>${esc(t("relatedCovered"))}</h2><div class="state-list">`;
+            html += `<h2>${esc(t("relatedCovered"))}</h2><div class="state-list result-list">`;
             html += related.slice(0, 8).map(resultRow).join("");
             html += `</div>`;
           }
@@ -1505,7 +1514,7 @@ async function runSearch(q) {
       }));
       if (rel.length) {
         if (!relatedShown) html += `<h2>${esc(t("relatedCovered"))}</h2>`;
-        html += `<div class="state-list">`;
+        html += `<div class="state-list result-list">`;
         html += rel.slice(0, 6).map((h) => `
           <a class="result-row" href="#/item/${h.gi}/${h.ii}/search">
             <span class="state-name">${esc(iname(h.it))}</span>
@@ -1526,7 +1535,7 @@ async function runSearch(q) {
     }));
     hits.sort((a, b) => b.score - a.score);
     if (hits.length) {
-      html += `<h2>${esc(t("foodListMatches"))}</h2><div class="state-list">`;
+      html += `<h2>${esc(t("foodListMatches"))}</h2><div class="state-list result-list">`;
       html += hits.slice(0, 15).map((h) => `
         <a class="result-row" href="#/item/${h.gi}/${h.ii}/search">
           <span class="state-name">${esc(iname(h.it))}</span>
@@ -2184,11 +2193,13 @@ async function renderBrowse() {
   catch (e) { view.innerHTML = `<h1>${esc(t("browseTitle"))}</h1><p class="big error-text">${esc(t("loadError"))}</p>`; return; }
   view.innerHTML = `
     <h1>${esc(t("browseTitle"))} — ${esc(st.name)}</h1>
+    <div class="grid-list">
     ${pack.groups.map((g, gi) => `
       <button type="button" class="row-btn" data-group="${gi}">
         <span class="icon" aria-hidden="true">${groupIcon(g.name)}</span>
         <span>${esc(gname(g))}</span><span class="chev" aria-hidden="true">›</span>
       </button>`).join("")}
+    </div>
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
     ${twoListsHtml(pack)}`;
   view.querySelectorAll("[data-group]").forEach((b) =>
@@ -2219,6 +2230,7 @@ async function renderGroupItems(gi) {
     <h1>${groupIcon(g.name)} ${esc(gname(g))}</h1>
     ${groupKinds.map((kind) => `
       <a class="slim-row" href="#/helper/${kind}"><span class="icon" aria-hidden="true">${HELPER_META[kind].icon}</span><span>${esc(t(HELPER_META[kind].titleKey))}<span class="sub">${esc(t(HELPER_META[kind].subKey))}</span></span><span class="chev" aria-hidden="true">›</span></a>`).join("")}
+    <div class="grid-list">
     ${g.items.map((it, ii) => `
       <div class="item-row">
         <button type="button" class="row-btn" data-item="${ii}">
@@ -2226,6 +2238,7 @@ async function renderGroupItems(gi) {
         </button>
         <button type="button" class="add-mini" data-add="${ii}">🧺 ${esc(t("addShort"))}</button>
       </div>`).join("")}
+    </div>
     <p class="small muted">${esc(t("sourceLine"))} ${esc(pack.sourceNote)}</p>
     ${twoListsHtml(pack)}`;
   view.querySelectorAll("[data-item]").forEach((b) =>

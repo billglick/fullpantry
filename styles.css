@@ -375,3 +375,49 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
   .save-close { background: var(--card); border-color: #3FA463; color: #FFFFFF; }
   .share-glyph { color: #8FD0A8; }
 }
+
+/* Wide screens (v0.1.44) — Bill, 2026-12-14: on desktop the app was one
+   phone-width column adrift in empty space. Everything in this section
+   is keyed at 600px and up, so phone rendering below 600px is exactly
+   what it was. app.js marks home, browse and search with .layout-wide;
+   every other view keeps a single centered reading column. */
+@media (min-width: 600px) {
+  /* Tablet portrait and landscape phones: a modestly wider column. */
+  .wrap { max-width: 672px; }
+  /* Browse groups, browse items and search results flow into grids
+     instead of one long list. Grid items keep their own margins at
+     phone widths; here the grid gap takes over that job. */
+  .grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 14px; }
+  .grid-list .row-btn, .grid-list .add-mini { margin-top: 0; margin-bottom: 0; }
+  .result-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;
+    border: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .result-list .result-row { border: 2px solid var(--row-border); border-radius: 14px; }
+}
+@media (min-width: 900px) {
+  /* Reading views (check, item, helpers, list, register, declined,
+     screener, pickers): a comfortable centered column, not stretched. */
+  main.wrap, footer.wrap { max-width: 672px; }
+  /* Wide views: home, browse, search. */
+  main.wrap.layout-wide, footer.wrap.layout-wide { max-width: 1132px; }
+  /* Home becomes two columns. The DOM order is unchanged from the phone
+     layout — main actions first, then the secondary cards — so focus
+     and reading order stay logical; grid placement alone moves the
+     secondary cards into the right column and the screener link under
+     the main actions in the left column. */
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: 20px;
+    grid-auto-flow: dense; align-items: start; }
+  .home-grid > * { margin-top: 0; margin-bottom: 0; }
+  .hm-search, .hm-check, .hm-browse, .hm-list, .hm-screen { grid-column: 1; }
+  .hm-helpers, .hm-register, .hm-share, .hm-note, .hm-save { grid-column: 2; }
+  .hm-save .card { margin: 0; }
+}
+/* Short screens (a phone in landscape): slim the header and stage
+   banner so they do not crowd the little vertical space there is.
+   Keyed on height alone, so tall windows are untouched. */
+@media (max-height: 500px) {
+  .topbar { padding-top: 4px; padding-bottom: 4px; }
+  .brand img { height: 36px; }
+  .brand-name { font-size: 1.35rem; }
+  #stage-banner { padding-top: 5px; padding-bottom: 5px; }
+  main.wrap { padding-top: 10px; }
+}
