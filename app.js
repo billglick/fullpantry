@@ -176,8 +176,8 @@ const STR = {
     saveHowBtn: "Show me how",
     saveClose: "Close",
     saveLink: "Save to home screen",
-    stageTest: "TEST BUILD — this is not the real Covered Cart",
-    stageDev: "DEV BUILD — work in progress, not the real Covered Cart",
+    stageTest: "TEST BUILD",
+    stageDev: "DEV BUILD",
     stageTagTest: "TEST BUILD",
     stageTagDev: "DEV BUILD",
     saveStepsTitle: "How to save Covered Cart",
@@ -367,8 +367,8 @@ const STR = {
     saveHowBtn: "Muéstrame cómo",
     saveClose: "Cerrar",
     saveLink: "Guardar en la pantalla de inicio",
-    stageTest: "VERSIÓN DE PRUEBA — este no es el Covered Cart real",
-    stageDev: "VERSIÓN EN DESARROLLO — trabajo en curso, no es el Covered Cart real",
+    stageTest: "VERSIÓN DE PRUEBA",
+    stageDev: "VERSIÓN EN DESARROLLO",
     stageTagTest: "VERSIÓN DE PRUEBA",
     stageTagDev: "VERSIÓN EN DESARROLLO",
     saveStepsTitle: "Cómo guardar Covered Cart",
@@ -502,7 +502,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.30";
+const APP_VERSION = "v0.1.31";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
