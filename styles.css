@@ -389,6 +389,16 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
      phone widths; here the grid gap takes over that job. */
   .grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 14px; }
   .grid-list .row-btn, .grid-list .add-mini { margin-top: 0; margin-bottom: 0; }
+  /* Browse group items: a food's name and its Add to list button are
+     ONE unit. On the phone the pair fills a single full-width row, so
+     the pairing is obvious; in the wide grid the two separately
+     bordered buttons read as unrelated tiles (Bill's screenshot,
+     2026-12-14). At 600px+ the row itself becomes the card and the
+     name button goes borderless inside it, leaving the Add to list
+     button as the one clear action belonging to that food. */
+  .grid-list .item-row { background: var(--card); border: 2px solid var(--row-border);
+    border-radius: var(--radius); padding: 10px 12px; align-items: center; }
+  .grid-list .item-row .row-btn { border: 0; background: transparent; padding: 6px 8px; min-height: 0; }
   .result-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;
     border: 0; border-radius: 0; background: transparent; overflow: visible; }
   .result-list .result-row { border: 2px solid var(--row-border); border-radius: 14px; }
