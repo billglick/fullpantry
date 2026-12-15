@@ -268,7 +268,7 @@ ul.no li::before { content: "🚫"; }
 /* Minimal footer on every view except home (Bill, 2026-12-14): the full
    footer — disclaimer, data line, Save to Home Screen link — belongs to
    the main page; other pages keep only the version line. */
-.foot.minimal #foot-disclaimer, .foot.minimal #foot-data, .foot.minimal .foot-save-line { display: none; }
+.foot.minimal #foot-disclaimer, .foot.minimal #foot-data, .foot.minimal .foot-save-line, .foot.minimal .foot-about-line { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
@@ -557,7 +557,11 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
    Production has no banner — the strip is the topbar's cream. */
 #stage-banner {
   margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  /* v0.1.77 (G17): side insets too — in landscape the banner text used
+     to run under the notch while the topbar content cleared it. */
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
 }
 .topbar {
   padding-left: max(16px, env(safe-area-inset-left, 0px));

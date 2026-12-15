@@ -121,6 +121,25 @@ test("store picker discloses the location lookup before the tap", async ({ page 
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
+test("About view works before a state is picked (spec §8)", async ({ page, context }) => {
+  /* No seeded state: About must render, not bounce to the state picker.
+     G15 — the spec §8 disclosure home (who made it, not-official,
+     register final word, data provenance, analytics, on-device privacy). */
+  await context.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url.startsWith("http://127.0.0.1:8123") || url.startsWith("data:") || url.startsWith("blob:")) {
+      return route.continue();
+    }
+    return route.abort();
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto("/#/about");
+  await expect(page.locator("#view")).toContainText("About Covered Cart");
+  await expect(page.locator("#view")).toContainText("GoatCounter");
+  expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
+});
+
 test("a 7-8 digit scan gets an honest short-barcode message", async ({ page }) => {
   const errors = await boot(page); /* seeds IL — tier 1 */
   await page.goto("/#/check");

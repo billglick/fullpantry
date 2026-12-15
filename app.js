@@ -24,14 +24,10 @@ const STR = {
     items: "items",
     item: "item",
     pickState: "Pick your state",
-    stateNoteIL: "Illinois: barcode list — October 14, 2026",
-    stateNoteIN: "Indiana: food-list rules (no barcode list)",
-    stateNoteWI: "Wisconsin: food-list rules (no barcode list)",
     findingState: "Finding your state…",
     geoUnavailable: "We couldn't use your location. Pick your state below.",
     useLocation: "Use my location",
     stateLabel: "State",
-    useThisState: "Use this state",
     tierShort1: "barcode list",
     tierShort2: "food-list rules",
     searchStates: "Search states",
@@ -46,7 +42,6 @@ const STR = {
     similarNames: "Similar names in the list — these are different foods. Check carefully:",
     relatedCovered: "Similar foods you can buy:",
     yourStore: "Your store",
-    stateLabel: "State",
     storeLabel: "Store",
     anyStore: "Any store",
     pickStore: "Where are you shopping?",
@@ -59,18 +54,24 @@ const STR = {
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
     storeGeoDisclosure: "To look for nearby stores, we send your location to OpenStreetMap's community servers. We don't keep it.",
+    aboutLink: "About Covered Cart",
+    aboutTitle: "About Covered Cart",
+    aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
+    aboutRegister: "The store register is the final word. Covered Cart helps you check before you get to the line, but the store decides what it accepts.",
+    aboutData: "Food lists come from each state's official WIC documents. Every list shows its source and date.",
+    aboutAnalytics: "Covered Cart counts page visits with GoatCounter, a privacy-friendly counter: no cookies, nothing stored about you — just aggregate counts. Counting is turned off on the dev and test builds.",
+    aboutPrivacy: "No accounts. Card numbers and PINs are never asked for, stored, or sent. Your shopping list and your photos stay on this phone.",
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state}: the state's barcode list ({date}). It can say yes or no for a barcode.",
     dataTier2: "{state}: the state's food list ({date}). It gives rules to check foods. It does not list barcodes.",
-    dataTagLine: "Food data: {tag}",
+    dataUpdatedLine: "Food data updated: {date}",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
     stopScan: "Turn off the camera",
     scanUnsupported: "The camera can't scan on this phone. You can type the number below.",
     cameraProblem: "We could not use the camera. You can type the number below.",
-    orType: "…or type the number",
     codeLabel: "Barcode number (or the sticker number on fruits and veggies)",
     barcodeWord: "Barcode",
     codePlaceholder: "Type the numbers",
@@ -83,10 +84,8 @@ const STR = {
     registerFinal: "The store register is the final word.",
     noTitle: "Not in the {state} barcode list",
     noSub: "We could not find this number in the {state} barcode list ({date}). It may be new, or it may not be a WIC food.",
-    ilListsNote: "Illinois has two lists. This page uses the food list (February 2026). Barcode checks use the barcode list (October 14, 2026).",
     twoListsNote: "{state} has two lists. This page uses the food list ({foodDate}). Barcode checks use the barcode list ({aplDate}).",
     noBrowse: "See foods you can buy",
-    pluNote: "That number looks like the sticker number on fresh fruits or vegetables.",
     tier2Title: "No barcode list for {state} yet",
     tier2Sub: "{state} does not share a barcode list. We can still help. Tell us what kind of food it is:",
     selfCheckBadge: "Probably — check the rules",
@@ -115,9 +114,6 @@ const STR = {
     verdictCheck: "Probably — check the rules",
     verdictNo: "WIC doesn't pay for this one",
     disclaimer: "Covered Cart is a free helper. It is NOT part of WIC or any state program. The store register is the final word.",
-    dataIL: "Illinois list: October 14, 2026",
-    dataIN: "Indiana food list: Food Card v1.4 (2024)",
-    dataWI: "Wisconsin food list: Shopping Guide (April 2026)",
     home: "Home",
     sizeRule: "Size rule:",
     helpersTitle: "Buying Helpers",
@@ -136,11 +132,6 @@ const STR = {
     perEach: "Price is for each one",
     moneyPh: "Type the dollars",
     pricePh: "Type the price",
-    typeBoth: "Type your money and the price to see the answer.",
-    youCanBuyLb: "You can buy about {n} lb",
-    youCanBuyEach: "You can buy about {n} of them",
-    costLineLb: "1 lb costs {a} · 2 lb cost {b} · 3 lb cost {c}",
-    costLineEach: "1 costs {a} · 2 cost {b} · 3 cost {c}",
     cerealRuleLine: "{state}'s food list says you can get up to {n} oz of cereal total.",
     grainsIntro: "Your WIC list shows how many ounces of bread and grains you can get. Type that number here, then add the packages you pick.",
     grainsTargetQ: "Ounces on your WIC list",
@@ -306,14 +297,10 @@ const STR = {
     items: "productos",
     item: "producto",
     pickState: "Elija su estado",
-    stateNoteIL: "Illinois: lista de códigos de barras — 14 de octubre de 2026",
-    stateNoteIN: "Indiana: reglas de la lista de alimentos (sin lista de códigos)",
-    stateNoteWI: "Wisconsin: reglas de la lista de alimentos (sin lista de códigos)",
     findingState: "Buscando su estado…",
     geoUnavailable: "No pudimos usar su ubicación. Elija su estado abajo.",
     useLocation: "Usar mi ubicación",
     stateLabel: "Estado",
-    useThisState: "Usar este estado",
     tierShort1: "lista de códigos de barras",
     tierShort2: "reglas de la lista de alimentos",
     searchStates: "Buscar estados",
@@ -328,7 +315,6 @@ const STR = {
     similarNames: "Nombres parecidos en la lista — son alimentos diferentes. Revise bien:",
     relatedCovered: "Alimentos parecidos que sí puede comprar:",
     yourStore: "Su tienda",
-    stateLabel: "Estado",
     storeLabel: "Tienda",
     anyStore: "Cualquier tienda",
     pickStore: "¿Dónde hace sus compras?",
@@ -341,18 +327,24 @@ const STR = {
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
     storeGeoDisclosure: "Para buscar tiendas cercanas, enviamos su ubicación a los servidores comunitarios de OpenStreetMap. No la guardamos.",
+    aboutLink: "Acerca de Covered Cart",
+    aboutTitle: "Acerca de Covered Cart",
+    aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
+    aboutRegister: "La caja registradora de la tienda tiene la última palabra. Covered Cart le ayuda a revisar antes de llegar a la línea, pero la tienda decide qué acepta.",
+    aboutData: "Las listas de alimentos provienen de los documentos oficiales de WIC de cada estado. Cada lista muestra su fuente y su fecha.",
+    aboutAnalytics: "Covered Cart cuenta las visitas con GoatCounter, un contador respetuoso con la privacidad: sin cookies, sin guardar nada sobre usted — solo conteos agregados. El conteo está desactivado en las versiones de desarrollo y de prueba.",
+    aboutPrivacy: "Sin cuentas. Nunca se piden, se guardan ni se envían números de tarjeta ni PIN. Su lista de compras y sus fotos quedan en este teléfono.",
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
     dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
-    dataTagLine: "Datos de alimentos: {tag}",
+    dataUpdatedLine: "Datos de alimentos actualizados: {date}",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
     stopScan: "Apagar la cámara",
     scanUnsupported: "La cámara no puede escanear en este teléfono. Puede escribir el número abajo.",
     cameraProblem: "No pudimos usar la cámara. Puede escribir el número abajo.",
-    orType: "…o escriba el número",
     codeLabel: "Número del código de barras (o el número de la etiqueta de las frutas y verduras)",
     barcodeWord: "Código de barras",
     codePlaceholder: "Escriba los números",
@@ -365,10 +357,8 @@ const STR = {
     registerFinal: "La caja registradora de la tienda tiene la última palabra.",
     noTitle: "No está en la lista de códigos de barras de {state}",
     noSub: "No encontramos este número en la lista de códigos de barras de {state} ({date}). Puede ser nuevo, o puede que no sea un alimento de WIC.",
-    ilListsNote: "Illinois tiene dos listas. Esta página usa la lista de alimentos (febrero de 2026). La revisión de códigos usa la lista de códigos de barras (14 de octubre de 2026).",
     twoListsNote: "{state} tiene dos listas. Esta página usa la lista de alimentos ({foodDate}). La revisión de códigos usa la lista de códigos de barras ({aplDate}).",
     noBrowse: "Ver los alimentos que sí puede comprar",
-    pluNote: "Parece el número de la etiqueta pequeña de las frutas y verduras frescas.",
     tier2Title: "Todavía no hay lista de códigos para {state}",
     tier2Sub: "{state} no comparte una lista de códigos de barras. Aun así podemos ayudar. Díganos qué tipo de alimento es:",
     selfCheckBadge: "Probablemente — revise las reglas",
@@ -397,9 +387,6 @@ const STR = {
     verdictCheck: "Probablemente — revise las reglas",
     verdictNo: "Este no lo paga WIC",
     disclaimer: "Covered Cart es una ayuda gratuita. NO es parte de WIC ni de ningún programa estatal. La caja registradora de la tienda tiene la última palabra.",
-    dataIL: "Lista de Illinois: 14 de octubre de 2026",
-    dataIN: "Lista de Indiana: Food Card v1.4 (2024)",
-    dataWI: "Lista de Wisconsin: Shopping Guide (abril de 2026)",
     home: "Inicio",
     sizeRule: "Regla de tamaño:",
     helpersTitle: "Ayudas para comprar",
@@ -418,11 +405,6 @@ const STR = {
     perEach: "El precio es por cada uno",
     moneyPh: "Escriba los dólares",
     pricePh: "Escriba el precio",
-    typeBoth: "Escriba su dinero y el precio para ver la respuesta.",
-    youCanBuyLb: "Puede comprar como {n} lb",
-    youCanBuyEach: "Puede comprar como {n}",
-    costLineLb: "1 lb cuesta {a} · 2 lb cuestan {b} · 3 lb cuestan {c}",
-    costLineEach: "1 cuesta {a} · 2 cuestan {b} · 3 cuestan {c}",
     cerealRuleLine: "La lista de alimentos de {state} dice que puede llevar hasta {n} oz de cereal en total.",
     grainsIntro: "Su lista de WIC muestra cuántas onzas de pan y granos puede llevar. Escriba ese número aquí y luego agregue los paquetes que elija.",
     grainsTargetQ: "Onzas en su lista de WIC",
@@ -595,6 +577,7 @@ const DATA_SCHEMA_KNOWN = 1;
 let dataSource = "local";   // "remote" once the manifest is accepted
 let dataTag = null;         // manifest tag of the dataset in use (footer line)
 let dataManifestPacks = null; // accepted manifest's pack list (name → {rows, bytes}); warm-up validates names against it
+let dataManifestLabel = null; // optional human-readable label from a future data manifest (v0.1.77, G16)
 
 function dataUrl(path) {
   const rel = String(path).replace(/^data\//, "");
@@ -627,6 +610,7 @@ async function initData() {
       if (m && typeof m.schema === "number" && m.schema <= DATA_SCHEMA_KNOWN) {
         dataSource = "remote";
         dataTag = m.tag || null;
+        dataManifestLabel = (typeof m.label === "string" && m.label.trim()) ? m.label.trim() : null;
         dataManifestPacks = (m && typeof m.packs === "object" && m.packs) ? m.packs : null;
         try { store.set("dataManifest", { schema: m.schema, tag: dataTag }); } catch (e) { /* ignore */ }
         return;
@@ -928,7 +912,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.76";
+const APP_VERSION = "v0.1.77";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -947,6 +931,23 @@ function renderStageBanner() {
   b.dataset.stage = STAGE;
   b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev");
 }
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/* Human-readable label for a data tag (v0.1.77, G16). Prefers a manifest
+   "label" field when the data repo provides one; otherwise derives the
+   date from the tag's import date (tags are import-YYYY-MM-DD-name).
+   Manual month names — no Intl dependence in old webviews. */
+function dataLabelFor(tag) {
+  if (dataManifestLabel) return dataManifestLabel;
+  const m = String(tag).match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(tag); /* unexpected tag shape — stay honest */
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (isNaN(d.getTime())) return String(tag);
+  return lang === "es"
+    ? d.getDate() + " de " + MONTHS_ES[d.getMonth()] + " de " + d.getFullYear()
+    : MONTHS_EN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+
 function setChrome() {
   document.documentElement.lang = lang;
   renderStageBanner();
@@ -956,11 +957,16 @@ function setChrome() {
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
   document.getElementById("foot-save").textContent = "📲 " + t("saveLink");
+  const aboutLink = document.getElementById("foot-about");
+  if (aboutLink) aboutLink.textContent = t("aboutLink");
   const dataLine = stateCode && STATES[stateCode]
     ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
         { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
     : "";
-  const tagLine = dataTag ? t("dataTagLine", { tag: dataTag }) : "";
+  /* v0.1.77 (G16): end users get a human-readable date, not the raw
+     import tag ("import-2026-12-14-apl-cleanup"). A future manifest may
+     carry a label; until then, derive the date from the tag. */
+  const tagLine = dataTag ? t("dataUpdatedLine", { date: dataLabelFor(dataTag) }) : "";
   document.getElementById("foot-data").textContent =
     [dataLine, tagLine].filter(Boolean).join(" · ");
   const pillLabel = document.getElementById("list-shortcut-label");
@@ -991,6 +997,18 @@ async function loadApl(code) {
 function normalizeCode(raw) {
   const digits = String(raw || "").replace(/\D/g, "").replace(/^0+/, "");
   return digits || "0";
+}
+/* v0.1.77 (D8): join a pack's category and subcategory for display,
+   dropping empty parts — one NM entry carries an empty "||" category,
+   which rendered as a bare " • " separator on the verdict and in saved
+   list details. Truncated source labels (VA's 20-char column) are a
+   data-import issue, flagged for the next import; this only hides what
+   is empty. */
+function catLine(cat, sub) {
+  return [cat, sub]
+    .filter((p) => typeof p === "string" && p.trim().length > 0)
+    .map((p) => p.trim())
+    .join(" • ");
 }
 function lookupIL(pack, raw) {
   const hit = pack.codes[normalizeCode(raw)];
@@ -1053,7 +1071,7 @@ function route() {
   view.classList.toggle("layout-wide", wideLayout);
   document.getElementById("foot").classList.toggle("layout-wide", wideLayout);
   if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
-  if (!stateCode && parts[0] !== "state") return renderState(true);
+  if (!stateCode && parts[0] !== "state" && parts[0] !== "about") return renderState(true);
   if (parts.length === 0) return renderHome();
   if (parts[0] === "state") return renderState(false);
   /* States without barcode details (Tier 2) get no Check option at all
@@ -1066,6 +1084,8 @@ function route() {
   if (parts[0] === "register") return renderRegister();
   if (parts[0] === "declined") return renderDeclined(parts[1] === "show");
   if (parts[0] === "save") return renderSave();
+  /* v0.1.77 (G15): About works with or without a state selected. */
+  if (parts[0] === "about") return renderAbout();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -1441,7 +1461,7 @@ async function runILCheck(raw) {
         <span class="vtitle">${esc(t("yesTitle"))}</span>
         <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
         ${isStoreBrand(hit.description) ? `<p style="margin:4px 0">⭐ ${esc(t("storeBrandTag", { store: currentStore().name }))}</p>` : ""}
-        <p style="margin:4px 0">${esc(lang === "es" ? hit.categoryEs : hit.category)} • ${esc(lang === "es" ? hit.subcategoryEs : hit.subcategory)}</p>
+        <p style="margin:4px 0">${esc(catLine(lang === "es" ? hit.categoryEs : hit.category, lang === "es" ? hit.subcategoryEs : hit.subcategory))}</p>
         ${hit.sizeRule ? `<p class="size-rule" style="margin:4px 0">📏 ${esc(t("sizeRule"))} ${esc(hit.sizeRule)}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
@@ -1449,7 +1469,7 @@ async function runILCheck(raw) {
       <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
-      addToList({ name: hit.description, detail: (lang === "es" ? hit.categoryEs : hit.category) + " • " + (lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
+      addToList({ name: hit.description, detail: catLine(lang === "es" ? hit.categoryEs : hit.category, lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
       e.target.textContent = t("added");
     });
     return;
@@ -2099,7 +2119,9 @@ function wireOunces(p, kind) {
     }
     let line;
     if (sum > target) line = `<p class="helper-big over">${esc(t("ozOver", { n: fmtOz(sum - target), total: fmtOz(target) }))}</p>`;
-    else if (sum === target && sum > 0) line = `<p class="helper-big">${esc(t("ozExact", { total: fmtOz(target) }))}</p>`;
+    /* float-safe equality (v0.1.77, G17): 0.1 + 0.2 !== 0.3 exactly, so
+       a strict === showed "0 oz left" where the shopper meant "exact". */
+    else if (Math.abs(sum - target) < 0.005 && sum > 0) line = `<p class="helper-big">${esc(t("ozExact", { total: fmtOz(target) }))}</p>`;
     else line = `<p class="helper-big">${esc(t("ozLeft", { n: fmtOz(target - sum) }))}</p>`;
     out.innerHTML = `<p class="big" style="margin-bottom:2px">${esc(t("totalSoFar", { n: fmtOz(sum) }))}</p>` + line;
   }
@@ -3065,8 +3087,11 @@ function showClearAsk() {
    Cart like an app. Android/Chrome get a real install button through
    beforeinstallprompt; iOS Safari (no prompt API) gets three pictured
    steps. The card never appears when the app is already installed, and
-   dismissing it once (✕) is remembered in the settings cookie — it never
-   nags again. The footer link reopens the same instructions any time. */
+   dismissing it once (✕) is remembered on this phone (settings cookie
+   plus the localStorage mirror) when the browser keeps site data —
+   private browsing forgets it, and the card may come back. (v0.1.77,
+   D2: the old "never nags again" promise overstated what storage can
+   guarantee.) The footer link reopens the same instructions any time. */
 let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -3103,7 +3128,7 @@ function isAndroidDevice() {
 function saveCardShouldShow() {
   if (isStandalone()) return false;      // already running installed
   if (prefs.installed) return false;     // installed earlier
-  if (prefs.saveDismissed) return false; // ✕ tapped once — never nag again
+  if (prefs.saveDismissed) return false; // ✕ tapped once — remembered on this phone (private browsing forgets)
   return true;
 }
 
@@ -3207,6 +3232,26 @@ function wireSaveCard() {
 
 /* The footer link lands here — the same instructions, any time, even
    after the home card was dismissed. */
+/* About view (v0.1.77, G15 / spec §8): who made it, the not-official and
+   register-final-word statements, data provenance, the analytics
+   disclosure, and the on-device privacy promises. Works with or without
+   a state selected (route() exempts it from the state check). */
+function renderAbout() {
+  const st = stateCode && STATES[stateCode] ? STATES[stateCode] : null;
+  const dataLine = st
+    ? " " + t(st.tier === 1 ? "dataTier1" : "dataTier2", { state: st.name, date: st.sourceDate })
+    : "";
+  view.innerHTML = `
+    <h1>${esc(t("aboutTitle"))}</h1>
+    <div class="card"><p style="margin:0">${esc(t("aboutMade"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutRegister"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutData") + dataLine)}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutAnalytics"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutPrivacy"))}</p></div>
+    <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
+  focusTitle();
+}
+
 function renderSave() {
   const already = isStandalone() || prefs.installed;
   view.innerHTML = `
