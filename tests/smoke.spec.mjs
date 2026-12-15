@@ -111,6 +111,28 @@ test("boot warms the saved state's packs in the background", async ({ page }) =>
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
+test("auto state detection covers every jurisdiction (Georgia sample)", async ({ page, context }) => {
+  /* No seeded state: with no state selected, any route renders the
+     first-run picker, which auto-detects from geolocation. Playwright mocks
+     geolocation; Atlanta → Georgia. External requests stay blocked
+     (hermetic), and detection is fully on-device. */
+  await context.grantPermissions(["geolocation"], { origin: "http://127.0.0.1:8123" });
+  await context.setGeolocation({ latitude: 33.749, longitude: -84.388 });
+  await context.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url.startsWith("http://127.0.0.1:8123") || url.startsWith("data:") || url.startsWith("blob:")) {
+      return route.continue();
+    }
+    return route.abort();
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto("/");
+  /* First run auto-detects Georgia and lands on the home screen. */
+  await expect(page.locator("#view")).toContainText("Georgia", { timeout: 15000 });
+  expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
+});
+
 test("picking a state warms that state's packs", async ({ page }) => {
   const errors = await boot(page);
   await page.goto("/#/state");

@@ -145,6 +145,27 @@ gate("states-integrity", () => {
   return `${states.length} states (${[...codes].length} unique), ${aplOnDisk.size} APL packs, fallback {${fb.join(",")}}`;
 });
 
+/* 7b. State-detection coverage — every jurisdiction in states.json has at
+       least one detection box in app.js (and no box for a state that
+       doesn't exist), and every box is well-formed. Big-border metros
+       (NYC, Philadelphia, St. Louis, El Paso) legitimately carry two boxes. */
+gate("state-boxes-coverage", () => {
+  const m = appJs.match(/const STATE_BOXES = (\[[\s\S]*?\]);/);
+  assert(m, "STATE_BOXES not found in app.js");
+  const boxes = eval(m[1]); /* our own source file — an array literal */
+  const codes = new Set(readJson("data/states.json").map((s) => s.code));
+  const seen = new Set();
+  for (const b of boxes) {
+    assert(/^[A-Z]{2}$/.test(b.code), `bad box code: ${b.code}`);
+    assert(b.minLat < b.maxLat && b.minLng < b.maxLng, `${b.code}: inverted box`);
+    assert(codes.has(b.code), `detection box for unknown state: ${b.code}`);
+    seen.add(b.code);
+  }
+  const missing = [...codes].filter((c) => !seen.has(c));
+  assert(missing.length === 0, `no detection box for: ${missing.join(", ")}`);
+  return `${boxes.length} boxes cover all ${codes.size} jurisdictions`;
+});
+
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
       screenshots exist. */
 gate("manifest-integrity", () => {
