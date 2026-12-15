@@ -70,15 +70,66 @@ function isDataCache(k) {
   return base === "coveredcart-data" || base.startsWith("coveredcart-data-");
 }
 
+/* Responses served from a PREVIOUS edition's cache (the mid-refresh
+   fallback below) carry this header, so app.js can tell them apart
+   from the current edition — the offline-ready notice must only speak
+   for packs that are actually in the current tag's cache (v0.1.79). */
+const PREV_EDITION_HEADER = "x-cc-prev-edition";
+
+/* Does this cache demonstrably hold an edition's core files? The core
+   is the bootstrap trio every edition needs before it can stand on
+   its own (DATA_CORE). */
+async function dataCorePresent(cache) {
+  for (const u of DATA_CORE) {
+    if (!(await cache.match(u, { ignoreSearch: true }))) return false;
+  }
+  return true;
+}
+
+/* Stale-edition cleanup, DEFERRED (v0.1.79): a previous edition's data
+   cache is deleted only once the current-tag cache holds the new
+   edition's core. Deleting at name-resolution time (the pre-v0.1.79
+   behavior) stranded shoppers who lost signal mid-refresh: the new
+   edition half-downloaded, the old edition already gone. Until the
+   new core lands, at most the current and previous editions coexist;
+   once it lands, the next resolution cleans the old one up. */
+async function cleanupStaleDataCaches(name, keys) {
+  const others = keys.filter((k) => isDataCache(k) && k !== name);
+  if (!others.length) return;
+  const cache = await caches.open(name);
+  if (await dataCorePresent(cache)) {
+    await Promise.all(others.map((k) => caches.delete(k)));
+  }
+}
+
+/* Previous-edition fallback (v0.1.79): on a miss in the resolved cache
+   where the network also fails, serve the same request from the most
+   recent OTHER data cache for this stage, marked with
+   PREV_EDITION_HEADER. New-edition packs serve where they have
+   landed; not-yet-landed packs serve the previous edition's copy
+   instead of failing — that is what makes a mid-refresh disconnect
+   safe. Returns null when no other edition holds the request. */
+async function prevEditionMatch(req, currentName) {
+  const keys = (await caches.keys()).filter((k) => isDataCache(k) && k !== currentName);
+  if (!keys.length) return null;
+  const prev = await caches.open(keys[keys.length - 1]); /* most recent other edition */
+  const hit = await prev.match(req, { ignoreSearch: true });
+  if (!hit) return null;
+  const headers = new Headers(hit.headers);
+  headers.set(PREV_EDITION_HEADER, "1");
+  return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers });
+}
+
 /* Resolve the data cache name, memoized for this worker's lifetime.
    Online, the manifest's current tag wins, so a new dataset gets a
-   fresh cache and any other data cache is stale and removed. When the
-   tag cannot be resolved (offline, or the data site stalls), fall back
-   to a data cache that already exists on the device — after a worker
-   restart that is where the packs warmed before the restart live
-   (caches.keys() returns names in creation order, so the last match is
-   the most recent install's cache) — and only then to the stable
-   name. */
+   fresh cache; older editions are cleaned up only once the new
+   edition's core has landed (cleanupStaleDataCaches — never eagerly
+   at resolution). When the tag cannot be resolved (offline, or the
+   data site stalls), fall back to a data cache that already exists on
+   the device — after a worker restart that is where the packs warmed
+   before the restart live (caches.keys() returns names in creation
+   order, so the last match is the most recent install's cache) — and
+   only then to the stable name. */
 function dataCacheName() {
   if (!dataCachePromise) {
     dataCachePromise = (async () => {
@@ -99,9 +150,7 @@ function dataCacheName() {
       const keys = await caches.keys();
       if (tag) {
         const name = "coveredcart-data-" + tag + (STAGE ? "-" + STAGE : "");
-        /* The dataset identity is known: any other data cache is stale. */
-        await Promise.all(keys.filter((k) => isDataCache(k) && k !== name)
-                              .map((k) => caches.delete(k)));
+        await cleanupStaleDataCaches(name, keys);
         return name;
       }
       const existing = keys.filter(isDataCache);
@@ -134,8 +183,12 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const dataName = await dataCacheName();
       const keys = await caches.keys();
+      /* Data caches are NOT swept here: a previous edition must
+         survive activation until the new edition's core has landed
+         (cleanupStaleDataCaches owns their lifetime, v0.1.79). Only
+         shell and legacy caches are removed at activate. */
       await Promise.all(
-        keys.filter((k) => ownCache(k) && k !== CACHE && k !== dataName)
+        keys.filter((k) => ownCache(k) && k !== CACHE && k !== dataName && !isDataCache(k))
             .map((k) => caches.delete(k)));
       await self.clients.claim();
     })()
@@ -177,18 +230,39 @@ self.addEventListener("fetch", (event) => {
   const isData = url.origin === self.location.origin && url.pathname.split("/").includes("data");
   if (isData) {
     event.respondWith(
-      dataCacheName().then((name) => caches.open(name)).then((cache) =>
-        cache.match(req, { ignoreSearch: true }).then((hit) => {
-          const refresh = fetch(req).then((res) => {
+      dataCacheName().then((name) => caches.open(name).then((cache) =>
+        cache.match(req, { ignoreSearch: true }).then(async (hit) => {
+          if (hit) {
+            const refresh = fetch(req).then((res) => {
+              if (res.ok) {
+                const copy = res.clone();
+                cache.put(req, copy);
+              }
+              return res;
+            }).catch(() => hit);
+            return hit || refresh;
+          }
+          /* Miss in the current edition: network first, and if the
+             network fails (or answers an error) fall back to the
+             previous edition's copy before giving up — the mid-refresh
+             disconnect case (v0.1.79). A pack that lands goes into the
+             current cache, so the new edition fills in pack by pack. */
+          try {
+            const res = await fetch(req);
             if (res.ok) {
               const copy = res.clone();
-              cache.put(req, copy);
+              await cache.put(req, copy);
+              return res;
             }
-            return res;
-          }).catch(() => hit);
-          return hit || refresh;
+            const prev = await prevEditionMatch(req, name);
+            return prev || res;
+          } catch (e) {
+            const prev = await prevEditionMatch(req, name);
+            if (prev) return prev;
+            throw e;
+          }
         })
-      )
+      ))
     );
     return;
   }

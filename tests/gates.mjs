@@ -148,8 +148,54 @@ gate("sw-data-cache-resolution", () => {
   return "fetch path resolves the data cache via caches.keys() discovery";
 });
 
+/* 5c. SW mid-refresh safety (v0.1.79) — a dataset refresh must never
+       strand a shopper who loses signal halfway:
+       (a) NO EARLY DELETE: resolving the new tag's cache name must not
+           delete the previous edition. Deletion lives only in
+           cleanupStaleDataCaches, gated on the new edition's core
+           (DATA_CORE) demonstrably being cached, and the activate
+           sweep must leave data caches alone.
+       (b) PREVIOUS-EDITION FALLBACK: on a miss in the current cache
+           with the network failing, the data fetch branch must serve
+           the previous edition's copy, marked x-cc-prev-edition —
+           and app.js warmStatePacks must refuse to count a marked
+           response toward the offline-ready notice. */
+gate("sw-mid-refresh-safety", () => {
+  const resolverIdx = swJs.indexOf("function dataCacheName(");
+  const installIdx = swJs.indexOf('addEventListener("install"');
+  assert(resolverIdx > -1 && installIdx > resolverIdx, "resolver/install not found in sw.js");
+  assert(!swJs.slice(resolverIdx, installIdx).includes("caches.delete"),
+    "dataCacheName() deletes caches at resolution time — the previous edition must survive until the new core lands");
+  const cleanupIdx = swJs.indexOf("function cleanupStaleDataCaches(");
+  assert(cleanupIdx > -1, "no cleanupStaleDataCaches() in sw.js — stale editions would accumulate forever");
+  const cleanupBody = swJs.slice(cleanupIdx, resolverIdx);
+  assert(cleanupBody.indexOf("dataCorePresent") > -1 &&
+         cleanupBody.indexOf("dataCorePresent") < cleanupBody.indexOf("caches.delete"),
+    "cleanupStaleDataCaches() must check dataCorePresent() before any caches.delete");
+  assert(swJs.includes("function dataCorePresent("), "no dataCorePresent() core check in sw.js");
+  const activateIdx = swJs.indexOf('addEventListener("activate"');
+  const fetchIdx = swJs.indexOf('addEventListener("fetch"');
+  assert(activateIdx > -1 && fetchIdx > activateIdx, "activate/fetch handlers not found in sw.js");
+  assert(swJs.slice(activateIdx, fetchIdx).includes("!isDataCache"),
+    "activate sweep does not spare data caches — it would delete the previous edition mid-refresh");
+  assert(swJs.includes("function prevEditionMatch("), "no prevEditionMatch() previous-edition fallback in sw.js");
+  assert(swJs.includes('"x-cc-prev-edition"'), "previous-edition responses are not marked with the x-cc-prev-edition header");
+  assert(swJs.slice(fetchIdx).includes("prevEditionMatch"),
+    "data fetch branch never falls back to the previous edition");
+  const warmIdx = appJs.indexOf("function warmStatePacks(");
+  assert(warmIdx > -1, "warmStatePacks() not found in app.js");
+  assert(appJs.slice(warmIdx, warmIdx + 2200).includes("x-cc-prev-edition"),
+    "warmStatePacks() does not refuse previous-edition responses — the offline-ready notice could claim the new edition before it lands");
+  return "no early delete; previous edition serves (marked) until the new core lands";
+});
+
 /* 6. Version consistency — the promotion rule: APP_VERSION and the SW cache
-      name carry the same version string, and version.json matches both. */
+      name carry the same version string, and version.json matches both.
+      The tests package carries the same version too (Bill, 2026-12-15:
+      the repo must not carry a competing number — the scaffold's 1.0.0
+      in tests/package.json and its lockfile drifted from the app), so
+      every bump updates package.json and both lockfile spots, or CI
+      fails here. npm versions carry no leading "v". */
 gate("version-consistency", () => {
   const av = appJs.match(/const APP_VERSION = "([^"]+)"/);
   assert(av, "APP_VERSION not found in app.js");
@@ -157,7 +203,14 @@ gate("version-consistency", () => {
   assert(cache, "CACHE not found in sw.js");
   assert(av[1] === version, `APP_VERSION ${av[1]} != version.json ${version}`);
   assert(cache[1] === "coveredcart-" + version, `sw.js CACHE "${cache[1]}" != coveredcart-${version}`);
-  return `${version} everywhere`;
+  const bare = version.replace(/^v/, "");
+  const pkg = readJson("tests/package.json");
+  assert(pkg.version === bare, `tests/package.json version ${pkg.version} != app version ${bare}`);
+  const lock = readJson("tests/package-lock.json");
+  assert(lock.version === bare, `tests/package-lock.json version ${lock.version} != app version ${bare}`);
+  assert(lock.packages && lock.packages[""] && lock.packages[""].version === bare,
+    `tests/package-lock.json packages."" version ${lock.packages && lock.packages[""] && lock.packages[""].version} != app version ${bare}`);
+  return `${version} everywhere (tests package ${bare})`;
 });
 
 /* 7. State index integrity — states.json refs, tiers, APL pack coverage,
