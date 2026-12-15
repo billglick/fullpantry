@@ -2200,7 +2200,7 @@ const WIC_CLINICS = {
   IA: "https://hhs.iowa.gov/assistance-programs/food-assistance/wic-Iowa",
   WI: "https://www.dhs.wisconsin.gov/wic/agencies.htm",
   KY: "https://chfs.ky.gov/agencies/dph/dmch/nsb/Pages/wic.aspx",
-  MO: "https://health.mo.gov/living/wic/clinic-locator",
+  MO: "https://health.mo.gov/families/women-infants-children-wic",
   KS: "https://www.kdhe.ks.gov/wic/apply",
   NE: "https://dhhs.ne.gov/Pages/WIC.aspx",
   SD: "https://www.sd.gov/wic",
@@ -2222,7 +2222,7 @@ const WIC_CLINICS = {
   ME: "https://maine.gov/WIC",
   MD: "https://health.maryland.gov/phpa/wic/Pages/wic-apply.aspx",
   MA: "https://www.mass.gov/info-details/check-eligibility-for-wic",
-  MS: "https://healthyms.com/page/41,25323,128.html",
+  MS: "https://www.msdh.ms.gov/wic",
   MT: "https://dphhs.mt.gov/ecfsd/WIC/Eligibility",
   NH: "https://www.dhhs.nh.gov/programs-services/population-health/women-infant-children-nutrition-program",
   NJ: "https://www.nj.gov/health/fhs/wic/",
@@ -2788,7 +2788,10 @@ function updateListBadge() {
   const n = listTotalQty();
   badge.hidden = n === 0;
   badge.textContent = n > 99 ? "99+" : String(n);
-  btn.setAttribute("aria-label", t("myList") + (n > 0
+  /* WCAG 2.5.3 (Label in Name): the accessible name must contain the
+     visible pill text — so start from the pill's own string and append
+     the count, rather than the longer "My Shopping List" title. */
+  btn.setAttribute("aria-label", t("myListShort") + (n > 0
     ? " — " + n + " " + (n === 1 ? t("item") : t("items")) + " " + t("inYourList") : ""));
 }
 function verdictBadge(v) {
