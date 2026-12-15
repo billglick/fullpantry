@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "change/**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * *"   # nightly, off the hour
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static-gates:
+    name: Static gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run static gates
+        run: node tests/gates.mjs
+
+  browser-smoke:
+    name: Browser smoke + accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Install test dependencies
+        working-directory: tests
+        run: npm ci
+      - name: Install Chromium
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: Run smoke + a11y specs
+        working-directory: tests
+        run: npx playwright test
+
+  data-sync-report:
+    name: Data repo sync report (informational)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone canonical data repo
+        run: git clone --depth 1 https://github.com/coveredcart/data.git /tmp/data-repo
+      - name: Compare in-repo fallback against canonical
+        run: |
+          {
+            echo "## Data repo sync report"
+            echo ""
+            echo "Compiling the dev repo's in-repo \`data/\` fallback against"
+            echo "\`CoveredCart/data\` (canonical, served at coveredcart.com/data/)."
+            echo ""
+            echo "| Pack | Status |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          missing=0; drift=0; ok=0
+          for f in data/states.json data/stores.json data/browse-*.json data/apl-*.json; do
+            name=$(basename "$f")
+            if [ ! -f "/tmp/data-repo/$name" ]; then
+              echo "::warning::canonical repo has no $name (unexpected pack set?)"
+              echo "| $name | canonical missing |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if [ ! -f "$f" ]; then
+              echo "::error::fallback missing canonical pack $name"
+              echo "| $name | **FALLBACK MISSING** |" >> "$GITHUB_STEP_SUMMARY"
+              missing=$((missing+1))
+              continue
+            fi
+            if cmp -s "$f" "/tmp/data-repo/$name"; then
+              ok=$((ok+1))
+            else
+              echo "::warning::drift: $name differs from canonical (sync at next wave?)"
+              echo "| $name | drift |" >> "$GITHUB_STEP_SUMMARY"
+              drift=$((drift+1))
+            fi
+          done
+          {
+            echo ""
+            echo "$ok identical, $drift drifted, $missing missing."
+            echo ""
+            echo "Informational for now: fallback sync is deliberate at wave boundaries"
+            echo "(see dev commit history). Flip this job to blocking once the sync"
+            echo "cadence stabilizes."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "identical=$ok drift=$drift missing=$missing"
+          [ "$missing" -eq 0 ] || exit 1
