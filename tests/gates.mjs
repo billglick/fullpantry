@@ -45,6 +45,17 @@ gate("js-syntax", () => {
   return `${files.length} files parse`;
 });
 
+/* 1b. Old-browser parse safety — no regex lookbehind or named-group
+       literals in the shipped JS. Lookbehind requires Safari 16.4+; an
+       unsupported literal is an early SyntaxError that stops the whole
+       file from parsing (the v0.1.74-era G1 incident class). */
+gate("no-lookbehind-regex", () => {
+  for (const f of ["app.js", "sw.js", "gate.js"]) {
+    assert(!readFileSync(f, "utf8").includes("(?<"), `${f}: lookbehind/named-group regex literal — Safari < 16.4 won't parse it`);
+  }
+  return "clean";
+});
+
 /* 2. JSON validity — every data pack plus the manifest and version file. */
 gate("json-validity", () => {
   let n = 0;

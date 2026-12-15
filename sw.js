@@ -16,7 +16,7 @@ const STAGE = (() => {
 })();
 /* App shell cache — version-keyed; the promotion rule keeps this string in
    step with APP_VERSION in app.js and version.json. */
-const CACHE = "coveredcart-v0.1.74" + (STAGE ? "-" + STAGE : "");
+const CACHE = "coveredcart-v0.1.75" + (STAGE ? "-" + STAGE : "");
 /* Data cache — keyed by the data manifest's tag (resolved at install,
    best-effort); falls back to the stable name when the data site is
    unreachable. Survives app version bumps; replaced only when the dataset
@@ -115,12 +115,14 @@ self.addEventListener("fetch", (event) => {
        to phones long after fixes were live (Bill, 2026-12-12). */
     event.respondWith(
       fetch(req, { cache: "no-cache" }).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
+        /* An origin error page must not masquerade as the app: throw so
+           the offline cache answers instead (v0.1.75, adjudicated G7). */
+        if (!res.ok) throw new Error("shell " + res.status);
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy));
         return res;
-      }).catch(() => caches.match(req, { ignoreSearch: true }))
+      }).catch(() => caches.match(req, { ignoreSearch: true })
+        .then((hit) => hit || Response.error()))
     );
     return;
   }

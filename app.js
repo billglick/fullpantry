@@ -25,6 +25,7 @@ const STR = {
     stateNoteIN: "Indiana: food-list rules (no barcode list)",
     stateNoteWI: "Wisconsin: food-list rules (no barcode list)",
     findingState: "Finding your state…",
+    geoUnavailable: "We couldn't use your location. Pick your state below.",
     useLocation: "Use my location",
     stateLabel: "State",
     useThisState: "Use this state",
@@ -215,6 +216,8 @@ const STR = {
     youTyped: "You typed: {code}",
     codeLengthTitle: "Check the numbers",
     codeLengthNote: "That number has {n} digits. Barcodes have 12 or 13 digits. One number may be wrong. Check the package and try again.",
+    codeShortTitle: "We couldn't match this barcode",
+    codeShortNote: "Some packages print a shorter code, and we can't read those yet. Try the full number on the package, or find the food by name.",
     closeNumbersTitle: "Foods with numbers close to this one are on the list:",
     closeNumbersSub: "The same food in a different size may count. Tap one to check it.",
     couldntBuyBtn: "Save a food the register said no to",
@@ -303,6 +306,7 @@ const STR = {
     stateNoteIN: "Indiana: reglas de la lista de alimentos (sin lista de códigos)",
     stateNoteWI: "Wisconsin: reglas de la lista de alimentos (sin lista de códigos)",
     findingState: "Buscando su estado…",
+    geoUnavailable: "No pudimos usar su ubicación. Elija su estado abajo.",
     useLocation: "Usar mi ubicación",
     stateLabel: "Estado",
     useThisState: "Usar este estado",
@@ -493,6 +497,8 @@ const STR = {
     youTyped: "Usted escribió: {code}",
     codeLengthTitle: "Revise los números",
     codeLengthNote: "Ese número tiene {n} dígitos. Los códigos de barras tienen 12 o 13 dígitos. Puede que un número esté mal escrito. Revise el paquete e inténtelo de nuevo.",
+    codeShortTitle: "No pudimos emparejar este código",
+    codeShortNote: "Algunos paquetes imprimen un código más corto, y todavía no sabemos leerlos. Pruebe con el número completo del paquete, o busque el alimento por nombre.",
     closeNumbersTitle: "Alimentos con números parecidos a este que sí están en la lista:",
     closeNumbersSub: "El mismo alimento en otro tamaño puede contar. Toque uno para revisarlo.",
     couldntBuyBtn: "Guardar un alimento que la caja no aceptó",
@@ -599,7 +605,18 @@ async function initData() {
   let saved = null;
   try { saved = store.get("dataManifest", null); } catch (e) { /* ignore */ }
   try {
-    const res = await fetch(DATA_BASE + "manifest.json", { cache: "no-cache" });
+    /* Timeout so a black-holed connection (captive portal) can't blank
+       first paint indefinitely (v0.1.75; the SW's install-time manifest
+       fetch already does this). AbortController, not AbortSignal.timeout:
+       the audience includes older browsers (spec §3). */
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    let res;
+    try {
+      res = await fetch(DATA_BASE + "manifest.json", { cache: "no-cache", signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
     if (res.ok) {
       const m = await res.json();
       if (m && typeof m.schema === "number" && m.schema <= DATA_SCHEMA_KNOWN) {
@@ -619,18 +636,41 @@ async function initData() {
 }
 
 /* Fetch one pack as JSON from the chosen source. If the remote fetch
-   fails, retry against the in-repo copy before giving up. */
-async function fetchPackJson(path) {
+   fails OR the pack fails its shape check, retry against the in-repo
+   copy before giving up (v0.1.75: a botched-but-valid-JSON publish used
+   to throw deep inside a renderer and wedge the view on "Looking it
+   up…", and the service worker then cached the broken pack). */
+async function fetchPackJson(path, validate) {
   const rel = String(path).replace(/^data\//, "");
+  async function from(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("pack " + rel + " " + res.status);
+    const pack = await res.json();
+    if (validate) validate(pack, rel);
+    return pack;
+  }
   try {
-    const res = await fetch(dataUrl(rel));
-    if (res.ok) return await res.json();
-    throw new Error("pack " + rel + " " + res.status);
+    return await from(dataUrl(rel));
   } catch (e) {
     if (dataSource !== "remote") throw e;
-    const res = await fetch("data/" + rel);
-    if (!res.ok) throw e;
-    return await res.json();
+    return await from("data/" + rel);
+  }
+}
+
+/* Pack shape guards (adjudicated fixes G6/D5): minimal structural checks
+   per pack type, so a wrong-shaped pack falls back to the in-repo copy
+   instead of crashing a renderer. */
+function validateBrowsePack(p, rel) {
+  if (!p || !Array.isArray(p.groups) || !p.groups.length ||
+      !p.groups.every((g) => g && typeof g.name === "string" && Array.isArray(g.items))) {
+    throw new Error("browse pack shape: " + rel);
+  }
+}
+function validateAplPack(p, rel) {
+  if (!p || !Array.isArray(p.cats) || !Array.isArray(p.catsEs) ||
+      p.catsEs.length !== p.cats.length || !p.codes || typeof p.codes !== "object" ||
+      typeof p.stateCode !== "string") {
+    throw new Error("APL pack shape: " + rel);
   }
 }
 
@@ -662,6 +702,12 @@ async function loadStates() {
   try {
     const list = await fetchPackJson("states.json");
     if (!Array.isArray(list)) return;
+    /* v0.1.75: validate the entries, not just the array — a malformed
+       entry used to produce a broken picker row (same family as the pack
+       shape guards; loadStores already works this way). */
+    const okState = (s) => s && typeof s.code === "string" && /^[A-Z]{2}$/.test(s.code) &&
+      typeof s.name === "string" && (s.tier === 1 || s.tier === 2) && typeof s.browseFile === "string";
+    if (!list.every(okState)) return;
     const map = {};
     list.forEach((s) => { map[s.code] = { name: s.name, tier: s.tier, browseFile: s.browseFile, sourceNote: s.sourceNote, sourceDate: s.sourceDate, aplDate: s.aplDate }; });
     if (Object.keys(map).length) STATES = map;
@@ -825,8 +871,9 @@ function loadPrefs() {
 const prefs = loadPrefs();
 function savePrefs() {
   try {
+    /* Secure, like gate.js's cookie — the site is HTTPS-only (v0.1.75). */
     document.cookie = PREFS_COOKIE + "=" + encodeURIComponent(JSON.stringify(prefs)) +
-      "; max-age=15552000; path=/; SameSite=Lax";
+      "; max-age=15552000; path=/; SameSite=Lax; Secure";
   } catch (e) { /* cookies blocked — the localStorage mirror below still saves */ }
   try {
     for (const k of Object.keys(prefs)) localStorage.setItem(LS_PREFIX + k, JSON.stringify(prefs[k]));
@@ -876,7 +923,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.74";
+const APP_VERSION = "v0.1.75";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -925,13 +972,14 @@ document.getElementById("foot-save").addEventListener("click", () => {
 /* ------------------------------------------------------------- data */
 async function loadBrowse(code) {
   if (dataCache[code]) return dataCache[code];
-  dataCache[code] = await fetchPackJson(STATES[code].browseFile);
+  dataCache[code] = await fetchPackJson(STATES[code].browseFile, validateBrowsePack);
   return dataCache[code];
 }
 async function loadApl(code) {
   code = code || stateCode;
   if (aplPacks[code]) return aplPacks[code];
-  aplPacks[code] = await fetchPackJson("apl-" + code.toLowerCase() + ".json");
+  aplPacks[code] = await fetchPackJson("apl-" + code.toLowerCase() + ".json",
+    (p, rel) => { validateAplPack(p, rel); if (p.stateCode !== code) throw new Error("APL state mismatch: " + rel); });
   return aplPacks[code];
 }
 /* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
@@ -1081,7 +1129,7 @@ function renderStore() {
     .concat(STORES
       .filter((s) => storeAppliesTo(s, stateCode))
       .sort((a, b) => a.name.localeCompare(b.name, lang))
-      .map((s) => `<button type="button" class="state-row" data-store="${s.id}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
+      .map((s) => `<button type="button" class="state-row" data-store="${esc(s.id)}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
       <span class="state-name">${esc(s.name)}</span>
       ${s.id === storeId ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
     </button>`)).join("");
@@ -1188,7 +1236,7 @@ async function suggestStoreFromLocation() {
   note.textContent = "";
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
     const s = STORES.find((x) => x.id === m.id);
-    return `<button type="button" class="btn btn-primary" data-suggest="${m.id}">
+    return `<button type="button" class="btn btn-primary" data-suggest="${esc(m.id)}">
       <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.name)}<span class="sub">${esc(m.name)} · ${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
   }).join("");
   box.querySelectorAll("[data-suggest]").forEach((b) =>
@@ -1206,7 +1254,7 @@ function renderState(firstRun) {
   const rows = codes.map((code) => {
     const st = STATES[code];
     const cur = code === stateCode;
-    return `<button type="button" class="state-row" data-code="${code}"${cur ? " aria-current=\"true\"" : ""}>
+    return `<button type="button" class="state-row" data-code="${esc(code)}"${cur ? " aria-current=\"true\"" : ""}>
       <span class="state-name">${esc(st.name)}</span>
       <span class="badge ${st.tier === 1 ? "badge-t1" : "badge-t2"}">${esc(t(st.tier === 1 ? "tierShort1" : "tierShort2"))}</span>
       ${cur ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
@@ -1260,7 +1308,9 @@ function pickState(code, wasDetected) {
 
 function detectState(manual) {
   const note = document.getElementById("geo-note");
-  if (!("geolocation" in navigator)) { if (note && manual) note.textContent = t("cameraProblem"); return; }
+  /* v0.1.75: this is the state picker, not the scanner — it gets its own
+     string instead of the camera error (adjudicated fix G9). */
+  if (!("geolocation" in navigator)) { if (note && manual) note.textContent = t("geoUnavailable"); return; }
   if (note) note.textContent = t("findingState");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -1410,6 +1460,20 @@ async function runILCheck(raw) {
         <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))}</p>
       </div>
       <a class="btn btn-primary" href="#/helper/produce">${esc(t("produceHelperBtn"))}</a>
+      <a class="btn btn-small" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
+    return;
+  }
+  /* v0.1.75: 7-8 digit codes are real barcodes (UPC-E, EAN-8) — the
+     scanner reads them — but this build cannot expand or match them.
+     Say that honestly instead of implying a typo (adjudicated fix G5). */
+  if (digits.length >= 7 && digits.length <= 8) {
+    out.innerHTML = `
+      <div class="verdict verdict-check">
+        <span class="vicon" aria-hidden="true">⚠️</span>
+        <span class="vtitle">${esc(t("codeShortTitle"))}</span>
+        <p style="margin:4px 0">${esc(t("codeShortNote"))}</p>
+        <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))} ${esc(t("registerFinal"))}</p>
+      </div>
       <a class="btn btn-small" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
     return;
   }
@@ -2603,7 +2667,7 @@ function neutralizeListGuidance(text) {
   let s = String(text || "").replace(/\s+/g, " ").trim();
   if (!s) return "";
   const marker = /(listed below|lista(?: de)? abajo|se (?:enumeran|indican|muestran) a continuación)/i;
-  const sentences = s.split(/(?<=[.!?])\s+/).map((sent) => {
+  const sentences = splitSentences(s).map((sent) => {
     const dash = sent.match(/^([^—]*)—\s*/);
     if (dash && marker.test(dash[1])) {
       const rest = sent.slice(dash[0].length).trim();
@@ -2614,8 +2678,16 @@ function neutralizeListGuidance(text) {
   s = sentences.join(" ");
   s = s.replace(/\s+(?:below|abajo|a continuación)(?=[.!?)]|\s*\(|$)/gi, "");
   s = s.replace(/\s+/g, " ").replace(/\s+([.!?,;:])/g, "$1").trim();
-  s = s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).join(" ").trim();
+  s = splitSentences(s).filter((x) => /[\p{L}\p{N}]/u.test(x)).join(" ").trim();
   return s;
+}
+/* Lookbehind-free sentence split (v0.1.75): Safari before 16.4 rejects
+   lookbehind regex literals at parse time — one such literal stops this
+   whole file from loading, and the audience includes older iPhones
+   (spec §3). Same approach shortGuidance uses: match runs of non-terminal
+   characters plus their terminal punctuation, then trim. */
+function splitSentences(text) {
+  return (text.match(/[^.!?]+[.!?]*/g) || []).map((x) => x.trim()).filter(Boolean);
 }
 function shortGuidance(text) {
   const s = String(text || "").trim().replace(/\s+/g, " ");
@@ -2801,7 +2873,7 @@ async function resolveListExtras() {
      packs for a unique name + detail match and adopt that state, so the
      entry renders in the current language from its own state's data. */
   for (const c of shopList) {
-    if (c.st || c.verdict !== "check" || !c.name) continue;
+    if (c.st || c.verdict !== "check" || !c.name || c.unresolved) continue;
     const ex0 = extras.get(c.id);
     if (ex0 && ex0.name) continue;
     const candidates = [];
@@ -2833,6 +2905,14 @@ async function resolveListExtras() {
       out.detail = gname(m.g) + (sizes ? " • " + sizes : "");
       out.guidance = shortGuidance(neutralizeListGuidance(esField(m.it, "guidanceEs", "plainGuidance")));
       extras.set(c.id, out);
+    } else {
+      /* v0.1.75: stamp entries that found no unique match — without the
+         stamp, every renderList() re-ran this sweep over up to 51 state
+         packs (adjudicated fix G13/D13). The entry still renders from
+         its own saved name/detail, and still resolves against the
+         current state on every render (the cheap main path). */
+      c.unresolved = true;
+      dirty = true;
     }
   }
   if (dirty) saveList();
@@ -2895,7 +2975,10 @@ function verdictBadge(v) {
   if (v === "no") return `<span class="badge badge-no">❌ ${esc(t("verdictNo"))}</span>`;
   return `<span class="badge badge-check">⚠️ ${esc(t("verdictCheck"))}</span>`;
 }
-async function renderList() {
+/* keepScroll: in-list re-renders (qty/remove taps) must not yank the
+   shopper back to the top or move focus out of the button she just
+   tapped (v0.1.75). View entry still focuses the title. */
+async function renderList(keepScroll) {
   const n = shopList.length;
   const extras = await resolveListExtras();
   view.innerHTML = `
@@ -2931,21 +3014,21 @@ async function renderList() {
   view.querySelectorAll("[data-remove]").forEach((b) =>
     b.addEventListener("click", () => {
       shopList = shopList.filter((c) => c.id !== b.getAttribute("data-remove"));
-      saveList(); renderList();
+      saveList(); renderList(true);
     }));
   view.querySelectorAll("[data-dec]").forEach((b) =>
     b.addEventListener("click", () => {
       const c = shopList.find((x) => x.id === b.getAttribute("data-dec"));
-      if (c && (c.qty || 1) > 1) { c.qty--; saveList(); renderList(); }
+      if (c && (c.qty || 1) > 1) { c.qty--; saveList(); renderList(true); }
     }));
   view.querySelectorAll("[data-inc]").forEach((b) =>
     b.addEventListener("click", () => {
       const c = shopList.find((x) => x.id === b.getAttribute("data-inc"));
-      if (c && (c.qty || 1) < 99) { c.qty++; saveList(); renderList(); }
+      if (c && (c.qty || 1) < 99) { c.qty++; saveList(); renderList(true); }
     }));
   const clearBtn = document.getElementById("clear-list");
   if (clearBtn) clearBtn.addEventListener("click", showClearAsk);
-  focusTitle();
+  if (!keepScroll) focusTitle();
 }
 /* Clear-all confirms INLINE, in the page — never window.confirm(). That
    native dialog is not implemented in some in-app browsers/webviews,
@@ -3211,7 +3294,17 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route();
+initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => {
+  /* v0.1.75: a saved state code the loaded index no longer knows (a
+     future import dropping a state) must not crash every route — reset
+     to the picker. Checked here, after loadStates, because the built-in
+     fallback STATES only holds three states. */
+  if (stateCode && !STATES[stateCode]) {
+    stateCode = null;
+    prefs.state = "";
+    savePrefs();
+  }
+  setChrome(); route();
   /* First successful render: warm the saved state's packs in the
      background (best-effort, never blocks shopping), and ask the browser
      to hold onto storage so low-end devices don't evict the offline packs

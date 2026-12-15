@@ -111,6 +111,18 @@ test("boot warms the saved state's packs in the background", async ({ page }) =>
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
+test("a 7-8 digit scan gets an honest short-barcode message", async ({ page }) => {
+  const errors = await boot(page); /* seeds IL — tier 1 */
+  await page.goto("/#/check");
+  await expect(page.locator("#code-input")).toBeVisible();
+  await page.fill("#code-input", "12345678");
+  await page.press("#code-input", "Enter");
+  /* UPC-E/EAN-8 length: not a "one number may be wrong" typo claim —
+     an honest "we can't read those yet" (adjudicated fix G5). */
+  await expect(page.locator("#view")).toContainText("We couldn't match this barcode", { timeout: 10000 });
+  expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
+});
+
 test("auto state detection covers every jurisdiction (Georgia sample)", async ({ page, context }) => {
   /* No seeded state: with no state selected, any route renders the
      first-run picker, which auto-detects from geolocation. Playwright mocks
