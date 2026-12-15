@@ -1,5 +1,7 @@
 "use strict";
-/* Covered Cart — Phase 1 prototype: browse + check + shopping list.
+/* Covered Cart — WIC shopping helper for all 50 states and DC (51
+   jurisdictions), in English and Spanish, offline-capable: browse, check,
+   search, buying helpers, eligibility pre-screener, and My Shopping List.
    No accounts, no tracking, nothing leaves the phone. */
 
 /* ------------------------------------------------------------- language */
@@ -712,8 +714,10 @@ async function loadStores() {
   } catch (e) { /* bundled fallback stays */ }
   resolveStoreSelection();
 }
-/* Rough state boxes for on-device detection. Coordinates are used only in
-   this moment, on this phone — never stored, never sent anywhere. */
+/* Rough state boxes for on-device detection — currently the three
+   prototype states (IL, IN, WI); a position outside these boxes simply
+   leaves the shopper to pick their state manually. Coordinates are used
+   only in this moment, on this phone — never stored, never sent anywhere. */
 const STATE_BOXES = [
   { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
   { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
@@ -2213,7 +2217,8 @@ function renderDeclined(showSummary) {
    that cannot be verified does not get the screener (WIC_SCREEN_STATES).
    Expansion round 2026-12-14: 32 more jurisdictions verified the same way
    (official clinic/apply page opened + 185% confirmed from a state or FNS
-   source; see ~/workspace/wic-checker/clinic-verification-2026-12-14.md).
+   source; see the clinic-verification report in CoveredCart/project,
+   reviews/clinic-verification-2026-12-14.md).
    DC stays out — its clinic pages verify, but no DC-published income
    figure could be confirmed. AK and HI stay out by rule: they use their
    own higher poverty guidelines, so this table would be wrong for them. */
