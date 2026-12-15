@@ -5,7 +5,7 @@ zero or minimal setup:
 
 | Layer | What | Run |
 |---|---|---|
-| Static gates | Syntax, old-browser regex safety, JSON/XML validity, version consistency, SW precache integrity, data cross-references, state-detection coverage, EN/ES coverage, manifest/HTML/brand-image checks | `node tests/gates.mjs` |
+| Static gates | Syntax, old-browser regex safety, JSON/XML validity, version consistency, SW precache integrity, data cross-references, state-detection coverage, EN/ES data coverage, UI string parity, manifest/HTML/brand-image checks | `node tests/gates.mjs` |
 | Browser smoke + a11y | Real Chromium boots the app against a local static server; auto state detection via mocked geolocation; axe scans in light and dark | `cd tests && npm install && npx playwright install chromium && npx playwright test` |
 | Link check | Weekly external URL check (clinic links etc.) — run manually or see the weekly workflow | `node tests/check-links.mjs` |
 

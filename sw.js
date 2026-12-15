@@ -16,7 +16,7 @@ const STAGE = (() => {
 })();
 /* App shell cache — version-keyed; the promotion rule keeps this string in
    step with APP_VERSION in app.js and version.json. */
-const CACHE = "coveredcart-v0.1.75" + (STAGE ? "-" + STAGE : "");
+const CACHE = "coveredcart-v0.1.76" + (STAGE ? "-" + STAGE : "");
 /* Data cache — keyed by the data manifest's tag (resolved at install,
    best-effort); falls back to the stable name when the data site is
    unreachable. Survives app version bumps; replaced only when the dataset

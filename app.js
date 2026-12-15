@@ -2,7 +2,10 @@
 /* Covered Cart — WIC shopping helper for all 50 states and DC (51
    jurisdictions), in English and Spanish, offline-capable: browse, check,
    search, buying helpers, eligibility pre-screener, and My Shopping List.
-   No accounts, no tracking, nothing leaves the phone. */
+   No accounts, no tracking. User data stays on the phone — the single
+   exception is the store-suggestion location lookup (coordinates go to
+   OpenStreetMap's community servers, disclosed beside the button; spec
+   §5 as amended 2026-12-15, Bill's ruling). */
 
 /* ------------------------------------------------------------- language */
 const STR = {
@@ -55,6 +58,7 @@ const STR = {
     storeGeoNone: "We couldn't find a store near you. Pick from the list below.",
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
+    storeGeoDisclosure: "To look for nearby stores, we send your location to OpenStreetMap's community servers. We don't keep it.",
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
@@ -336,6 +340,7 @@ const STR = {
     storeGeoNone: "No pudimos encontrar una tienda cerca de usted. Elija de la lista de abajo.",
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
+    storeGeoDisclosure: "Para buscar tiendas cercanas, enviamos su ubicación a los servidores comunitarios de OpenStreetMap. No la guardamos.",
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
@@ -923,7 +928,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.75";
+const APP_VERSION = "v0.1.76";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1138,6 +1143,7 @@ function renderStore() {
     <p class="muted">${esc(t("storeNote"))}</p>
     <p class="small muted">${esc(t("storeWicNote"))}</p>
     <button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    <p class="small muted" style="margin:6px 0 0">${esc(t("storeGeoDisclosure"))}</p>
     <div id="store-geo-note" class="small muted" aria-live="polite"></div>
     <div id="store-suggest"></div>
     <div class="state-list">${rows}</div>
@@ -1184,10 +1190,15 @@ function distLabel(m) {
   return (ft / 5280).toFixed(1) + " mi";
 }
 
-/* Location suggestion (Bill, 2026-12-12): suggest the store from the
-   phone's position via OpenStreetMap data; the shopper always confirms —
-   the store is never set silently. Coordinates are used in the moment and
-   never stored or sent anywhere else. */
+/* Location suggestion (Bill, 2026-12-12; ruling 2026-12-15): suggest the
+   store from the phone's position via OpenStreetMap data; the shopper
+   always confirms — the store is never set silently. This is the app's
+   one disclosed exception to on-device handling: the precise coordinates
+   go to the Overpass community servers to run the lookup (and to the
+   fallback server if the first fails), and are never stored — only the
+   store the shopper confirms is kept. Disclosed beside the button
+   (storeGeoDisclosure); spec §5 amended to match. State detection, by
+   contrast, stays fully on-device (STATE_BOXES). */
 async function suggestStoreFromLocation() {
   const note = document.getElementById("store-geo-note");
   const box = document.getElementById("store-suggest");

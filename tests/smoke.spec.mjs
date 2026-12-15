@@ -111,6 +111,16 @@ test("boot warms the saved state's packs in the background", async ({ page }) =>
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
+test("store picker discloses the location lookup before the tap", async ({ page }) => {
+  const errors = await boot(page); /* seeds IL */
+  await page.goto("/#/store");
+  await expect(page.locator("#store-geo-btn")).toBeVisible();
+  /* Plain-language disclosure sits beside the button, always visible —
+     G4 ruling, Path 1 (spec §5 amended 2026-12-15). */
+  await expect(page.locator("#view")).toContainText("OpenStreetMap");
+  expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
+});
+
 test("a 7-8 digit scan gets an honest short-barcode message", async ({ page }) => {
   const errors = await boot(page); /* seeds IL — tier 1 */
   await page.goto("/#/check");
