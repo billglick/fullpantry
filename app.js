@@ -581,6 +581,7 @@ const DATA_BASE = "https://coveredcart.com/data/";
 const DATA_SCHEMA_KNOWN = 1;
 let dataSource = "local";   // "remote" once the manifest is accepted
 let dataTag = null;         // manifest tag of the dataset in use (footer line)
+let dataManifestPacks = null; // accepted manifest's pack list (name → {rows, bytes}); warm-up validates names against it
 
 function dataUrl(path) {
   const rel = String(path).replace(/^data\//, "");
@@ -602,6 +603,7 @@ async function initData() {
       if (m && typeof m.schema === "number" && m.schema <= DATA_SCHEMA_KNOWN) {
         dataSource = "remote";
         dataTag = m.tag || null;
+        dataManifestPacks = (m && typeof m.packs === "object" && m.packs) ? m.packs : null;
         try { store.set("dataManifest", { schema: m.schema, tag: dataTag }); } catch (e) { /* ignore */ }
         return;
       }
@@ -628,6 +630,30 @@ async function fetchPackJson(path) {
     if (!res.ok) throw e;
     return await res.json();
   }
+}
+
+/* Per-state pack warm-up (v0.1.73): a best-effort background fetch of the
+   selected state's packs, so the offline promise (spec §4 — the full
+   in-store experience with no signal) holds for every state, not just a
+   precached few. Fire-and-forget: failures are swallowed and the next
+   online open retries; shopping is never blocked. When the data manifest
+   is loaded, pack names are validated against it first — nothing blind is
+   fetched, so a renamed pack can never strand a hardcoded list (the
+   v0.1.70 drift class). The service worker caches whatever succeeds. */
+const warmRequested = new Set();
+function warmStatePacks(code) {
+  const st = STATES[code];
+  if (!st || warmRequested.has(code)) return;
+  warmRequested.add(code);
+  const rels = [];
+  if (st.browseFile) rels.push(String(st.browseFile).replace(/^data\//, ""));
+  if (st.tier === 1) rels.push("apl-" + code.toLowerCase() + ".json");
+  (async () => {
+    for (const rel of rels) {
+      if (dataManifestPacks && !dataManifestPacks[rel]) continue; /* not part of this dataset */
+      try { await fetch(dataUrl(rel), { cache: "default" }); } catch (e) { /* best-effort */ }
+    }
+  })();
 }
 
 async function loadStates() {
@@ -791,7 +817,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.72";
+const APP_VERSION = "v0.1.73";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1167,6 +1193,7 @@ function pickState(code, wasDetected) {
   detectedOnce = !!wasDetected;
   prefs.detected = detectedOnce;
   savePrefs();
+  warmStatePacks(code);
   setChrome();
   location.hash = "#/";
   if ((location.hash || "#/") === "#/") route();
@@ -3115,7 +3142,16 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route(); });
+initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route();
+  /* First successful render: warm the saved state's packs in the
+     background (best-effort, never blocks shopping), and ask the browser
+     to hold onto storage so low-end devices don't evict the offline packs
+     under pressure (v0.1.73). */
+  if (stateCode) warmStatePacks(stateCode);
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+});
 
 /* Exported for headless tests (harmless in the browser). */
 if (typeof module !== "undefined" && module.exports) {
