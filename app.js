@@ -1,5 +1,7 @@
 "use strict";
-/* Covered Cart — Phase 1 prototype: browse + check + shopping list.
+/* Covered Cart — WIC shopping helper for all 50 states and DC (51
+   jurisdictions), in English and Spanish, offline-capable: browse, check,
+   search, buying helpers, eligibility pre-screener, and My Shopping List.
    No accounts, no tracking, nothing leaves the phone. */
 
 /* ------------------------------------------------------------- language */
@@ -581,6 +583,7 @@ const DATA_BASE = "https://coveredcart.com/data/";
 const DATA_SCHEMA_KNOWN = 1;
 let dataSource = "local";   // "remote" once the manifest is accepted
 let dataTag = null;         // manifest tag of the dataset in use (footer line)
+let dataManifestPacks = null; // accepted manifest's pack list (name → {rows, bytes}); warm-up validates names against it
 
 function dataUrl(path) {
   const rel = String(path).replace(/^data\//, "");
@@ -602,6 +605,7 @@ async function initData() {
       if (m && typeof m.schema === "number" && m.schema <= DATA_SCHEMA_KNOWN) {
         dataSource = "remote";
         dataTag = m.tag || null;
+        dataManifestPacks = (m && typeof m.packs === "object" && m.packs) ? m.packs : null;
         try { store.set("dataManifest", { schema: m.schema, tag: dataTag }); } catch (e) { /* ignore */ }
         return;
       }
@@ -628,6 +632,30 @@ async function fetchPackJson(path) {
     if (!res.ok) throw e;
     return await res.json();
   }
+}
+
+/* Per-state pack warm-up (v0.1.73): a best-effort background fetch of the
+   selected state's packs, so the offline promise (spec §4 — the full
+   in-store experience with no signal) holds for every state, not just a
+   precached few. Fire-and-forget: failures are swallowed and the next
+   online open retries; shopping is never blocked. When the data manifest
+   is loaded, pack names are validated against it first — nothing blind is
+   fetched, so a renamed pack can never strand a hardcoded list (the
+   v0.1.70 drift class). The service worker caches whatever succeeds. */
+const warmRequested = new Set();
+function warmStatePacks(code) {
+  const st = STATES[code];
+  if (!st || warmRequested.has(code)) return;
+  warmRequested.add(code);
+  const rels = [];
+  if (st.browseFile) rels.push(String(st.browseFile).replace(/^data\//, ""));
+  if (st.tier === 1) rels.push("apl-" + code.toLowerCase() + ".json");
+  (async () => {
+    for (const rel of rels) {
+      if (dataManifestPacks && !dataManifestPacks[rel]) continue; /* not part of this dataset */
+      try { await fetch(dataUrl(rel), { cache: "default" }); } catch (e) { /* best-effort */ }
+    }
+  })();
 }
 
 async function loadStates() {
@@ -686,16 +714,73 @@ async function loadStores() {
   } catch (e) { /* bundled fallback stays */ }
   resolveStoreSelection();
 }
-/* Rough state boxes for on-device detection. Coordinates are used only in
-   this moment, on this phone — never stored, never sent anywhere. */
+/* Rough state boxes for on-device detection — one per jurisdiction (all 50
+   states and DC), sized to cover the state, plus four tight metro boxes
+   (NYC, Philadelphia, St. Louis, El Paso) whose cities sit at the edge of
+   a big neighbor's rectangle. Where boxes overlap, the one whose center is
+   nearest the position wins. It stays rough at river borders by design:
+   Jersey City/Hoboken read as NY and Camden reads as PA — the confirmation
+   line ("You look like you're in {state}. If that's wrong, tap Change.")
+   is the safety net. Alaska's box covers the mainland; the far eastern
+   Aleutians (which cross the antimeridian) are not represented. Coordinates
+   are used only in this moment, on this phone — never stored, never sent
+   anywhere. */
 const STATE_BOXES = [
-  { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
-  { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
+  { code: "AL", minLat: 30.2, maxLat: 35.05, minLng: -88.5, maxLng: -84.9 },
+  { code: "AK", minLat: 51.2, maxLat: 71.4, minLng: -179.2, maxLng: -129.9 },
+  { code: "AZ", minLat: 31.33, maxLat: 37.0, minLng: -114.82, maxLng: -109.05 },
+  { code: "AR", minLat: 33.0, maxLat: 36.5, minLng: -94.62, maxLng: -89.65 },
+  { code: "CA", minLat: 32.53, maxLat: 42.0, minLng: -124.48, maxLng: -114.13 },
+  { code: "CO", minLat: 36.99, maxLat: 41.0, minLng: -109.05, maxLng: -102.04 },
+  { code: "CT", minLat: 40.95, maxLat: 42.05, minLng: -73.73, maxLng: -71.79 },
+  { code: "DE", minLat: 38.45, maxLat: 39.84, minLng: -75.79, maxLng: -74.98 },
+  { code: "DC", minLat: 38.79, maxLat: 38.99, minLng: -77.12, maxLng: -76.91 },
+  { code: "FL", minLat: 24.4, maxLat: 31.0, minLng: -87.6, maxLng: -79.97 },
+  { code: "GA", minLat: 30.36, maxLat: 35.0, minLng: -85.61, maxLng: -80.84 },
+  { code: "HI", minLat: 18.91, maxLat: 22.24, minLng: -160.25, maxLng: -154.8 },
+  { code: "ID", minLat: 41.99, maxLat: 49.0, minLng: -117.24, maxLng: -111.04 },
   { code: "IL", minLat: 36.9, maxLat: 42.65, minLng: -91.7, maxLng: -87.0 },
-  { code: "MI", minLat: 41.6, maxLat: 48.3, minLng: -90.5, maxLng: -82.3 },
+  { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
   { code: "IA", minLat: 40.3, maxLat: 43.5, minLng: -96.6, maxLng: -90.0 },
+  { code: "KS", minLat: 36.99, maxLat: 40.0, minLng: -102.05, maxLng: -94.59 },
   { code: "KY", minLat: 36.5, maxLat: 39.2, minLng: -89.6, maxLng: -81.9 },
-  { code: "MO", minLat: 35.9, maxLat: 40.7, minLng: -95.8, maxLng: -89.0 }
+  { code: "LA", minLat: 28.92, maxLat: 33.02, minLng: -94.04, maxLng: -88.82 },
+  { code: "ME", minLat: 43.06, maxLat: 47.46, minLng: -71.08, maxLng: -66.88 },
+  { code: "MD", minLat: 37.9, maxLat: 39.73, minLng: -79.49, maxLng: -74.99 },
+  { code: "MA", minLat: 41.18, maxLat: 42.89, minLng: -73.51, maxLng: -69.92 },
+  { code: "MI", minLat: 41.6, maxLat: 48.3, minLng: -90.5, maxLng: -82.3 },
+  { code: "MN", minLat: 43.5, maxLat: 49.38, minLng: -97.23, maxLng: -89.5 },
+  { code: "MS", minLat: 30.17, maxLat: 35.0, minLng: -91.66, maxLng: -88.1 },
+  { code: "MO", minLat: 35.9, maxLat: 40.7, minLng: -95.8, maxLng: -89.0 },
+  { code: "MO", minLat: 38.3, maxLat: 39.05, minLng: -90.85, maxLng: -90.17 }, /* St. Louis metro — east of it lies Illinois across the river */
+  { code: "MT", minLat: 44.36, maxLat: 49.0, minLng: -116.05, maxLng: -104.02 },
+  { code: "NE", minLat: 39.99, maxLat: 43.0, minLng: -104.05, maxLng: -95.31 },
+  { code: "NV", minLat: 35.0, maxLat: 42.0, minLng: -120.0, maxLng: -114.02 },
+  { code: "NH", minLat: 42.7, maxLat: 45.31, minLng: -72.56, maxLng: -70.62 },
+  { code: "NJ", minLat: 38.92, maxLat: 41.36, minLng: -75.56, maxLng: -73.89 },
+  { code: "NM", minLat: 31.33, maxLat: 37.0, minLng: -109.05, maxLng: -103.0 },
+  { code: "NY", minLat: 40.47, maxLat: 45.02, minLng: -79.76, maxLng: -71.86 },
+  { code: "NY", minLat: 40.4, maxLat: 41.25, minLng: -74.3, maxLng: -73.85 }, /* NYC metro — a tight box so the five boroughs out-center the NJ box */
+  { code: "NC", minLat: 33.75, maxLat: 36.58, minLng: -84.32, maxLng: -75.46 },
+  { code: "ND", minLat: 45.94, maxLat: 49.0, minLng: -104.05, maxLng: -96.55 },
+  { code: "OH", minLat: 38.4, maxLat: 41.98, minLng: -84.82, maxLng: -80.52 },
+  { code: "OK", minLat: 33.62, maxLat: 37.0, minLng: -103.0, maxLng: -94.43 },
+  { code: "OR", minLat: 41.99, maxLat: 46.29, minLng: -124.57, maxLng: -116.46 },
+  { code: "PA", minLat: 39.72, maxLat: 42.27, minLng: -80.52, maxLng: -74.69 },
+  { code: "PA", minLat: 39.6, maxLat: 40.45, minLng: -75.45, maxLng: -75.08 }, /* Philadelphia metro — tight box for the same reason */
+  { code: "RI", minLat: 41.14, maxLat: 42.02, minLng: -71.91, maxLng: -71.12 },
+  { code: "SC", minLat: 32.03, maxLat: 35.22, minLng: -83.35, maxLng: -78.54 },
+  { code: "SD", minLat: 42.48, maxLat: 45.95, minLng: -104.06, maxLng: -96.43 },
+  { code: "TN", minLat: 34.98, maxLat: 36.68, minLng: -90.31, maxLng: -81.65 },
+  { code: "TX", minLat: 25.83, maxLat: 36.5, minLng: -106.65, maxLng: -93.51 },
+  { code: "TX", minLat: 31.4, maxLat: 32.3, minLng: -107.0, maxLng: -106.2 }, /* El Paso metro — the big NM box's rectangle swallows it otherwise */
+  { code: "UT", minLat: 37.0, maxLat: 42.0, minLng: -114.05, maxLng: -109.04 },
+  { code: "VT", minLat: 42.72, maxLat: 45.02, minLng: -73.44, maxLng: -71.46 },
+  { code: "VA", minLat: 36.54, maxLat: 39.47, minLng: -83.68, maxLng: -75.24 },
+  { code: "WA", minLat: 45.54, maxLat: 49.0, minLng: -124.85, maxLng: -116.92 },
+  { code: "WV", minLat: 37.2, maxLat: 40.64, minLng: -82.64, maxLng: -77.72 },
+  { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
+  { code: "WY", minLat: 40.99, maxLat: 45.0, minLng: -111.06, maxLng: -104.05 }
 ];
 
 /* ------------------------------------------------------------- app state */
@@ -791,7 +876,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.72";
+const APP_VERSION = "v0.1.74";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1167,6 +1252,7 @@ function pickState(code, wasDetected) {
   detectedOnce = !!wasDetected;
   prefs.detected = detectedOnce;
   savePrefs();
+  warmStatePacks(code);
   setChrome();
   location.hash = "#/";
   if ((location.hash || "#/") === "#/") route();
@@ -1179,7 +1265,16 @@ function detectState(manual) {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const { latitude, longitude } = pos.coords; // used here only; never stored or sent
-      const box = STATE_BOXES.find((b) => latitude >= b.minLat && latitude <= b.maxLat && longitude >= b.minLng && longitude <= b.maxLng);
+      /* Nearest box center wins where the rough boxes overlap (state
+         borders) — first-match would be arbitrary there. */
+      let box = null, bestDist = Infinity;
+      for (const b of STATE_BOXES) {
+        if (latitude < b.minLat || latitude > b.maxLat || longitude < b.minLng || longitude > b.maxLng) continue;
+        const dLat = latitude - (b.minLat + b.maxLat) / 2;
+        const dLng = longitude - (b.minLng + b.maxLng) / 2;
+        const dist = dLat * dLat + dLng * dLng;
+        if (dist < bestDist) { bestDist = dist; box = b; }
+      }
       if (box && STATES[box.code]) pickState(box.code, true);
       else if (note) note.textContent = "";
     },
@@ -2186,7 +2281,8 @@ function renderDeclined(showSummary) {
    that cannot be verified does not get the screener (WIC_SCREEN_STATES).
    Expansion round 2026-12-14: 32 more jurisdictions verified the same way
    (official clinic/apply page opened + 185% confirmed from a state or FNS
-   source; see ~/workspace/wic-checker/clinic-verification-2026-12-14.md).
+   source; see the clinic-verification report in CoveredCart/project,
+   reviews/clinic-verification-2026-12-14.md).
    DC stays out — its clinic pages verify, but no DC-published income
    figure could be confirmed. AK and HI stay out by rule: they use their
    own higher poverty guidelines, so this table would be wrong for them. */
@@ -2200,7 +2296,7 @@ const WIC_CLINICS = {
   IA: "https://hhs.iowa.gov/assistance-programs/food-assistance/wic-Iowa",
   WI: "https://www.dhs.wisconsin.gov/wic/agencies.htm",
   KY: "https://chfs.ky.gov/agencies/dph/dmch/nsb/Pages/wic.aspx",
-  MO: "https://health.mo.gov/living/wic/clinic-locator",
+  MO: "https://health.mo.gov/families/women-infants-children-wic",
   KS: "https://www.kdhe.ks.gov/wic/apply",
   NE: "https://dhhs.ne.gov/Pages/WIC.aspx",
   SD: "https://www.sd.gov/wic",
@@ -2222,7 +2318,7 @@ const WIC_CLINICS = {
   ME: "https://maine.gov/WIC",
   MD: "https://health.maryland.gov/phpa/wic/Pages/wic-apply.aspx",
   MA: "https://www.mass.gov/info-details/check-eligibility-for-wic",
-  MS: "https://healthyms.com/page/41,25323,128.html",
+  MS: "https://www.msdh.ms.gov/wic",
   MT: "https://dphhs.mt.gov/ecfsd/WIC/Eligibility",
   NH: "https://www.dhhs.nh.gov/programs-services/population-health/women-infant-children-nutrition-program",
   NJ: "https://www.nj.gov/health/fhs/wic/",
@@ -2788,7 +2884,10 @@ function updateListBadge() {
   const n = listTotalQty();
   badge.hidden = n === 0;
   badge.textContent = n > 99 ? "99+" : String(n);
-  btn.setAttribute("aria-label", t("myList") + (n > 0
+  /* WCAG 2.5.3 (Label in Name): the accessible name must contain the
+     visible pill text — so start from the pill's own string and append
+     the count, rather than the longer "My Shopping List" title. */
+  btn.setAttribute("aria-label", t("myListShort") + (n > 0
     ? " — " + n + " " + (n === 1 ? t("item") : t("items")) + " " + t("inYourList") : ""));
 }
 function verdictBadge(v) {
@@ -3112,7 +3211,16 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route(); });
+initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route();
+  /* First successful render: warm the saved state's packs in the
+     background (best-effort, never blocks shopping), and ask the browser
+     to hold onto storage so low-end devices don't evict the offline packs
+     under pressure (v0.1.73). */
+  if (stateCode) warmStatePacks(stateCode);
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+});
 
 /* Exported for headless tests (harmless in the browser). */
 if (typeof module !== "undefined" && module.exports) {
