@@ -1,6 +1,11 @@
 "use strict";
-/* Covered Cart — Phase 1 prototype: browse + check + shopping list.
-   No accounts, no tracking, nothing leaves the phone. */
+/* Covered Cart — WIC shopping helper for all 50 states and DC (51
+   jurisdictions), in English and Spanish, offline-capable: browse, check,
+   search, buying helpers, eligibility pre-screener, and My Shopping List.
+   No accounts, no tracking. User data stays on the phone — the single
+   exception is the store-suggestion location lookup (coordinates go to
+   OpenStreetMap's community servers, disclosed beside the button; spec
+   §5 as amended 2026-12-15, Bill's ruling). */
 
 /* ------------------------------------------------------------- language */
 const STR = {
@@ -19,13 +24,10 @@ const STR = {
     items: "items",
     item: "item",
     pickState: "Pick your state",
-    stateNoteIL: "Illinois: barcode list — October 14, 2026",
-    stateNoteIN: "Indiana: food-list rules (no barcode list)",
-    stateNoteWI: "Wisconsin: food-list rules (no barcode list)",
     findingState: "Finding your state…",
+    geoUnavailable: "We couldn't use your location. Pick your state below.",
     useLocation: "Use my location",
     stateLabel: "State",
-    useThisState: "Use this state",
     tierShort1: "barcode list",
     tierShort2: "food-list rules",
     searchStates: "Search states",
@@ -40,7 +42,6 @@ const STR = {
     similarNames: "Similar names in the list — these are different foods. Check carefully:",
     relatedCovered: "Similar foods you can buy:",
     yourStore: "Your store",
-    stateLabel: "State",
     storeLabel: "Store",
     anyStore: "Any store",
     pickStore: "Where are you shopping?",
@@ -52,18 +53,25 @@ const STR = {
     storeGeoNone: "We couldn't find a store near you. Pick from the list below.",
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
+    storeGeoDisclosure: "To look for nearby stores, we send your location to OpenStreetMap's community servers. We don't keep it.",
+    aboutLink: "About Covered Cart",
+    aboutTitle: "About Covered Cart",
+    aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
+    aboutRegister: "The store register is the final word. Covered Cart helps you check before you get to the line, but the store decides what it accepts.",
+    aboutData: "Food lists come from each state's official WIC documents. Every list shows its source and date.",
+    aboutAnalytics: "Covered Cart counts page visits with GoatCounter, a privacy-friendly counter: no cookies, nothing stored about you — just aggregate counts. Counting is turned off on the dev and test builds.",
+    aboutPrivacy: "No accounts. Card numbers and PINs are never asked for, stored, or sent. Your shopping list and your photos stay on this phone.",
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state}: the state's barcode list ({date}). It can say yes or no for a barcode.",
     dataTier2: "{state}: the state's food list ({date}). It gives rules to check foods. It does not list barcodes.",
-    dataTagLine: "Food data: {tag}",
+    dataUpdatedLine: "Food data updated: {date}",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
     stopScan: "Turn off the camera",
     scanUnsupported: "The camera can't scan on this phone. You can type the number below.",
     cameraProblem: "We could not use the camera. You can type the number below.",
-    orType: "…or type the number",
     codeLabel: "Barcode number (or the sticker number on fruits and veggies)",
     barcodeWord: "Barcode",
     codePlaceholder: "Type the numbers",
@@ -76,10 +84,8 @@ const STR = {
     registerFinal: "The store register is the final word.",
     noTitle: "Not in the {state} barcode list",
     noSub: "We could not find this number in the {state} barcode list ({date}). It may be new, or it may not be a WIC food.",
-    ilListsNote: "Illinois has two lists. This page uses the food list (February 2026). Barcode checks use the barcode list (October 14, 2026).",
     twoListsNote: "{state} has two lists. This page uses the food list ({foodDate}). Barcode checks use the barcode list ({aplDate}).",
     noBrowse: "See foods you can buy",
-    pluNote: "That number looks like the sticker number on fresh fruits or vegetables.",
     tier2Title: "No barcode list for {state} yet",
     tier2Sub: "{state} does not share a barcode list. We can still help. Tell us what kind of food it is:",
     selfCheckBadge: "Probably — check the rules",
@@ -108,9 +114,6 @@ const STR = {
     verdictCheck: "Probably — check the rules",
     verdictNo: "WIC doesn't pay for this one",
     disclaimer: "Covered Cart is a free helper. It is NOT part of WIC or any state program. The store register is the final word.",
-    dataIL: "Illinois list: October 14, 2026",
-    dataIN: "Indiana food list: Food Card v1.4 (2024)",
-    dataWI: "Wisconsin food list: Shopping Guide (April 2026)",
     home: "Home",
     sizeRule: "Size rule:",
     helpersTitle: "Buying Helpers",
@@ -129,11 +132,6 @@ const STR = {
     perEach: "Price is for each one",
     moneyPh: "Type the dollars",
     pricePh: "Type the price",
-    typeBoth: "Type your money and the price to see the answer.",
-    youCanBuyLb: "You can buy about {n} lb",
-    youCanBuyEach: "You can buy about {n} of them",
-    costLineLb: "1 lb costs {a} · 2 lb cost {b} · 3 lb cost {c}",
-    costLineEach: "1 costs {a} · 2 cost {b} · 3 cost {c}",
     cerealRuleLine: "{state}'s food list says you can get up to {n} oz of cereal total.",
     grainsIntro: "Your WIC list shows how many ounces of bread and grains you can get. Type that number here, then add the packages you pick.",
     grainsTargetQ: "Ounces on your WIC list",
@@ -213,6 +211,8 @@ const STR = {
     youTyped: "You typed: {code}",
     codeLengthTitle: "Check the numbers",
     codeLengthNote: "That number has {n} digits. Barcodes have 12 or 13 digits. One number may be wrong. Check the package and try again.",
+    codeShortTitle: "We couldn't match this barcode",
+    codeShortNote: "Some packages print a shorter code, and we can't read those yet. Try the full number on the package, or find the food by name.",
     closeNumbersTitle: "Foods with numbers close to this one are on the list:",
     closeNumbersSub: "The same food in a different size may count. Tap one to check it.",
     couldntBuyBtn: "Save a food the register said no to",
@@ -297,13 +297,10 @@ const STR = {
     items: "productos",
     item: "producto",
     pickState: "Elija su estado",
-    stateNoteIL: "Illinois: lista de códigos de barras — 14 de octubre de 2026",
-    stateNoteIN: "Indiana: reglas de la lista de alimentos (sin lista de códigos)",
-    stateNoteWI: "Wisconsin: reglas de la lista de alimentos (sin lista de códigos)",
     findingState: "Buscando su estado…",
+    geoUnavailable: "No pudimos usar su ubicación. Elija su estado abajo.",
     useLocation: "Usar mi ubicación",
     stateLabel: "Estado",
-    useThisState: "Usar este estado",
     tierShort1: "lista de códigos de barras",
     tierShort2: "reglas de la lista de alimentos",
     searchStates: "Buscar estados",
@@ -318,7 +315,6 @@ const STR = {
     similarNames: "Nombres parecidos en la lista — son alimentos diferentes. Revise bien:",
     relatedCovered: "Alimentos parecidos que sí puede comprar:",
     yourStore: "Su tienda",
-    stateLabel: "Estado",
     storeLabel: "Tienda",
     anyStore: "Cualquier tienda",
     pickStore: "¿Dónde hace sus compras?",
@@ -330,18 +326,25 @@ const STR = {
     storeGeoNone: "No pudimos encontrar una tienda cerca de usted. Elija de la lista de abajo.",
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
+    storeGeoDisclosure: "Para buscar tiendas cercanas, enviamos su ubicación a los servidores comunitarios de OpenStreetMap. No la guardamos.",
+    aboutLink: "Acerca de Covered Cart",
+    aboutTitle: "Acerca de Covered Cart",
+    aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
+    aboutRegister: "La caja registradora de la tienda tiene la última palabra. Covered Cart le ayuda a revisar antes de llegar a la línea, pero la tienda decide qué acepta.",
+    aboutData: "Las listas de alimentos provienen de los documentos oficiales de WIC de cada estado. Cada lista muestra su fuente y su fecha.",
+    aboutAnalytics: "Covered Cart cuenta las visitas con GoatCounter, un contador respetuoso con la privacidad: sin cookies, sin guardar nada sobre usted — solo conteos agregados. El conteo está desactivado en las versiones de desarrollo y de prueba.",
+    aboutPrivacy: "Sin cuentas. Nunca se piden, se guardan ni se envían números de tarjeta ni PIN. Su lista de compras y sus fotos quedan en este teléfono.",
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Datos de {state}: la lista de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
     dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
-    dataTagLine: "Datos de alimentos: {tag}",
+    dataUpdatedLine: "Datos de alimentos actualizados: {date}",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
     stopScan: "Apagar la cámara",
     scanUnsupported: "La cámara no puede escanear en este teléfono. Puede escribir el número abajo.",
     cameraProblem: "No pudimos usar la cámara. Puede escribir el número abajo.",
-    orType: "…o escriba el número",
     codeLabel: "Número del código de barras (o el número de la etiqueta de las frutas y verduras)",
     barcodeWord: "Código de barras",
     codePlaceholder: "Escriba los números",
@@ -354,10 +357,8 @@ const STR = {
     registerFinal: "La caja registradora de la tienda tiene la última palabra.",
     noTitle: "No está en la lista de códigos de barras de {state}",
     noSub: "No encontramos este número en la lista de códigos de barras de {state} ({date}). Puede ser nuevo, o puede que no sea un alimento de WIC.",
-    ilListsNote: "Illinois tiene dos listas. Esta página usa la lista de alimentos (febrero de 2026). La revisión de códigos usa la lista de códigos de barras (14 de octubre de 2026).",
     twoListsNote: "{state} tiene dos listas. Esta página usa la lista de alimentos ({foodDate}). La revisión de códigos usa la lista de códigos de barras ({aplDate}).",
     noBrowse: "Ver los alimentos que sí puede comprar",
-    pluNote: "Parece el número de la etiqueta pequeña de las frutas y verduras frescas.",
     tier2Title: "Todavía no hay lista de códigos para {state}",
     tier2Sub: "{state} no comparte una lista de códigos de barras. Aun así podemos ayudar. Díganos qué tipo de alimento es:",
     selfCheckBadge: "Probablemente — revise las reglas",
@@ -386,9 +387,6 @@ const STR = {
     verdictCheck: "Probablemente — revise las reglas",
     verdictNo: "Este no lo paga WIC",
     disclaimer: "Covered Cart es una ayuda gratuita. NO es parte de WIC ni de ningún programa estatal. La caja registradora de la tienda tiene la última palabra.",
-    dataIL: "Lista de Illinois: 14 de octubre de 2026",
-    dataIN: "Lista de Indiana: Food Card v1.4 (2024)",
-    dataWI: "Lista de Wisconsin: Shopping Guide (abril de 2026)",
     home: "Inicio",
     sizeRule: "Regla de tamaño:",
     helpersTitle: "Ayudas para comprar",
@@ -407,11 +405,6 @@ const STR = {
     perEach: "El precio es por cada uno",
     moneyPh: "Escriba los dólares",
     pricePh: "Escriba el precio",
-    typeBoth: "Escriba su dinero y el precio para ver la respuesta.",
-    youCanBuyLb: "Puede comprar como {n} lb",
-    youCanBuyEach: "Puede comprar como {n}",
-    costLineLb: "1 lb cuesta {a} · 2 lb cuestan {b} · 3 lb cuestan {c}",
-    costLineEach: "1 cuesta {a} · 2 cuestan {b} · 3 cuestan {c}",
     cerealRuleLine: "La lista de alimentos de {state} dice que puede llevar hasta {n} oz de cereal en total.",
     grainsIntro: "Su lista de WIC muestra cuántas onzas de pan y granos puede llevar. Escriba ese número aquí y luego agregue los paquetes que elija.",
     grainsTargetQ: "Onzas en su lista de WIC",
@@ -491,6 +484,8 @@ const STR = {
     youTyped: "Usted escribió: {code}",
     codeLengthTitle: "Revise los números",
     codeLengthNote: "Ese número tiene {n} dígitos. Los códigos de barras tienen 12 o 13 dígitos. Puede que un número esté mal escrito. Revise el paquete e inténtelo de nuevo.",
+    codeShortTitle: "No pudimos emparejar este código",
+    codeShortNote: "Algunos paquetes imprimen un código más corto, y todavía no sabemos leerlos. Pruebe con el número completo del paquete, o busque el alimento por nombre.",
     closeNumbersTitle: "Alimentos con números parecidos a este que sí están en la lista:",
     closeNumbersSub: "El mismo alimento en otro tamaño puede contar. Toque uno para revisarlo.",
     couldntBuyBtn: "Guardar un alimento que la caja no aceptó",
@@ -581,6 +576,8 @@ const DATA_BASE = "https://coveredcart.com/data/";
 const DATA_SCHEMA_KNOWN = 1;
 let dataSource = "local";   // "remote" once the manifest is accepted
 let dataTag = null;         // manifest tag of the dataset in use (footer line)
+let dataManifestPacks = null; // accepted manifest's pack list (name → {rows, bytes}); warm-up validates names against it
+let dataManifestLabel = null; // optional human-readable label from a future data manifest (v0.1.77, G16)
 
 function dataUrl(path) {
   const rel = String(path).replace(/^data\//, "");
@@ -596,12 +593,25 @@ async function initData() {
   let saved = null;
   try { saved = store.get("dataManifest", null); } catch (e) { /* ignore */ }
   try {
-    const res = await fetch(DATA_BASE + "manifest.json", { cache: "no-cache" });
+    /* Timeout so a black-holed connection (captive portal) can't blank
+       first paint indefinitely (v0.1.75; the SW's install-time manifest
+       fetch already does this). AbortController, not AbortSignal.timeout:
+       the audience includes older browsers (spec §3). */
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    let res;
+    try {
+      res = await fetch(DATA_BASE + "manifest.json", { cache: "no-cache", signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
     if (res.ok) {
       const m = await res.json();
       if (m && typeof m.schema === "number" && m.schema <= DATA_SCHEMA_KNOWN) {
         dataSource = "remote";
         dataTag = m.tag || null;
+        dataManifestLabel = (typeof m.label === "string" && m.label.trim()) ? m.label.trim() : null;
+        dataManifestPacks = (m && typeof m.packs === "object" && m.packs) ? m.packs : null;
         try { store.set("dataManifest", { schema: m.schema, tag: dataTag }); } catch (e) { /* ignore */ }
         return;
       }
@@ -615,25 +625,78 @@ async function initData() {
 }
 
 /* Fetch one pack as JSON from the chosen source. If the remote fetch
-   fails, retry against the in-repo copy before giving up. */
-async function fetchPackJson(path) {
+   fails OR the pack fails its shape check, retry against the in-repo
+   copy before giving up (v0.1.75: a botched-but-valid-JSON publish used
+   to throw deep inside a renderer and wedge the view on "Looking it
+   up…", and the service worker then cached the broken pack). */
+async function fetchPackJson(path, validate) {
   const rel = String(path).replace(/^data\//, "");
+  async function from(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("pack " + rel + " " + res.status);
+    const pack = await res.json();
+    if (validate) validate(pack, rel);
+    return pack;
+  }
   try {
-    const res = await fetch(dataUrl(rel));
-    if (res.ok) return await res.json();
-    throw new Error("pack " + rel + " " + res.status);
+    return await from(dataUrl(rel));
   } catch (e) {
     if (dataSource !== "remote") throw e;
-    const res = await fetch("data/" + rel);
-    if (!res.ok) throw e;
-    return await res.json();
+    return await from("data/" + rel);
   }
+}
+
+/* Pack shape guards (adjudicated fixes G6/D5): minimal structural checks
+   per pack type, so a wrong-shaped pack falls back to the in-repo copy
+   instead of crashing a renderer. */
+function validateBrowsePack(p, rel) {
+  if (!p || !Array.isArray(p.groups) || !p.groups.length ||
+      !p.groups.every((g) => g && typeof g.name === "string" && Array.isArray(g.items))) {
+    throw new Error("browse pack shape: " + rel);
+  }
+}
+function validateAplPack(p, rel) {
+  if (!p || !Array.isArray(p.cats) || !Array.isArray(p.catsEs) ||
+      p.catsEs.length !== p.cats.length || !p.codes || typeof p.codes !== "object" ||
+      typeof p.stateCode !== "string") {
+    throw new Error("APL pack shape: " + rel);
+  }
+}
+
+/* Per-state pack warm-up (v0.1.73): a best-effort background fetch of the
+   selected state's packs, so the offline promise (spec §4 — the full
+   in-store experience with no signal) holds for every state, not just a
+   precached few. Fire-and-forget: failures are swallowed and the next
+   online open retries; shopping is never blocked. When the data manifest
+   is loaded, pack names are validated against it first — nothing blind is
+   fetched, so a renamed pack can never strand a hardcoded list (the
+   v0.1.70 drift class). The service worker caches whatever succeeds. */
+const warmRequested = new Set();
+function warmStatePacks(code) {
+  const st = STATES[code];
+  if (!st || warmRequested.has(code)) return;
+  warmRequested.add(code);
+  const rels = [];
+  if (st.browseFile) rels.push(String(st.browseFile).replace(/^data\//, ""));
+  if (st.tier === 1) rels.push("apl-" + code.toLowerCase() + ".json");
+  (async () => {
+    for (const rel of rels) {
+      if (dataManifestPacks && !dataManifestPacks[rel]) continue; /* not part of this dataset */
+      try { await fetch(dataUrl(rel), { cache: "default" }); } catch (e) { /* best-effort */ }
+    }
+  })();
 }
 
 async function loadStates() {
   try {
     const list = await fetchPackJson("states.json");
     if (!Array.isArray(list)) return;
+    /* v0.1.75: validate the entries, not just the array — a malformed
+       entry used to produce a broken picker row (same family as the pack
+       shape guards; loadStores already works this way). */
+    const okState = (s) => s && typeof s.code === "string" && /^[A-Z]{2}$/.test(s.code) &&
+      typeof s.name === "string" && (s.tier === 1 || s.tier === 2) && typeof s.browseFile === "string";
+    if (!list.every(okState)) return;
     const map = {};
     list.forEach((s) => { map[s.code] = { name: s.name, tier: s.tier, browseFile: s.browseFile, sourceNote: s.sourceNote, sourceDate: s.sourceDate, aplDate: s.aplDate }; });
     if (Object.keys(map).length) STATES = map;
@@ -686,16 +749,73 @@ async function loadStores() {
   } catch (e) { /* bundled fallback stays */ }
   resolveStoreSelection();
 }
-/* Rough state boxes for on-device detection. Coordinates are used only in
-   this moment, on this phone — never stored, never sent anywhere. */
+/* Rough state boxes for on-device detection — one per jurisdiction (all 50
+   states and DC), sized to cover the state, plus four tight metro boxes
+   (NYC, Philadelphia, St. Louis, El Paso) whose cities sit at the edge of
+   a big neighbor's rectangle. Where boxes overlap, the one whose center is
+   nearest the position wins. It stays rough at river borders by design:
+   Jersey City/Hoboken read as NY and Camden reads as PA — the confirmation
+   line ("You look like you're in {state}. If that's wrong, tap Change.")
+   is the safety net. Alaska's box covers the mainland; the far eastern
+   Aleutians (which cross the antimeridian) are not represented. Coordinates
+   are used only in this moment, on this phone — never stored, never sent
+   anywhere. */
 const STATE_BOXES = [
-  { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
-  { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
+  { code: "AL", minLat: 30.2, maxLat: 35.05, minLng: -88.5, maxLng: -84.9 },
+  { code: "AK", minLat: 51.2, maxLat: 71.4, minLng: -179.2, maxLng: -129.9 },
+  { code: "AZ", minLat: 31.33, maxLat: 37.0, minLng: -114.82, maxLng: -109.05 },
+  { code: "AR", minLat: 33.0, maxLat: 36.5, minLng: -94.62, maxLng: -89.65 },
+  { code: "CA", minLat: 32.53, maxLat: 42.0, minLng: -124.48, maxLng: -114.13 },
+  { code: "CO", minLat: 36.99, maxLat: 41.0, minLng: -109.05, maxLng: -102.04 },
+  { code: "CT", minLat: 40.95, maxLat: 42.05, minLng: -73.73, maxLng: -71.79 },
+  { code: "DE", minLat: 38.45, maxLat: 39.84, minLng: -75.79, maxLng: -74.98 },
+  { code: "DC", minLat: 38.79, maxLat: 38.99, minLng: -77.12, maxLng: -76.91 },
+  { code: "FL", minLat: 24.4, maxLat: 31.0, minLng: -87.6, maxLng: -79.97 },
+  { code: "GA", minLat: 30.36, maxLat: 35.0, minLng: -85.61, maxLng: -80.84 },
+  { code: "HI", minLat: 18.91, maxLat: 22.24, minLng: -160.25, maxLng: -154.8 },
+  { code: "ID", minLat: 41.99, maxLat: 49.0, minLng: -117.24, maxLng: -111.04 },
   { code: "IL", minLat: 36.9, maxLat: 42.65, minLng: -91.7, maxLng: -87.0 },
-  { code: "MI", minLat: 41.6, maxLat: 48.3, minLng: -90.5, maxLng: -82.3 },
+  { code: "IN", minLat: 37.7, maxLat: 41.9, minLng: -87.6, maxLng: -84.7 },
   { code: "IA", minLat: 40.3, maxLat: 43.5, minLng: -96.6, maxLng: -90.0 },
+  { code: "KS", minLat: 36.99, maxLat: 40.0, minLng: -102.05, maxLng: -94.59 },
   { code: "KY", minLat: 36.5, maxLat: 39.2, minLng: -89.6, maxLng: -81.9 },
-  { code: "MO", minLat: 35.9, maxLat: 40.7, minLng: -95.8, maxLng: -89.0 }
+  { code: "LA", minLat: 28.92, maxLat: 33.02, minLng: -94.04, maxLng: -88.82 },
+  { code: "ME", minLat: 43.06, maxLat: 47.46, minLng: -71.08, maxLng: -66.88 },
+  { code: "MD", minLat: 37.9, maxLat: 39.73, minLng: -79.49, maxLng: -74.99 },
+  { code: "MA", minLat: 41.18, maxLat: 42.89, minLng: -73.51, maxLng: -69.92 },
+  { code: "MI", minLat: 41.6, maxLat: 48.3, minLng: -90.5, maxLng: -82.3 },
+  { code: "MN", minLat: 43.5, maxLat: 49.38, minLng: -97.23, maxLng: -89.5 },
+  { code: "MS", minLat: 30.17, maxLat: 35.0, minLng: -91.66, maxLng: -88.1 },
+  { code: "MO", minLat: 35.9, maxLat: 40.7, minLng: -95.8, maxLng: -89.0 },
+  { code: "MO", minLat: 38.3, maxLat: 39.05, minLng: -90.85, maxLng: -90.17 }, /* St. Louis metro — east of it lies Illinois across the river */
+  { code: "MT", minLat: 44.36, maxLat: 49.0, minLng: -116.05, maxLng: -104.02 },
+  { code: "NE", minLat: 39.99, maxLat: 43.0, minLng: -104.05, maxLng: -95.31 },
+  { code: "NV", minLat: 35.0, maxLat: 42.0, minLng: -120.0, maxLng: -114.02 },
+  { code: "NH", minLat: 42.7, maxLat: 45.31, minLng: -72.56, maxLng: -70.62 },
+  { code: "NJ", minLat: 38.92, maxLat: 41.36, minLng: -75.56, maxLng: -73.89 },
+  { code: "NM", minLat: 31.33, maxLat: 37.0, minLng: -109.05, maxLng: -103.0 },
+  { code: "NY", minLat: 40.47, maxLat: 45.02, minLng: -79.76, maxLng: -71.86 },
+  { code: "NY", minLat: 40.4, maxLat: 41.25, minLng: -74.3, maxLng: -73.85 }, /* NYC metro — a tight box so the five boroughs out-center the NJ box */
+  { code: "NC", minLat: 33.75, maxLat: 36.58, minLng: -84.32, maxLng: -75.46 },
+  { code: "ND", minLat: 45.94, maxLat: 49.0, minLng: -104.05, maxLng: -96.55 },
+  { code: "OH", minLat: 38.4, maxLat: 41.98, minLng: -84.82, maxLng: -80.52 },
+  { code: "OK", minLat: 33.62, maxLat: 37.0, minLng: -103.0, maxLng: -94.43 },
+  { code: "OR", minLat: 41.99, maxLat: 46.29, minLng: -124.57, maxLng: -116.46 },
+  { code: "PA", minLat: 39.72, maxLat: 42.27, minLng: -80.52, maxLng: -74.69 },
+  { code: "PA", minLat: 39.6, maxLat: 40.45, minLng: -75.45, maxLng: -75.08 }, /* Philadelphia metro — tight box for the same reason */
+  { code: "RI", minLat: 41.14, maxLat: 42.02, minLng: -71.91, maxLng: -71.12 },
+  { code: "SC", minLat: 32.03, maxLat: 35.22, minLng: -83.35, maxLng: -78.54 },
+  { code: "SD", minLat: 42.48, maxLat: 45.95, minLng: -104.06, maxLng: -96.43 },
+  { code: "TN", minLat: 34.98, maxLat: 36.68, minLng: -90.31, maxLng: -81.65 },
+  { code: "TX", minLat: 25.83, maxLat: 36.5, minLng: -106.65, maxLng: -93.51 },
+  { code: "TX", minLat: 31.4, maxLat: 32.3, minLng: -107.0, maxLng: -106.2 }, /* El Paso metro — the big NM box's rectangle swallows it otherwise */
+  { code: "UT", minLat: 37.0, maxLat: 42.0, minLng: -114.05, maxLng: -109.04 },
+  { code: "VT", minLat: 42.72, maxLat: 45.02, minLng: -73.44, maxLng: -71.46 },
+  { code: "VA", minLat: 36.54, maxLat: 39.47, minLng: -83.68, maxLng: -75.24 },
+  { code: "WA", minLat: 45.54, maxLat: 49.0, minLng: -124.85, maxLng: -116.92 },
+  { code: "WV", minLat: 37.2, maxLat: 40.64, minLng: -82.64, maxLng: -77.72 },
+  { code: "WI", minLat: 42.35, maxLat: 47.3, minLng: -93.0, maxLng: -86.7 },
+  { code: "WY", minLat: 40.99, maxLat: 45.0, minLng: -111.06, maxLng: -104.05 }
 ];
 
 /* ------------------------------------------------------------- app state */
@@ -740,8 +860,9 @@ function loadPrefs() {
 const prefs = loadPrefs();
 function savePrefs() {
   try {
+    /* Secure, like gate.js's cookie — the site is HTTPS-only (v0.1.75). */
     document.cookie = PREFS_COOKIE + "=" + encodeURIComponent(JSON.stringify(prefs)) +
-      "; max-age=15552000; path=/; SameSite=Lax";
+      "; max-age=15552000; path=/; SameSite=Lax; Secure";
   } catch (e) { /* cookies blocked — the localStorage mirror below still saves */ }
   try {
     for (const k of Object.keys(prefs)) localStorage.setItem(LS_PREFIX + k, JSON.stringify(prefs[k]));
@@ -791,7 +912,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.72";
+const APP_VERSION = "v0.1.77";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -810,6 +931,23 @@ function renderStageBanner() {
   b.dataset.stage = STAGE;
   b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev");
 }
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/* Human-readable label for a data tag (v0.1.77, G16). Prefers a manifest
+   "label" field when the data repo provides one; otherwise derives the
+   date from the tag's import date (tags are import-YYYY-MM-DD-name).
+   Manual month names — no Intl dependence in old webviews. */
+function dataLabelFor(tag) {
+  if (dataManifestLabel) return dataManifestLabel;
+  const m = String(tag).match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(tag); /* unexpected tag shape — stay honest */
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (isNaN(d.getTime())) return String(tag);
+  return lang === "es"
+    ? d.getDate() + " de " + MONTHS_ES[d.getMonth()] + " de " + d.getFullYear()
+    : MONTHS_EN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+
 function setChrome() {
   document.documentElement.lang = lang;
   renderStageBanner();
@@ -819,11 +957,16 @@ function setChrome() {
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
   document.getElementById("foot-save").textContent = "📲 " + t("saveLink");
+  const aboutLink = document.getElementById("foot-about");
+  if (aboutLink) aboutLink.textContent = t("aboutLink");
   const dataLine = stateCode && STATES[stateCode]
     ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
         { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
     : "";
-  const tagLine = dataTag ? t("dataTagLine", { tag: dataTag }) : "";
+  /* v0.1.77 (G16): end users get a human-readable date, not the raw
+     import tag ("import-2026-12-14-apl-cleanup"). A future manifest may
+     carry a label; until then, derive the date from the tag. */
+  const tagLine = dataTag ? t("dataUpdatedLine", { date: dataLabelFor(dataTag) }) : "";
   document.getElementById("foot-data").textContent =
     [dataLine, tagLine].filter(Boolean).join(" · ");
   const pillLabel = document.getElementById("list-shortcut-label");
@@ -840,19 +983,32 @@ document.getElementById("foot-save").addEventListener("click", () => {
 /* ------------------------------------------------------------- data */
 async function loadBrowse(code) {
   if (dataCache[code]) return dataCache[code];
-  dataCache[code] = await fetchPackJson(STATES[code].browseFile);
+  dataCache[code] = await fetchPackJson(STATES[code].browseFile, validateBrowsePack);
   return dataCache[code];
 }
 async function loadApl(code) {
   code = code || stateCode;
   if (aplPacks[code]) return aplPacks[code];
-  aplPacks[code] = await fetchPackJson("apl-" + code.toLowerCase() + ".json");
+  aplPacks[code] = await fetchPackJson("apl-" + code.toLowerCase() + ".json",
+    (p, rel) => { validateAplPack(p, rel); if (p.stateCode !== code) throw new Error("APL state mismatch: " + rel); });
   return aplPacks[code];
 }
 /* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
 function normalizeCode(raw) {
   const digits = String(raw || "").replace(/\D/g, "").replace(/^0+/, "");
   return digits || "0";
+}
+/* v0.1.77 (D8): join a pack's category and subcategory for display,
+   dropping empty parts — one NM entry carries an empty "||" category,
+   which rendered as a bare " • " separator on the verdict and in saved
+   list details. Truncated source labels (VA's 20-char column) are a
+   data-import issue, flagged for the next import; this only hides what
+   is empty. */
+function catLine(cat, sub) {
+  return [cat, sub]
+    .filter((p) => typeof p === "string" && p.trim().length > 0)
+    .map((p) => p.trim())
+    .join(" • ");
 }
 function lookupIL(pack, raw) {
   const hit = pack.codes[normalizeCode(raw)];
@@ -915,7 +1071,7 @@ function route() {
   view.classList.toggle("layout-wide", wideLayout);
   document.getElementById("foot").classList.toggle("layout-wide", wideLayout);
   if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
-  if (!stateCode && parts[0] !== "state") return renderState(true);
+  if (!stateCode && parts[0] !== "state" && parts[0] !== "about") return renderState(true);
   if (parts.length === 0) return renderHome();
   if (parts[0] === "state") return renderState(false);
   /* States without barcode details (Tier 2) get no Check option at all
@@ -928,6 +1084,8 @@ function route() {
   if (parts[0] === "register") return renderRegister();
   if (parts[0] === "declined") return renderDeclined(parts[1] === "show");
   if (parts[0] === "save") return renderSave();
+  /* v0.1.77 (G15): About works with or without a state selected. */
+  if (parts[0] === "about") return renderAbout();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -996,7 +1154,7 @@ function renderStore() {
     .concat(STORES
       .filter((s) => storeAppliesTo(s, stateCode))
       .sort((a, b) => a.name.localeCompare(b.name, lang))
-      .map((s) => `<button type="button" class="state-row" data-store="${s.id}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
+      .map((s) => `<button type="button" class="state-row" data-store="${esc(s.id)}"${s.id === storeId ? " aria-current=\"true\"" : ""}>
       <span class="state-name">${esc(s.name)}</span>
       ${s.id === storeId ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
     </button>`)).join("");
@@ -1005,6 +1163,7 @@ function renderStore() {
     <p class="muted">${esc(t("storeNote"))}</p>
     <p class="small muted">${esc(t("storeWicNote"))}</p>
     <button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    <p class="small muted" style="margin:6px 0 0">${esc(t("storeGeoDisclosure"))}</p>
     <div id="store-geo-note" class="small muted" aria-live="polite"></div>
     <div id="store-suggest"></div>
     <div class="state-list">${rows}</div>
@@ -1051,10 +1210,15 @@ function distLabel(m) {
   return (ft / 5280).toFixed(1) + " mi";
 }
 
-/* Location suggestion (Bill, 2026-12-12): suggest the store from the
-   phone's position via OpenStreetMap data; the shopper always confirms —
-   the store is never set silently. Coordinates are used in the moment and
-   never stored or sent anywhere else. */
+/* Location suggestion (Bill, 2026-12-12; ruling 2026-12-15): suggest the
+   store from the phone's position via OpenStreetMap data; the shopper
+   always confirms — the store is never set silently. This is the app's
+   one disclosed exception to on-device handling: the precise coordinates
+   go to the Overpass community servers to run the lookup (and to the
+   fallback server if the first fails), and are never stored — only the
+   store the shopper confirms is kept. Disclosed beside the button
+   (storeGeoDisclosure); spec §5 amended to match. State detection, by
+   contrast, stays fully on-device (STATE_BOXES). */
 async function suggestStoreFromLocation() {
   const note = document.getElementById("store-geo-note");
   const box = document.getElementById("store-suggest");
@@ -1103,7 +1267,7 @@ async function suggestStoreFromLocation() {
   note.textContent = "";
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
     const s = STORES.find((x) => x.id === m.id);
-    return `<button type="button" class="btn btn-primary" data-suggest="${m.id}">
+    return `<button type="button" class="btn btn-primary" data-suggest="${esc(m.id)}">
       <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.name)}<span class="sub">${esc(m.name)} · ${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
   }).join("");
   box.querySelectorAll("[data-suggest]").forEach((b) =>
@@ -1121,7 +1285,7 @@ function renderState(firstRun) {
   const rows = codes.map((code) => {
     const st = STATES[code];
     const cur = code === stateCode;
-    return `<button type="button" class="state-row" data-code="${code}"${cur ? " aria-current=\"true\"" : ""}>
+    return `<button type="button" class="state-row" data-code="${esc(code)}"${cur ? " aria-current=\"true\"" : ""}>
       <span class="state-name">${esc(st.name)}</span>
       <span class="badge ${st.tier === 1 ? "badge-t1" : "badge-t2"}">${esc(t(st.tier === 1 ? "tierShort1" : "tierShort2"))}</span>
       ${cur ? `<span class="state-check" aria-hidden="true">✓</span>` : ""}
@@ -1167,6 +1331,7 @@ function pickState(code, wasDetected) {
   detectedOnce = !!wasDetected;
   prefs.detected = detectedOnce;
   savePrefs();
+  warmStatePacks(code);
   setChrome();
   location.hash = "#/";
   if ((location.hash || "#/") === "#/") route();
@@ -1174,12 +1339,23 @@ function pickState(code, wasDetected) {
 
 function detectState(manual) {
   const note = document.getElementById("geo-note");
-  if (!("geolocation" in navigator)) { if (note && manual) note.textContent = t("cameraProblem"); return; }
+  /* v0.1.75: this is the state picker, not the scanner — it gets its own
+     string instead of the camera error (adjudicated fix G9). */
+  if (!("geolocation" in navigator)) { if (note && manual) note.textContent = t("geoUnavailable"); return; }
   if (note) note.textContent = t("findingState");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const { latitude, longitude } = pos.coords; // used here only; never stored or sent
-      const box = STATE_BOXES.find((b) => latitude >= b.minLat && latitude <= b.maxLat && longitude >= b.minLng && longitude <= b.maxLng);
+      /* Nearest box center wins where the rough boxes overlap (state
+         borders) — first-match would be arbitrary there. */
+      let box = null, bestDist = Infinity;
+      for (const b of STATE_BOXES) {
+        if (latitude < b.minLat || latitude > b.maxLat || longitude < b.minLng || longitude > b.maxLng) continue;
+        const dLat = latitude - (b.minLat + b.maxLat) / 2;
+        const dLng = longitude - (b.minLng + b.maxLng) / 2;
+        const dist = dLat * dLat + dLng * dLng;
+        if (dist < bestDist) { bestDist = dist; box = b; }
+      }
       if (box && STATES[box.code]) pickState(box.code, true);
       else if (note) note.textContent = "";
     },
@@ -1285,7 +1461,7 @@ async function runILCheck(raw) {
         <span class="vtitle">${esc(t("yesTitle"))}</span>
         <p class="big" style="margin:4px 0"><strong>${esc(hit.description)}</strong></p>
         ${isStoreBrand(hit.description) ? `<p style="margin:4px 0">⭐ ${esc(t("storeBrandTag", { store: currentStore().name }))}</p>` : ""}
-        <p style="margin:4px 0">${esc(lang === "es" ? hit.categoryEs : hit.category)} • ${esc(lang === "es" ? hit.subcategoryEs : hit.subcategory)}</p>
+        <p style="margin:4px 0">${esc(catLine(lang === "es" ? hit.categoryEs : hit.category, lang === "es" ? hit.subcategoryEs : hit.subcategory))}</p>
         ${hit.sizeRule ? `<p class="size-rule" style="margin:4px 0">📏 ${esc(t("sizeRule"))} ${esc(hit.sizeRule)}</p>` : ""}
         <p class="small" style="margin:4px 0">${esc(t("yesBasis", { state: pack.state, date: pack.sourceDate }))} ${esc(t("registerFinal"))}</p>
       </div>
@@ -1293,7 +1469,7 @@ async function runILCheck(raw) {
       <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
-      addToList({ name: hit.description, detail: (lang === "es" ? hit.categoryEs : hit.category) + " • " + (lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
+      addToList({ name: hit.description, detail: catLine(lang === "es" ? hit.categoryEs : hit.category, lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
       e.target.textContent = t("added");
     });
     return;
@@ -1315,6 +1491,20 @@ async function runILCheck(raw) {
         <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))}</p>
       </div>
       <a class="btn btn-primary" href="#/helper/produce">${esc(t("produceHelperBtn"))}</a>
+      <a class="btn btn-small" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
+    return;
+  }
+  /* v0.1.75: 7-8 digit codes are real barcodes (UPC-E, EAN-8) — the
+     scanner reads them — but this build cannot expand or match them.
+     Say that honestly instead of implying a typo (adjudicated fix G5). */
+  if (digits.length >= 7 && digits.length <= 8) {
+    out.innerHTML = `
+      <div class="verdict verdict-check">
+        <span class="vicon" aria-hidden="true">⚠️</span>
+        <span class="vtitle">${esc(t("codeShortTitle"))}</span>
+        <p style="margin:4px 0">${esc(t("codeShortNote"))}</p>
+        <p class="small" style="margin:4px 0">${esc(t("youTyped", { code: digits }))} ${esc(t("registerFinal"))}</p>
+      </div>
       <a class="btn btn-small" href="#/browse">🛒 ${esc(t("noBrowse"))}</a>`;
     return;
   }
@@ -1929,7 +2119,9 @@ function wireOunces(p, kind) {
     }
     let line;
     if (sum > target) line = `<p class="helper-big over">${esc(t("ozOver", { n: fmtOz(sum - target), total: fmtOz(target) }))}</p>`;
-    else if (sum === target && sum > 0) line = `<p class="helper-big">${esc(t("ozExact", { total: fmtOz(target) }))}</p>`;
+    /* float-safe equality (v0.1.77, G17): 0.1 + 0.2 !== 0.3 exactly, so
+       a strict === showed "0 oz left" where the shopper meant "exact". */
+    else if (Math.abs(sum - target) < 0.005 && sum > 0) line = `<p class="helper-big">${esc(t("ozExact", { total: fmtOz(target) }))}</p>`;
     else line = `<p class="helper-big">${esc(t("ozLeft", { n: fmtOz(target - sum) }))}</p>`;
     out.innerHTML = `<p class="big" style="margin-bottom:2px">${esc(t("totalSoFar", { n: fmtOz(sum) }))}</p>` + line;
   }
@@ -2186,7 +2378,8 @@ function renderDeclined(showSummary) {
    that cannot be verified does not get the screener (WIC_SCREEN_STATES).
    Expansion round 2026-12-14: 32 more jurisdictions verified the same way
    (official clinic/apply page opened + 185% confirmed from a state or FNS
-   source; see ~/workspace/wic-checker/clinic-verification-2026-12-14.md).
+   source; see the clinic-verification report in CoveredCart/project,
+   reviews/clinic-verification-2026-12-14.md).
    DC stays out — its clinic pages verify, but no DC-published income
    figure could be confirmed. AK and HI stay out by rule: they use their
    own higher poverty guidelines, so this table would be wrong for them. */
@@ -2200,7 +2393,7 @@ const WIC_CLINICS = {
   IA: "https://hhs.iowa.gov/assistance-programs/food-assistance/wic-Iowa",
   WI: "https://www.dhs.wisconsin.gov/wic/agencies.htm",
   KY: "https://chfs.ky.gov/agencies/dph/dmch/nsb/Pages/wic.aspx",
-  MO: "https://health.mo.gov/living/wic/clinic-locator",
+  MO: "https://health.mo.gov/families/women-infants-children-wic",
   KS: "https://www.kdhe.ks.gov/wic/apply",
   NE: "https://dhhs.ne.gov/Pages/WIC.aspx",
   SD: "https://www.sd.gov/wic",
@@ -2222,7 +2415,7 @@ const WIC_CLINICS = {
   ME: "https://maine.gov/WIC",
   MD: "https://health.maryland.gov/phpa/wic/Pages/wic-apply.aspx",
   MA: "https://www.mass.gov/info-details/check-eligibility-for-wic",
-  MS: "https://healthyms.com/page/41,25323,128.html",
+  MS: "https://www.msdh.ms.gov/wic",
   MT: "https://dphhs.mt.gov/ecfsd/WIC/Eligibility",
   NH: "https://www.dhhs.nh.gov/programs-services/population-health/women-infant-children-nutrition-program",
   NJ: "https://www.nj.gov/health/fhs/wic/",
@@ -2507,7 +2700,7 @@ function neutralizeListGuidance(text) {
   let s = String(text || "").replace(/\s+/g, " ").trim();
   if (!s) return "";
   const marker = /(listed below|lista(?: de)? abajo|se (?:enumeran|indican|muestran) a continuación)/i;
-  const sentences = s.split(/(?<=[.!?])\s+/).map((sent) => {
+  const sentences = splitSentences(s).map((sent) => {
     const dash = sent.match(/^([^—]*)—\s*/);
     if (dash && marker.test(dash[1])) {
       const rest = sent.slice(dash[0].length).trim();
@@ -2518,8 +2711,16 @@ function neutralizeListGuidance(text) {
   s = sentences.join(" ");
   s = s.replace(/\s+(?:below|abajo|a continuación)(?=[.!?)]|\s*\(|$)/gi, "");
   s = s.replace(/\s+/g, " ").replace(/\s+([.!?,;:])/g, "$1").trim();
-  s = s.split(/(?<=[.!?])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).join(" ").trim();
+  s = splitSentences(s).filter((x) => /[\p{L}\p{N}]/u.test(x)).join(" ").trim();
   return s;
+}
+/* Lookbehind-free sentence split (v0.1.75): Safari before 16.4 rejects
+   lookbehind regex literals at parse time — one such literal stops this
+   whole file from loading, and the audience includes older iPhones
+   (spec §3). Same approach shortGuidance uses: match runs of non-terminal
+   characters plus their terminal punctuation, then trim. */
+function splitSentences(text) {
+  return (text.match(/[^.!?]+[.!?]*/g) || []).map((x) => x.trim()).filter(Boolean);
 }
 function shortGuidance(text) {
   const s = String(text || "").trim().replace(/\s+/g, " ");
@@ -2705,7 +2906,7 @@ async function resolveListExtras() {
      packs for a unique name + detail match and adopt that state, so the
      entry renders in the current language from its own state's data. */
   for (const c of shopList) {
-    if (c.st || c.verdict !== "check" || !c.name) continue;
+    if (c.st || c.verdict !== "check" || !c.name || c.unresolved) continue;
     const ex0 = extras.get(c.id);
     if (ex0 && ex0.name) continue;
     const candidates = [];
@@ -2737,6 +2938,14 @@ async function resolveListExtras() {
       out.detail = gname(m.g) + (sizes ? " • " + sizes : "");
       out.guidance = shortGuidance(neutralizeListGuidance(esField(m.it, "guidanceEs", "plainGuidance")));
       extras.set(c.id, out);
+    } else {
+      /* v0.1.75: stamp entries that found no unique match — without the
+         stamp, every renderList() re-ran this sweep over up to 51 state
+         packs (adjudicated fix G13/D13). The entry still renders from
+         its own saved name/detail, and still resolves against the
+         current state on every render (the cheap main path). */
+      c.unresolved = true;
+      dirty = true;
     }
   }
   if (dirty) saveList();
@@ -2788,7 +2997,10 @@ function updateListBadge() {
   const n = listTotalQty();
   badge.hidden = n === 0;
   badge.textContent = n > 99 ? "99+" : String(n);
-  btn.setAttribute("aria-label", t("myList") + (n > 0
+  /* WCAG 2.5.3 (Label in Name): the accessible name must contain the
+     visible pill text — so start from the pill's own string and append
+     the count, rather than the longer "My Shopping List" title. */
+  btn.setAttribute("aria-label", t("myListShort") + (n > 0
     ? " — " + n + " " + (n === 1 ? t("item") : t("items")) + " " + t("inYourList") : ""));
 }
 function verdictBadge(v) {
@@ -2796,7 +3008,10 @@ function verdictBadge(v) {
   if (v === "no") return `<span class="badge badge-no">❌ ${esc(t("verdictNo"))}</span>`;
   return `<span class="badge badge-check">⚠️ ${esc(t("verdictCheck"))}</span>`;
 }
-async function renderList() {
+/* keepScroll: in-list re-renders (qty/remove taps) must not yank the
+   shopper back to the top or move focus out of the button she just
+   tapped (v0.1.75). View entry still focuses the title. */
+async function renderList(keepScroll) {
   const n = shopList.length;
   const extras = await resolveListExtras();
   view.innerHTML = `
@@ -2832,21 +3047,21 @@ async function renderList() {
   view.querySelectorAll("[data-remove]").forEach((b) =>
     b.addEventListener("click", () => {
       shopList = shopList.filter((c) => c.id !== b.getAttribute("data-remove"));
-      saveList(); renderList();
+      saveList(); renderList(true);
     }));
   view.querySelectorAll("[data-dec]").forEach((b) =>
     b.addEventListener("click", () => {
       const c = shopList.find((x) => x.id === b.getAttribute("data-dec"));
-      if (c && (c.qty || 1) > 1) { c.qty--; saveList(); renderList(); }
+      if (c && (c.qty || 1) > 1) { c.qty--; saveList(); renderList(true); }
     }));
   view.querySelectorAll("[data-inc]").forEach((b) =>
     b.addEventListener("click", () => {
       const c = shopList.find((x) => x.id === b.getAttribute("data-inc"));
-      if (c && (c.qty || 1) < 99) { c.qty++; saveList(); renderList(); }
+      if (c && (c.qty || 1) < 99) { c.qty++; saveList(); renderList(true); }
     }));
   const clearBtn = document.getElementById("clear-list");
   if (clearBtn) clearBtn.addEventListener("click", showClearAsk);
-  focusTitle();
+  if (!keepScroll) focusTitle();
 }
 /* Clear-all confirms INLINE, in the page — never window.confirm(). That
    native dialog is not implemented in some in-app browsers/webviews,
@@ -2872,8 +3087,11 @@ function showClearAsk() {
    Cart like an app. Android/Chrome get a real install button through
    beforeinstallprompt; iOS Safari (no prompt API) gets three pictured
    steps. The card never appears when the app is already installed, and
-   dismissing it once (✕) is remembered in the settings cookie — it never
-   nags again. The footer link reopens the same instructions any time. */
+   dismissing it once (✕) is remembered on this phone (settings cookie
+   plus the localStorage mirror) when the browser keeps site data —
+   private browsing forgets it, and the card may come back. (v0.1.77,
+   D2: the old "never nags again" promise overstated what storage can
+   guarantee.) The footer link reopens the same instructions any time. */
 let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -2910,7 +3128,7 @@ function isAndroidDevice() {
 function saveCardShouldShow() {
   if (isStandalone()) return false;      // already running installed
   if (prefs.installed) return false;     // installed earlier
-  if (prefs.saveDismissed) return false; // ✕ tapped once — never nag again
+  if (prefs.saveDismissed) return false; // ✕ tapped once — remembered on this phone (private browsing forgets)
   return true;
 }
 
@@ -3014,6 +3232,26 @@ function wireSaveCard() {
 
 /* The footer link lands here — the same instructions, any time, even
    after the home card was dismissed. */
+/* About view (v0.1.77, G15 / spec §8): who made it, the not-official and
+   register-final-word statements, data provenance, the analytics
+   disclosure, and the on-device privacy promises. Works with or without
+   a state selected (route() exempts it from the state check). */
+function renderAbout() {
+  const st = stateCode && STATES[stateCode] ? STATES[stateCode] : null;
+  const dataLine = st
+    ? " " + t(st.tier === 1 ? "dataTier1" : "dataTier2", { state: st.name, date: st.sourceDate })
+    : "";
+  view.innerHTML = `
+    <h1>${esc(t("aboutTitle"))}</h1>
+    <div class="card"><p style="margin:0">${esc(t("aboutMade"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutRegister"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutData") + dataLine)}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutAnalytics"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutPrivacy"))}</p></div>
+    <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
+  focusTitle();
+}
+
 function renderSave() {
   const already = isStandalone() || prefs.installed;
   view.innerHTML = `
@@ -3112,7 +3350,26 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
-initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => { setChrome(); route(); });
+initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => {
+  /* v0.1.75: a saved state code the loaded index no longer knows (a
+     future import dropping a state) must not crash every route — reset
+     to the picker. Checked here, after loadStates, because the built-in
+     fallback STATES only holds three states. */
+  if (stateCode && !STATES[stateCode]) {
+    stateCode = null;
+    prefs.state = "";
+    savePrefs();
+  }
+  setChrome(); route();
+  /* First successful render: warm the saved state's packs in the
+     background (best-effort, never blocks shopping), and ask the browser
+     to hold onto storage so low-end devices don't evict the offline packs
+     under pressure (v0.1.73). */
+  if (stateCode) warmStatePacks(stateCode);
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+});
 
 /* Exported for headless tests (harmless in the browser). */
 if (typeof module !== "undefined" && module.exports) {

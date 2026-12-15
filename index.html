@@ -74,7 +74,7 @@
     <span class="brand-name">Covered Cart</span>
   </a>
   <div class="top-actions">
-    <a class="list-shortcut" id="list-shortcut" href="#/list" aria-label="My Shopping List">
+    <a class="list-shortcut" id="list-shortcut" href="#/list" aria-label="My List">
       <span id="list-shortcut-label">My List</span>
       <span class="list-badge" id="list-badge" hidden></span>
     </a>
@@ -92,11 +92,25 @@
   <p id="foot-disclaimer"></p>
   <p id="foot-data"></p>
   <p class="foot-save-line"><button type="button" class="link-btn foot-save" id="foot-save"></button></p>
+  <p class="foot-about-line"><a href="#/about" id="foot-about"></a></p>
   <p id="foot-ver"></p>
 </footer>
 
 <script src="app.js"></script>
-<script data-goatcounter="https://coveredcart.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+<script>
+  /* Analytics on production only (v0.1.75, adjudicated D1): dev/test
+     visits must not count against the production property (CoveredCart/
+     project staging guidance, 2026-12-13). The stage comes from the path,
+     the same derivation gate.js and sw.js use. */
+  (function () {
+    var seg = location.pathname.split("/").filter(Boolean)[0] || "";
+    if (seg === "dev" || seg === "test") return;
+    var s = document.createElement("script");
+    s.async = true;
+    s.setAttribute("data-goatcounter", "https://coveredcart.goatcounter.com/count");
+    s.src = "//gc.zgo.at/count.js";
+    document.body.appendChild(s);
+  })();
+</script>
 </body>
 </html>

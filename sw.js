@@ -1,7 +1,11 @@
 /* Covered Cart service worker — the app shell (HTML/JS/CSS) is network-first
    so fixes reach phones on the next open whenever there is signal; data
    packs and assets are stale-while-revalidate. Everything still works
-   fully offline after the first visit, including in the store. */
+   fully offline after the first visit, including in the store.
+   Two caches with separate lifetimes (v0.1.73): the shell cache is
+   version-keyed and replaced on every app update; the data cache is keyed
+   by the data manifest's tag, so a shopper's cached packs survive app
+   updates and are only replaced when the dataset itself changes. */
 /* Stage identity, mirroring app.js: this worker is served from /, /test/
    or /dev/ on one origin, and the stage comes from the script's own path,
    so each stage keeps its own offline cache and a promotion can never
@@ -10,7 +14,14 @@ const STAGE = (() => {
   const seg = self.location.pathname.split("/").filter(Boolean)[0] || "";
   return seg === "dev" || seg === "test" ? seg : "";
 })();
-const CACHE = "coveredcart-v0.1.72" + (STAGE ? "-" + STAGE : "");
+/* App shell cache — version-keyed; the promotion rule keeps this string in
+   step with APP_VERSION in app.js and version.json. */
+const CACHE = "coveredcart-v0.1.77" + (STAGE ? "-" + STAGE : "");
+/* Data cache — keyed by the data manifest's tag (resolved at install,
+   best-effort); falls back to the stable name when the data site is
+   unreachable. Survives app version bumps; replaced only when the dataset
+   tag changes. */
+let DATA_CACHE = "coveredcart-data" + (STAGE ? "-" + STAGE : "");
 function ownCache(k) {
   if (!k.startsWith("coveredcart-") && !k.startsWith("fullpantry-")) return false; /* legacy prefix included so pre-rename caches still get cleaned up */
   return STAGE ? k.endsWith("-" + STAGE) : !/-(dev|test)$/.test(k);
@@ -37,35 +48,53 @@ const PRECACHE = [
   "assets/brand/mark-onecolor.svg"
 ];
 /* Data packs live in the CoveredCart/data repo, served from the same
-   origin at /data/ (Bill, 2026-12-14). The small packs are precached from
-   there so a first visit works offline in the store. These adds are
-   best-effort: a data-site hiccup during install must never block the
-   app shell from installing — the app also keeps an in-repo data/ copy
-   as its fallback. */
+   origin at /data/ (Bill, 2026-12-14). Only the bootstrap files are
+   precached here; state packs are warmed up by the app when a state is
+   selected (app.js warmStatePacks), with names validated against the data
+   manifest — so a renamed pack can never strand a hardcoded list again
+   (the v0.1.70 incident). These adds are best-effort: a data-site hiccup
+   during install must never block the app shell from installing — the app
+   also keeps an in-repo data/ copy as its fallback. */
 const DATA_BASE = "https://coveredcart.com/data/";
-const DATA_PRECACHE = [
-  "manifest.json",
-  "states.json",
-  "stores.json",
-  "apl-il.json",
-  "browse-il.json",
-  "browse-in.json",
-  "browse-wi.json"
-].map((f) => DATA_BASE + f);
+const DATA_CORE = ["manifest.json", "states.json", "stores.json"].map((f) => DATA_BASE + f);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE)
-        .then(() => Promise.all(DATA_PRECACHE.map((u) => cache.add(u).catch(() => {})))))
-      .then(() => self.skipWaiting())
+    (async () => {
+      /* Shell first — it is the critical path. */
+      const cache = await caches.open(CACHE);
+      await cache.addAll(PRECACHE);
+      /* Then key the data cache by the dataset tag when the data site is
+         reachable (best-effort, with a hard timeout so a stalled data site
+         can never hold up the install). */
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const res = await fetch(DATA_BASE + "manifest.json", { cache: "no-cache", signal: ctrl.signal });
+          if (res.ok) {
+            const m = await res.json();
+            if (m && typeof m.tag === "string" && m.tag) {
+              DATA_CACHE = "coveredcart-data-" + m.tag + (STAGE ? "-" + STAGE : "");
+            }
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (e) { /* no tag — keep the stable data cache name */ }
+      const dc = await caches.open(DATA_CACHE);
+      await Promise.all(DATA_CORE.map((u) => dc.add(u).catch(() => {})));
+      self.skipWaiting();
+    })()
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ownCache(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => ownCache(k) && k !== CACHE && k !== DATA_CACHE)
+            .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -86,28 +115,30 @@ self.addEventListener("fetch", (event) => {
        to phones long after fixes were live (Bill, 2026-12-12). */
     event.respondWith(
       fetch(req, { cache: "no-cache" }).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
+        /* An origin error page must not masquerade as the app: throw so
+           the offline cache answers instead (v0.1.75, adjudicated G7). */
+        if (!res.ok) throw new Error("shell " + res.status);
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy));
         return res;
-      }).catch(() => caches.match(req, { ignoreSearch: true }))
+      }).catch(() => caches.match(req, { ignoreSearch: true })
+        .then((hit) => hit || Response.error()))
     );
     return;
   }
-  /* Data packs from the data site (coveredcart.com/data/*) get the same
-     treatment as everything below: serve the cache instantly and refresh
-     it in the background for next time. They are same-origin, so the
-     generic rule already covers them; the branch is spelled out so the
-     data path is never accidentally caught by the shell rule above. */
-  const isData = url.origin === self.location.origin && url.pathname.startsWith("/data/");
+  /* Data packs get stale-while-revalidate from the tag-keyed data cache,
+     so they survive app updates. This covers both the remote site
+     (coveredcart.com/data/*) and the in-repo fallback — on a stage path the
+     fallback resolves to /dev/data/... or /test/data/..., so the check is
+     on the path segment, not a "/data/" prefix. */
+  const isData = url.origin === self.location.origin && url.pathname.split("/").includes("data");
   if (isData) {
     event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((hit) => {
+      caches.open(DATA_CACHE).then((cache) => cache.match(req, { ignoreSearch: true })).then((hit) => {
         const refresh = fetch(req).then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
+            cache.put(req, copy);
           }
           return res;
         }).catch(() => hit);
@@ -116,16 +147,16 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  /* Everything else (in-repo fallback packs, brand assets, fonts): serve
-     the cache instantly and refresh it in the background for next time. */
+  /* Everything else (brand assets, fonts): serve the cache instantly and
+     refresh it in the background for next time. */
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    caches.open(CACHE).then((cache) => cache.match(req, { ignoreSearch: true })).then((hit) => {
       const refresh = fetch(req).then((res) => {
         if (res.ok && (url.origin === self.location.origin ||
                        url.hostname.endsWith("fonts.googleapis.com") ||
                        url.hostname.endsWith("fonts.gstatic.com"))) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          cache.put(req, copy);
         }
         return res;
       }).catch(() => hit);

@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+/* Covered Cart — CI static gates.
+   Zero dependencies; runs anywhere Node 20+ runs:  node tests/gates.mjs
+   These gates mirror the standing rules in the promotion process
+   (project/process/covered-cart-promotion-process.md): version consistency,
+   ES coverage, and the structural checks that must hold before anything is
+   promoted. Run them before committing (Meta Muse) and in CI (.github/workflows/ci.yml).
+   Exit code: 0 if every gate is green, 1 if any gate is red. */
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+process.chdir(ROOT);
+
+const results = [];
+function gate(name, fn) {
+  try {
+    const detail = fn();
+    results.push([name, true, detail || ""]);
+  } catch (e) {
+    results.push([name, false, e && e.message ? e.message : String(e)]);
+  }
+}
+function assert(ok, msg) { if (!ok) throw new Error(msg); }
+function readJson(rel) { return JSON.parse(readFileSync(rel, "utf8")); }
+function exists(rel) { return existsSync(path.join(ROOT, rel)); }
+
+/* PNG dimensions from the IHDR header (no image library needed). */
+function pngSize(file) {
+  const fd = readFileSync(file);
+  if (fd.length < 24 || fd.readUInt32BE(0) !== 0x89504e47) return null;
+  return { w: fd.readUInt32BE(16), h: fd.readUInt32BE(20) };
+}
+
+const appJs = readFileSync("app.js", "utf8");
+const swJs = readFileSync("sw.js", "utf8");
+const version = readJson("version.json").version;
+
+/* 1. JS syntax — the three browser scripts must parse. */
+gate("js-syntax", () => {
+  const files = ["app.js", "sw.js", "gate.js"];
+  for (const f of files) execFileSync("node", ["--check", f], { stdio: "pipe" });
+  return `${files.length} files parse`;
+});
+
+/* 1b. Old-browser parse safety — no regex lookbehind or named-group
+       literals in the shipped JS. Lookbehind requires Safari 16.4+; an
+       unsupported literal is an early SyntaxError that stops the whole
+       file from parsing (the v0.1.74-era G1 incident class). */
+gate("no-lookbehind-regex", () => {
+  for (const f of ["app.js", "sw.js", "gate.js"]) {
+    assert(!readFileSync(f, "utf8").includes("(?<"), `${f}: lookbehind/named-group regex literal — Safari < 16.4 won't parse it`);
+  }
+  return "clean";
+});
+
+/* 1c. UI string parity — the EN and ES tables in STR must carry exactly
+       the same keys (the standing "ES COVERAGE complete" promotion rule,
+       applied to interface strings; data-pack coverage is es-coverage). */
+gate("str-parity", () => {
+  const enStart = appJs.indexOf("  en: {");
+  const esStart = appJs.indexOf("  es: {");
+  assert(enStart > -1 && esStart > enStart, "STR language blocks not found");
+  const esEnd = appJs.indexOf("\n};", esStart);
+  const enBlock = appJs.slice(enStart, esStart);
+  const esBlock = appJs.slice(esStart, esEnd > -1 ? esEnd : appJs.length);
+  const keys = (block) => new Set([...block.matchAll(/^\s{4}([A-Za-z][A-Za-z0-9]*):/gm)].map((m) => m[1]));
+  const en = keys(enBlock);
+  const es = keys(esBlock);
+  const enOnly = [...en].filter((k) => !es.has(k));
+  const esOnly = [...es].filter((k) => !en.has(k));
+  assert(enOnly.length === 0 && esOnly.length === 0,
+    `STR parity broken — EN-only: [${enOnly.join(", ")}], ES-only: [${esOnly.join(", ")}]`);
+  return `${en.size} keys, identical in both tables`;
+});
+
+/* 2. JSON validity — every data pack plus the manifest and version file. */
+gate("json-validity", () => {
+  let n = 0;
+  for (const f of readdirSync("data")) {
+    if (f.endsWith(".json")) { readJson(path.join("data", f)); n++; }
+  }
+  readJson("manifest.webmanifest"); n++;
+  readJson("version.json"); n++;
+  return `${n} JSON files parse`;
+});
+
+/* 3. sitemap.xml structure — the file is tiny and fixed-shape; validate
+      structure without an XML library (no dependencies). */
+gate("sitemap-structure", () => {
+  const xml = readFileSync("sitemap.xml", "utf8");
+  assert(xml.includes("<urlset"), "missing <urlset>");
+  const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+  assert(locs.length > 0, "no <loc> entries");
+  for (const u of locs) assert(u.startsWith("https://coveredcart.com"), `non-canonical loc: ${u}`);
+  const mods = [...xml.matchAll(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/g)].map((m) => m[1]);
+  for (const d of mods) assert(/^\d{4}-\d{2}-\d{2}$/.test(d), `bad lastmod date: ${d}`);
+  return `${locs.length} locs, ${mods.length} lastmods`;
+});
+
+/* 4. robots.txt — present and meaningful. */
+gate("robots-txt", () => {
+  const t = readFileSync("robots.txt", "utf8");
+  assert(t.trim().length > 0, "empty");
+  assert(/User-agent/i.test(t), "no User-agent line");
+  assert(/Sitemap/i.test(t) || /Allow/i.test(t), "no Sitemap/Allow directive");
+  return "ok";
+});
+
+/* 5. Service worker precache integrity — every relative precache entry must
+      exist on disk (a missing entry fails the whole install), and data
+      precache entries must be .json files under the data base. */
+gate("sw-precache", () => {
+  const m = swJs.match(/const PRECACHE = \[([\s\S]*?)\];/);
+  assert(m, "PRECACHE array not found");
+  const entries = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+  assert(entries.length > 0, "empty PRECACHE");
+  const missing = entries.filter((p) => p !== "./" && !exists(p));
+  assert(missing.length === 0, `precache entries missing on disk: ${missing.join(", ")}`);
+  const dm = swJs.match(/const DATA_CORE = \[([\s\S]*?)\]\.map/);
+  assert(dm, "DATA_CORE not found");
+  const dataEntries = [...dm[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+  const badData = dataEntries.filter((f) => !f.endsWith(".json"));
+  assert(badData.length === 0, `DATA_CORE entries not .json: ${badData.join(", ")}`);
+  return `${entries.length} shell entries exist; ${dataEntries.length} core data entries`;
+});
+
+/* 6. Version consistency — the promotion rule: APP_VERSION and the SW cache
+      name carry the same version string, and version.json matches both. */
+gate("version-consistency", () => {
+  const av = appJs.match(/const APP_VERSION = "([^"]+)"/);
+  assert(av, "APP_VERSION not found in app.js");
+  const cache = swJs.match(/const CACHE = "([^"]+)"/);
+  assert(cache, "CACHE not found in sw.js");
+  assert(av[1] === version, `APP_VERSION ${av[1]} != version.json ${version}`);
+  assert(cache[1] === "coveredcart-" + version, `sw.js CACHE "${cache[1]}" != coveredcart-${version}`);
+  return `${version} everywhere`;
+});
+
+/* 7. State index integrity — states.json refs, tiers, APL pack coverage,
+      no orphan packs, and the app's hardcoded fallback subset. */
+gate("states-integrity", () => {
+  const states = readJson("data/states.json");
+  assert(Array.isArray(states) && states.length > 0, "states.json is not a non-empty array");
+  const codes = new Set();
+  for (const s of states) {
+    assert(/^[A-Z]{2}$/.test(s.code), `bad state code: ${s.code}`);
+    assert(!codes.has(s.code), `duplicate state code: ${s.code}`);
+    codes.add(s.code);
+    assert(s.tier === 1 || s.tier === 2, `${s.code}: tier must be 1 or 2, got ${s.tier}`);
+    assert(typeof s.browseFile === "string" && s.browseFile.startsWith("data/browse-"), `${s.code}: bad browseFile ${s.browseFile}`);
+    assert(exists(s.browseFile), `${s.code}: browseFile missing: ${s.browseFile}`);
+    assert(s.browseFile === `data/browse-${s.code.toLowerCase()}.json`, `${s.code}: browseFile does not match code`);
+  }
+  /* Tier 1 (UPC-level) states must have an APL pack, and no APL pack may exist
+     for a non-tier-1 state. */
+  const aplOnDisk = new Set(readdirSync("data").filter((f) => f.startsWith("apl-")).map((f) => f.slice(4, 6).toUpperCase()));
+  for (const s of states) {
+    if (s.tier === 1) assert(aplOnDisk.has(s.code), `${s.code}: tier 1 but no apl-${s.code.toLowerCase()}.json`);
+  }
+  for (const code of aplOnDisk) {
+    const st = states.find((s) => s.code === code);
+    assert(st && st.tier === 1, `apl pack for ${code} but no tier-1 state entry`);
+  }
+  /* No orphan browse packs. */
+  const referenced = new Set(states.map((s) => path.basename(s.browseFile)));
+  const orphans = readdirSync("data").filter((f) => f.startsWith("browse-") && !referenced.has(f));
+  assert(orphans.length === 0, `orphan browse packs: ${orphans.join(", ")}`);
+  /* The app's hardcoded fallback states (used before states.json loads) must
+     be a subset of the index. */
+  const fb = [...appJs.matchAll(/^\s{2}([A-Z]{2}): \{ name:/gm)].map((m) => m[1]);
+  assert(fb.length > 0, "no fallback states found in app.js");
+  for (const c of fb) assert(codes.has(c), `app.js fallback state ${c} not in states.json`);
+  return `${states.length} states (${[...codes].length} unique), ${aplOnDisk.size} APL packs, fallback {${fb.join(",")}}`;
+});
+
+/* 7b. State-detection coverage — every jurisdiction in states.json has at
+       least one detection box in app.js (and no box for a state that
+       doesn't exist), and every box is well-formed. Big-border metros
+       (NYC, Philadelphia, St. Louis, El Paso) legitimately carry two boxes. */
+gate("state-boxes-coverage", () => {
+  const m = appJs.match(/const STATE_BOXES = (\[[\s\S]*?\]);/);
+  assert(m, "STATE_BOXES not found in app.js");
+  const boxes = eval(m[1]); /* our own source file — an array literal */
+  const codes = new Set(readJson("data/states.json").map((s) => s.code));
+  const seen = new Set();
+  for (const b of boxes) {
+    assert(/^[A-Z]{2}$/.test(b.code), `bad box code: ${b.code}`);
+    assert(b.minLat < b.maxLat && b.minLng < b.maxLng, `${b.code}: inverted box`);
+    assert(codes.has(b.code), `detection box for unknown state: ${b.code}`);
+    seen.add(b.code);
+  }
+  const missing = [...codes].filter((c) => !seen.has(c));
+  assert(missing.length === 0, `no detection box for: ${missing.join(", ")}`);
+  return `${boxes.length} boxes cover all ${codes.size} jurisdictions`;
+});
+
+/* 8. Web manifest — required fields, icons exist at their declared sizes,
+      screenshots exist. */
+gate("manifest-integrity", () => {
+  const man = readJson("manifest.webmanifest");
+  for (const k of ["name", "short_name", "start_url", "display", "scope"]) {
+    assert(man[k], `manifest missing ${k}`);
+  }
+  const icons = man.icons || [];
+  assert(icons.length > 0, "no icons");
+  for (const i of icons) {
+    assert(exists(i.src), `icon missing: ${i.src}`);
+    if (i.sizes && i.sizes !== "any") {
+      const m = i.sizes.match(/^(\d+)x(\d+)$/);
+      assert(m, `icon ${i.src}: unparsable sizes "${i.sizes}"`);
+      const dims = pngSize(path.join(ROOT, i.src));
+      assert(dims, `icon ${i.src}: not a readable PNG`);
+      assert(dims.w === +m[1] && dims.h === +m[2], `icon ${i.src}: declared ${i.sizes}, actual ${dims.w}x${dims.h}`);
+    }
+  }
+  for (const s of man.screenshots || []) {
+    assert(exists(s.src), `screenshot missing: ${s.src}`);
+  }
+  return `${icons.length} icons, ${(man.screenshots || []).length} screenshots`;
+});
+
+/* 9. HTML shell — every local href/src in index.html resolves, and tags balance. */
+gate("html-shell", () => {
+  const html = readFileSync("index.html", "utf8");
+  const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+  const local = refs.filter((r) => !/^(https?:|\/\/|#|data:|mailto:)/.test(r));
+  const missing = local.filter((r) => !exists(r));
+  assert(missing.length === 0, `local refs missing: ${missing.join(", ")}`);
+  const VOID = new Set(["meta", "link", "img", "br", "hr", "input", "source"]);
+  const stack = [];
+  let err = "";
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g)) {
+    const [, close, tag, selfClose] = m;
+    const t = tag.toLowerCase();
+    if (VOID.has(t) || selfClose) continue;
+    if (!close) stack.push(t);
+    else {
+      if (stack.length && stack[stack.length - 1] === t) stack.pop();
+      else { err = `mismatch </${t}>`; break; }
+    }
+  }
+  assert(!err, `unbalanced: ${err}`);
+  assert(stack.length === 0, `unclosed tags: ${stack.join(", ")}`);
+  return `${local.length} local refs resolve, tags balanced`;
+});
+
+/* 10. Brand images — the OG image matches its declared dimensions (the meta
+       tags claim 1200x630), the apple-touch-icon is at least 180px, and every
+       PNG under assets/ is a real PNG. */
+gate("brand-images", () => {
+  const html = readFileSync("index.html", "utf8");
+  const w = html.match(/og:image:width" content="(\d+)"/);
+  const h = html.match(/og:image:height" content="(\d+)"/);
+  const og = pngSize("assets/brand/og-image.png");
+  assert(og, "og-image.png is not a readable PNG");
+  if (w && h) {
+    assert(og.w === +w[1] && og.h === +h[1], `og-image declared ${w[1]}x${h[1]}, actual ${og.w}x${og.h}`);
+  }
+  const at = pngSize("assets/brand/apple-touch-icon.png");
+  assert(at && at.w >= 180 && at.h >= 180, `apple-touch-icon too small: ${at ? at.w + "x" + at.h : "unreadable"}`);
+  for (const f of readdirSync("assets/brand")) {
+    if (f.endsWith(".png")) assert(pngSize(path.join("assets/brand", f)), `assets/brand/${f}: not a readable PNG`);
+  }
+  return `og ${og.w}x${og.h}, touch-icon ${at.w}x${at.h}`;
+});
+
+/* 11. EN/ES coverage — the standing promotion rule: no untranslated strings
+       ride a build. Browse packs: every group and item carries Spanish, and
+       parallel arrays (allowed/allowedEs, notAllowed/notAllowedEs) stay the
+       same length; sizes have a Spanish rendering whenever English does.
+       APL packs: catsEs mirrors cats one-for-one. */
+gate("es-coverage", () => {
+  let items = 0;
+  const nonEmpty = (v) => (typeof v === "string" ? v.trim().length > 0 : Array.isArray(v) ? v.length > 0 : false);
+  for (const f of readdirSync("data").filter((x) => x.startsWith("browse-")).sort()) {
+    const pack = readJson(path.join("data", f));
+    for (const g of pack.groups || []) {
+      assert(nonEmpty(g.nameEs), `${f}: group "${g.name}" has no nameEs`);
+      for (const it of g.items || []) {
+        items++;
+        const where = `${f}: "${it.name}"`;
+        assert(nonEmpty(it.nameEs), `${where}: missing nameEs`);
+        if (nonEmpty(it.plainGuidance)) assert(nonEmpty(it.guidanceEs), `${where}: plainGuidance without guidanceEs`);
+        if (Array.isArray(it.allowed) && it.allowed.length > 0) {
+          assert(Array.isArray(it.allowedEs) && it.allowedEs.length === it.allowed.length,
+            `${where}: allowedEs length ${it.allowedEs ? it.allowedEs.length : "n/a"} != allowed ${it.allowed.length}`);
+        }
+        if (Array.isArray(it.notAllowed) && it.notAllowed.length > 0) {
+          assert(Array.isArray(it.notAllowedEs) && it.notAllowedEs.length === it.notAllowed.length,
+            `${where}: notAllowedEs length != notAllowed ${it.notAllowed.length}`);
+        }
+        if (nonEmpty(it.sizes)) assert(nonEmpty(it.sizesEs), `${where}: sizes without sizesEs`);
+      }
+    }
+  }
+  let apls = 0;
+  for (const f of readdirSync("data").filter((x) => x.startsWith("apl-")).sort()) {
+    const pack = readJson(path.join("data", f));
+    apls++;
+    const cats = pack.cats || [];
+    const catsEs = pack.catsEs || [];
+    assert(catsEs.length === cats.length, `${f}: catsEs ${catsEs.length} != cats ${cats.length}`);
+    for (const c of catsEs) assert(typeof c === "string" && c.trim().length > 0, `${f}: empty catsEs entry`);
+  }
+  return `${items} browse items + ${apls} APL packs fully covered`;
+});
+
+/* 12. No references to the legacy state-first APL names (<st>-apl.json), which
+       were removed from the data repo by import-2026-12-14-apl-cleanup. */
+gate("stale-legacy-apl-names", () => {
+  const files = ["app.js", "sw.js", "gate.js", "index.html", "manifest.webmanifest", "robots.txt", "sitemap.xml", "version.json", "data/states.json"];
+  const re = /[a-z]{2}-apl\.json/;
+  for (const f of files) {
+    assert(!re.test(readFileSync(f, "utf8")), `${f}: references removed legacy name (${readFileSync(f, "utf8").match(re)})`);
+  }
+  return "clean";
+});
+
+/* Report. */
+let red = 0;
+for (const [name, ok, detail] of results) {
+  console.log(`GATE ${name}: ${ok ? "GREEN" : "RED"}${detail ? " — " + detail : ""}`);
+  if (!ok) red++;
+}
+console.log(`\nSUMMARY: ${results.length} gates, ${red} red`);
+process.exit(red ? 1 : 0);
