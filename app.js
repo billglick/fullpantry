@@ -67,6 +67,7 @@ const STR = {
     dataTier1: "{state}: the state's barcode list ({date}). It can say yes or no for a barcode.",
     dataTier2: "{state}: the state's food list ({date}). It gives rules to check foods. It does not list barcodes.",
     dataUpdatedLine: "Food data updated: {date}",
+    offlineSaved: "{state} data is saved for offline use.",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
     stopScan: "Turn off the camera",
@@ -340,6 +341,7 @@ const STR = {
     dataTier1: "Datos de {state}: la lista de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
     dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
     dataUpdatedLine: "Datos de alimentos actualizados: {date}",
+    offlineSaved: "Datos de {state}: guardados para usar sin conexión.",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
     stopScan: "Apagar la cámara",
@@ -670,8 +672,13 @@ function validateAplPack(p, rel) {
    online open retries; shopping is never blocked. When the data manifest
    is loaded, pack names are validated against it first — nothing blind is
    fetched, so a renamed pack can never strand a hardcoded list (the
-   v0.1.70 drift class). The service worker caches whatever succeeds. */
+   v0.1.70 drift class). The service worker caches whatever succeeds.
+   When EVERY pack for the state comes back OK, the state joins
+   warmDone and the home screen says so (v0.1.79, Bill's ask — the
+   notice below); a failed or partial warm-up stays silent and the
+   next online open retries, exactly as before. */
 const warmRequested = new Set();
+const warmDone = new Set();
 function warmStatePacks(code) {
   const st = STATES[code];
   if (!st || warmRequested.has(code)) return;
@@ -680,11 +687,32 @@ function warmStatePacks(code) {
   if (st.browseFile) rels.push(String(st.browseFile).replace(/^data\//, ""));
   if (st.tier === 1) rels.push("apl-" + code.toLowerCase() + ".json");
   (async () => {
+    let fetched = 0;
     for (const rel of rels) {
       if (dataManifestPacks && !dataManifestPacks[rel]) continue; /* not part of this dataset */
-      try { await fetch(dataUrl(rel), { cache: "default" }); } catch (e) { /* best-effort */ }
+      try {
+        const res = await fetch(dataUrl(rel), { cache: "default" });
+        if (!res || !res.ok) return; /* partial warm-up: no notice */
+        fetched++;
+      } catch (e) { return; /* best-effort: no notice */ }
     }
+    if (fetched > 0) { warmDone.add(code); renderOfflineNote(); }
   })();
+}
+
+/* Offline-ready notice (v0.1.79): fills the home screen's notice slot
+   when the CURRENTLY selected state's packs are all cached. Follows
+   the selected state — a different state's warm-up never speaks for
+   this one — and re-renders in the current language via t(). No-ops
+   off the home screen; renderHome calls it after building the view,
+   and warmStatePacks calls it when a warm-up lands while home is up. */
+function renderOfflineNote() {
+  const slot = document.getElementById("offline-note-slot");
+  if (!slot) return;
+  const st = stateCode && STATES[stateCode];
+  slot.innerHTML = st && warmDone.has(stateCode)
+    ? `<div class="banner" role="status"><span class="grow">✓ ${esc(t("offlineSaved", { state: st.name }))}</span></div>`
+    : "";
 }
 
 async function loadStates() {
@@ -912,7 +940,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.78";
+const APP_VERSION = "v0.1.79";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1121,6 +1149,7 @@ function renderHome() {
         <strong>${esc(storeBarName())}</strong>
       </a>
     </div>
+    <div id="offline-note-slot"></div>
     <div class="home-grid">
     ${/* The list leads the home actions whenever it has anything on it
          (Bill, 2026-12-14 — "it should be at the top, if there is a
@@ -1142,6 +1171,7 @@ function renderHome() {
   detectedOnce = false; prefs.detected = false; savePrefs();
   document.getElementById("share-btn").addEventListener("click", shareApp);
   wireSaveCard();
+  renderOfflineNote();
   focusTitle();
 }
 
