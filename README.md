@@ -1,5 +1,7 @@
 # Covered Cart
 
+**App version:** 0.1.80
+
 A free shopping helper for WIC families: check whether an item qualifies, and browse the foods that do — before checkout, in the aisle, even with no signal.
 
 - **States:** all 50 states and DC (51 jurisdictions) — 26 with UPC-level APL data for barcode checks, the rest rules-based from their official food lists
