@@ -693,6 +693,11 @@ function warmStatePacks(code) {
       try {
         const res = await fetch(dataUrl(rel), { cache: "default" });
         if (!res || !res.ok) return; /* partial warm-up: no notice */
+        /* A response the SW served from the PREVIOUS data edition
+           (mid-refresh fallback, marked x-cc-prev-edition) is not
+           this edition's pack landing — it must not earn the notice
+           for the current dataset (v0.1.79). */
+        if (res.headers && res.headers.get("x-cc-prev-edition")) return;
         fetched++;
       } catch (e) { return; /* best-effort: no notice */ }
     }
