@@ -791,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.67";
+const APP_VERSION = "v0.1.68";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -846,7 +846,7 @@ async function loadBrowse(code) {
 async function loadApl(code) {
   code = code || stateCode;
   if (aplPacks[code]) return aplPacks[code];
-  aplPacks[code] = await fetchPackJson(code.toLowerCase() + "-apl.json");
+  aplPacks[code] = await fetchPackJson("apl-" + code.toLowerCase() + ".json");
   return aplPacks[code];
 }
 /* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
