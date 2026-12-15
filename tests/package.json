@@ -1,7 +1,7 @@
 {
   "name": "coveredcart-tests",
   "private": true,
-  "version": "0.1.79",
+  "version": "0.1.80",
   "description": "Browser smoke + accessibility tests for the Covered Cart PWA (CI).",
   "type": "module",
   "scripts": {

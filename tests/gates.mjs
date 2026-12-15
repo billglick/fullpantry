@@ -195,7 +195,10 @@ gate("sw-mid-refresh-safety", () => {
       the repo must not carry a competing number — the scaffold's 1.0.0
       in tests/package.json and its lockfile drifted from the app), so
       every bump updates package.json and both lockfile spots, or CI
-      fails here. npm versions carry no leading "v". */
+      fails here. npm versions carry no leading "v". The README's
+      "**App version:**" line is asserted too — the repo's front door
+      shows the app version, not a tooling version (Bill, 2026-12-15;
+      Node's version is pinned in .nvmrc instead). */
 gate("version-consistency", () => {
   const av = appJs.match(/const APP_VERSION = "([^"]+)"/);
   assert(av, "APP_VERSION not found in app.js");
@@ -210,7 +213,10 @@ gate("version-consistency", () => {
   assert(lock.version === bare, `tests/package-lock.json version ${lock.version} != app version ${bare}`);
   assert(lock.packages && lock.packages[""] && lock.packages[""].version === bare,
     `tests/package-lock.json packages."" version ${lock.packages && lock.packages[""] && lock.packages[""].version} != app version ${bare}`);
-  return `${version} everywhere (tests package ${bare})`;
+  const readme = readFileSync("README.md", "utf8");
+  assert(readme.includes(`**App version:** ${bare}`),
+    `README.md does not carry the line "**App version:** ${bare}" — the repo's front door must show the app version`);
+  return `${version} everywhere (tests package + README ${bare})`;
 });
 
 /* 7. State index integrity — states.json refs, tiers, APL pack coverage,

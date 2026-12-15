@@ -14,8 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: App version
+        run: |
+          APP_VERSION=$(node -p "require('./version.json').version")
+          echo "# Covered Cart app version: $APP_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::Covered Cart app version: $APP_VERSION"
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - name: Check external URLs
         run: node tests/check-links.mjs
