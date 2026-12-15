@@ -791,7 +791,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.70";
+const APP_VERSION = "v0.1.71";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -2216,10 +2216,10 @@ const WIC_CLINICS = {
   CT: "https://portal.ct.gov/DPH/WIC/How-To-Apply",
   DE: "https://delaware.wicresources.org/what-is-wic/",
   FL: "https://santarosa.floridahealth.gov/programs-services/clinical-and-nutrition-services/wic/",
-  GA: "http://dph.georgia.gov/WIC",
-  ID: "http://healthandwelfare.idaho.gov/services-programs/food-assistance/apply-wic",
+  GA: "https://dph.georgia.gov/WIC",
+  ID: "https://healthandwelfare.idaho.gov/services-programs/food-assistance/apply-wic",
   LA: "https://louisianawic.org/about-wic/how-to-apply/",
-  ME: "http://maine.gov/WIC",
+  ME: "https://maine.gov/WIC",
   MD: "https://health.maryland.gov/phpa/wic/Pages/wic-apply.aspx",
   MA: "https://www.mass.gov/info-details/check-eligibility-for-wic",
   MS: "https://healthyms.com/page/41,25323,128.html",
