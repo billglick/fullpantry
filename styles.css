@@ -547,3 +547,35 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
   #stage-banner { padding-top: 5px; padding-bottom: 5px; }
   main.wrap { padding-top: 10px; }
 }
+
+/* Safe-area insets (Bill, 2026-12-14) — the viewport uses
+   viewport-fit=cover, so the page paints edge to edge; these rules keep
+   content clear of the notch, the landscape side insets, and the home
+   indicator while the backgrounds bleed into those areas. On devices
+   without insets every env() below is 0 and nothing changes. */
+.sticky-head {
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--cream);
+}
+/* The stage banner (dev/test) paints its own color across the top
+   strip; its text keeps the banner's usual 10px, below the inset.
+   Production has no banner — the strip is the topbar's cream. */
+#stage-banner {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+.topbar {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (max-width: 520px) {
+  .topbar {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+}
+.wrap {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.foot { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
