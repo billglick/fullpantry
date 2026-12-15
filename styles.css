@@ -12,6 +12,7 @@
   --red-text: #B3261E;
   --focus: #9A5B00;
   --row-border: #8A7D5C;
+  --border: #8A7D5C;
   --red-bg: #FBEAE8;
   --green-bg: #E4F2E9;
   --amber-bg: #FDF0DA;
@@ -292,6 +293,7 @@ ul.no li::before { content: "🚫"; }
     --red-text: #F0938C;
     --focus: #F59C2E;
     --row-border: #6B9577;
+    --border: #6B9577;
   }
   .card { box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .topbar { border-bottom-color: #3FA463; }
