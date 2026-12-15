@@ -59,7 +59,7 @@ const STR = {
     aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
     aboutRegister: "The store register is the final word. Covered Cart helps you check before you get to the line, but the store decides what it accepts.",
     aboutData: "Food lists come from each state's official WIC documents. Every list shows its source and date.",
-    aboutAnalytics: "Covered Cart counts page visits with GoatCounter, a privacy-friendly counter: no cookies, nothing stored about you — just aggregate counts. Counting is turned off on the dev and test builds.",
+    aboutAnalytics: "Covered Cart counts page visits with GoatCounter, a privacy-friendly counter: no cookies, nothing stored about you — just aggregate counts.",
     aboutPrivacy: "No accounts. Card numbers and PINs are never asked for, stored, or sent. Your shopping list and your photos stay on this phone.",
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
@@ -332,7 +332,7 @@ const STR = {
     aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
     aboutRegister: "La caja registradora de la tienda tiene la última palabra. Covered Cart le ayuda a revisar antes de llegar a la línea, pero la tienda decide qué acepta.",
     aboutData: "Las listas de alimentos provienen de los documentos oficiales de WIC de cada estado. Cada lista muestra su fuente y su fecha.",
-    aboutAnalytics: "Covered Cart cuenta las visitas con GoatCounter, un contador respetuoso con la privacidad: sin cookies, sin guardar nada sobre usted — solo conteos agregados. El conteo está desactivado en las versiones de desarrollo y de prueba.",
+    aboutAnalytics: "Covered Cart cuenta las visitas con GoatCounter, un contador respetuoso con la privacidad: sin cookies, sin guardar nada sobre usted — solo conteos agregados.",
     aboutPrivacy: "Sin cuentas. Nunca se piden, se guardan ni se envían números de tarjeta ni PIN. Su lista de compras y sus fotos quedan en este teléfono.",
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
@@ -912,7 +912,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.77";
+const APP_VERSION = "v0.1.78";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */

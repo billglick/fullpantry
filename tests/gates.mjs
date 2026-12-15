@@ -127,6 +127,27 @@ gate("sw-precache", () => {
   return `${entries.length} shell entries exist; ${dataEntries.length} core data entries`;
 });
 
+/* 5b. SW data-cache resolution — the data cache name must be resolvable
+       in the FETCH path, not only in the install handler. A service
+       worker restarts with a fresh global scope, so a name learned only
+       at install reverts to the stable name on every restart and the
+       packs warmed under the tag name become invisible offline (the
+       v0.1.78 fix). Require a caches.keys()-based discovery function
+       that the fetch handler actually awaits. */
+gate("sw-data-cache-resolution", () => {
+  assert(!swJs.includes("let DATA_CACHE"), "sw.js keeps the data cache name in an install-time-only mutable (let DATA_CACHE) — it is forgotten on worker restart");
+  const resolverIdx = swJs.indexOf("function dataCacheName(");
+  assert(resolverIdx > -1, "no dataCacheName() resolver in sw.js");
+  const fetchIdx = swJs.indexOf('addEventListener("fetch"');
+  assert(fetchIdx > -1, "fetch handler not found in sw.js");
+  assert(resolverIdx < fetchIdx, "dataCacheName() must be defined ahead of the fetch handler");
+  assert(swJs.slice(resolverIdx, fetchIdx).includes("caches.keys()"),
+    "dataCacheName() does not discover existing caches via caches.keys()");
+  assert(swJs.slice(fetchIdx).includes("dataCacheName()"),
+    "fetch handler never resolves the data cache name");
+  return "fetch path resolves the data cache via caches.keys() discovery";
+});
+
 /* 6. Version consistency — the promotion rule: APP_VERSION and the SW cache
       name carry the same version string, and version.json matches both. */
 gate("version-consistency", () => {
