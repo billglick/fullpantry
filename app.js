@@ -674,9 +674,10 @@ function validateAplPack(p, rel) {
    fetched, so a renamed pack can never strand a hardcoded list (the
    v0.1.70 drift class). The service worker caches whatever succeeds.
    When EVERY pack for the state comes back OK, the state joins
-   warmDone and the home screen says so (v0.1.79, Bill's ask — the
-   notice below); a failed or partial warm-up stays silent and the
-   next online open retries, exactly as before. */
+   warmDone and a toast says so (v0.1.79, Bill's ask; toast
+   presentation v0.1.80 — showOfflineToast below); a failed or
+   partial warm-up stays silent and the next online open retries,
+   exactly as before. */
 const warmRequested = new Set();
 const warmDone = new Set();
 function warmStatePacks(code) {
@@ -701,23 +702,47 @@ function warmStatePacks(code) {
         fetched++;
       } catch (e) { return; /* best-effort: no notice */ }
     }
-    if (fetched > 0) { warmDone.add(code); renderOfflineNote(); }
+    if (fetched > 0) { warmDone.add(code); showOfflineToast(code); }
   })();
 }
 
-/* Offline-ready notice (v0.1.79): fills the home screen's notice slot
-   when the CURRENTLY selected state's packs are all cached. Follows
-   the selected state — a different state's warm-up never speaks for
-   this one — and re-renders in the current language via t(). No-ops
-   off the home screen; renderHome calls it after building the view,
-   and warmStatePacks calls it when a warm-up lands while home is up. */
-function renderOfflineNote() {
-  const slot = document.getElementById("offline-note-slot");
-  if (!slot) return;
-  const st = stateCode && STATES[stateCode];
-  slot.innerHTML = st && warmDone.has(stateCode)
-    ? `<div class="banner" role="status"><span class="grow">✓ ${esc(t("offlineSaved", { state: st.name }))}</span></div>`
-    : "";
+/* Offline-ready toast (v0.1.79 added the notice as a persistent home
+   line; v0.1.80 makes it a temporary pop-up — Bill's feedback after
+   seeing it live). Same honesty rules: it fires only from a completed
+   warm-up of the CURRENTLY selected state (warmStatePacks, above),
+   never for a different state and never for previous-edition data.
+   Presentation: a bottom-anchored toast, role="status" so it is
+   announced politely, with a real close button; it auto-hides after
+   ~6 seconds and never blocks the app. Anti-nag: at most one pop per
+   state + data edition per session (toastShown) — a genuinely new
+   save, e.g. a new edition's warm-up completing, may pop again. */
+const toastShown = new Set();
+let offlineToastTimer = null;
+function showOfflineToast(code) {
+  const st = STATES[code];
+  if (!st || code !== stateCode) return;
+  const key = code + "|" + (dataTag || "");
+  if (toastShown.has(key)) return;
+  toastShown.add(key);
+  let el = document.getElementById("offline-toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "offline-toast";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<span class="grow">✓ ${esc(t("offlineSaved", { state: st.name }))}</span>
+    <button type="button" class="toast-close" id="offline-toast-close" aria-label="${esc(t("saveClose"))}">✕</button>`;
+  el.hidden = false;
+  document.getElementById("offline-toast-close").addEventListener("click", hideOfflineToast);
+  if (offlineToastTimer) clearTimeout(offlineToastTimer);
+  offlineToastTimer = setTimeout(hideOfflineToast, 6000);
+}
+function hideOfflineToast() {
+  const el = document.getElementById("offline-toast");
+  if (el) el.hidden = true;
+  if (offlineToastTimer) { clearTimeout(offlineToastTimer); offlineToastTimer = null; }
 }
 
 async function loadStates() {
@@ -945,7 +970,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.79";
+const APP_VERSION = "v0.1.80";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1154,7 +1179,6 @@ function renderHome() {
         <strong>${esc(storeBarName())}</strong>
       </a>
     </div>
-    <div id="offline-note-slot"></div>
     <div class="home-grid">
     ${/* The list leads the home actions whenever it has anything on it
          (Bill, 2026-12-14 — "it should be at the top, if there is a
@@ -1176,7 +1200,6 @@ function renderHome() {
   detectedOnce = false; prefs.detected = false; savePrefs();
   document.getElementById("share-btn").addEventListener("click", shareApp);
   wireSaveCard();
-  renderOfflineNote();
   focusTitle();
 }
 
