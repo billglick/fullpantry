@@ -160,7 +160,6 @@ a.row-btn, button.row-btn { color: var(--ink); }
 .row-btn .icon { font-size: 1.6rem; width: 44px; flex: none;
   display: flex; align-items: center; justify-content: center; text-align: center; }
 .row-btn .chev { margin-left: auto; color: var(--green); font-weight: 900; }
-.state-card { border-color: var(--green); }
 /* Compact state + store bar on the home screen (Bill, 2026-12-12): one
    slim card, two tappable halves, instead of two full cards. */
 .where-card { display: flex; padding: 0; overflow: hidden; }
@@ -171,7 +170,6 @@ a.row-btn, button.row-btn { color: var(--ink); }
 .where-half .small { white-space: nowrap; flex: none; font-size: 0.9rem; }
 .where-half strong { font-size: 1.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .where-half + .where-half { border-left: 1.5px solid var(--green); }
-.state-card[aria-current="true"] { background: var(--green-bg); }
 
 /* state banner */
 .banner {
@@ -270,7 +268,7 @@ ul.no li::before { content: "🚫"; }
 /* Minimal footer on every view except home (Bill, 2026-12-14): the full
    footer — disclaimer, data line, Save to Home Screen link — belongs to
    the main page; other pages keep only the version line. */
-.foot.minimal #foot-disclaimer, .foot.minimal #foot-data, .foot.minimal .foot-save-line { display: none; }
+.foot.minimal #foot-disclaimer, .foot.minimal #foot-data, .foot.minimal .foot-save-line, .foot.minimal .foot-about-line { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
@@ -306,7 +304,6 @@ ul.no li::before { content: "🚫"; }
   .row-btn { background: var(--card); border-color: var(--row-border); color: #FFFFFF; }
   a.row-btn, button.row-btn { color: #FFFFFF; }
   .row-btn .chev { color: #8FD0A8; }
-  .state-card { border-color: #3FA463; }
   .where-half + .where-half { border-left-color: #3FA463; }
   .lang-toggle { border-color: #3FA463; }
   .lang-toggle button { background: var(--card); color: #FFFFFF; }
@@ -348,12 +345,10 @@ ul.no li::before { content: "🚫"; }
 .state-row:last-child { border-bottom: 0; }
 .state-row[hidden] { display: none; }
 .state-name { font-size: 1.15rem; font-weight: 700; }
-.badge { margin-left: auto; font-size: .78rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.state-row .badge { margin-left: auto; font-size: .78rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 .badge-t1 { background: #E2F1E6; color: #0B6B34; }
 .badge-t2 { background: #EFE9DC; color: #5A5348; }
 .state-check { color: var(--green); font-weight: 800; font-size: 1.2rem; }
-a.state-card { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-a.state-card .chev { font-size: 1.6rem; color: var(--sub-ink); }
 @media (prefers-color-scheme: dark) {
   .badge-t1 { background: #24402C; color: #8FD0A8; }
   .badge-t2 { background: #33302A; color: #CFC6B4; }
@@ -562,7 +557,11 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
    Production has no banner — the strip is the topbar's cream. */
 #stage-banner {
   margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  /* v0.1.77 (G17): side insets too — in landscape the banner text used
+     to run under the notch while the topbar content cleared it. */
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
 }
 .topbar {
   padding-left: max(16px, env(safe-area-inset-left, 0px));

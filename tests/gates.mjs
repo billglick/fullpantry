@@ -45,6 +45,37 @@ gate("js-syntax", () => {
   return `${files.length} files parse`;
 });
 
+/* 1b. Old-browser parse safety — no regex lookbehind or named-group
+       literals in the shipped JS. Lookbehind requires Safari 16.4+; an
+       unsupported literal is an early SyntaxError that stops the whole
+       file from parsing (the v0.1.74-era G1 incident class). */
+gate("no-lookbehind-regex", () => {
+  for (const f of ["app.js", "sw.js", "gate.js"]) {
+    assert(!readFileSync(f, "utf8").includes("(?<"), `${f}: lookbehind/named-group regex literal — Safari < 16.4 won't parse it`);
+  }
+  return "clean";
+});
+
+/* 1c. UI string parity — the EN and ES tables in STR must carry exactly
+       the same keys (the standing "ES COVERAGE complete" promotion rule,
+       applied to interface strings; data-pack coverage is es-coverage). */
+gate("str-parity", () => {
+  const enStart = appJs.indexOf("  en: {");
+  const esStart = appJs.indexOf("  es: {");
+  assert(enStart > -1 && esStart > enStart, "STR language blocks not found");
+  const esEnd = appJs.indexOf("\n};", esStart);
+  const enBlock = appJs.slice(enStart, esStart);
+  const esBlock = appJs.slice(esStart, esEnd > -1 ? esEnd : appJs.length);
+  const keys = (block) => new Set([...block.matchAll(/^\s{4}([A-Za-z][A-Za-z0-9]*):/gm)].map((m) => m[1]));
+  const en = keys(enBlock);
+  const es = keys(esBlock);
+  const enOnly = [...en].filter((k) => !es.has(k));
+  const esOnly = [...es].filter((k) => !en.has(k));
+  assert(enOnly.length === 0 && esOnly.length === 0,
+    `STR parity broken — EN-only: [${enOnly.join(", ")}], ES-only: [${esOnly.join(", ")}]`);
+  return `${en.size} keys, identical in both tables`;
+});
+
 /* 2. JSON validity — every data pack plus the manifest and version file. */
 gate("json-validity", () => {
   let n = 0;
