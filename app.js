@@ -970,7 +970,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.80";
+const APP_VERSION = "v0.1.81";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1810,12 +1810,56 @@ function matchConcept(ql) {
     ql === term || (term.length >= 4 && ql.includes(term)) || (ql.length >= 4 && term.includes(ql))));
 }
 
+/* Search matching (v0.1.81): a multi-word query matches when EVERY word
+   appears somewhere in the item's searchable text — the words no longer
+   have to sit side by side as one phrase, or even in the same field
+   ("Kroger yogurt" = the brand Kroger + the food yogurt). Matching is
+   case-insensitive and accent-insensitive, so Spanish words match with
+   or without their accents ("yógur" finds "yogur"). A whole-phrase hit
+   still ranks first; it is no longer required. */
+function normSearchText(s) {
+  return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function searchTokens(q) {
+  return normSearchText(q).split(/\s+/).filter(Boolean);
+}
+function tokensAllIn(text, tokens) {
+  return tokens.every((tk) => text.includes(tk));
+}
+/* Barcode-list (APL) entry rank: 2 = the whole phrase is in the product
+   description, 1 = every word appears across description + category
+   (EN + ES), 0 = no match. */
+function aplSearchRank(desc, cat, catEs, tokens, phrase) {
+  const d = normSearchText(desc);
+  if (phrase && d.includes(phrase)) return 2;
+  return tokensAllIn(d + " " + normSearchText(cat) + " " + normSearchText(catEs), tokens) ? 1 : 0;
+}
+/* Food-list (browse) item score: 4 = whole phrase in the name,
+   3 = every word in the name (EN + ES), 2 = every word across name +
+   brands + category (EN + ES), 1 = every word anywhere in the item's
+   text (guidance and allowed lists included), 0 = no match. */
+function browseSearchScore(it, g, tokens, phrase) {
+  const nameText = normSearchText(it.name + " " + (it.nameEs || ""));
+  if (phrase && nameText.includes(phrase)) return 4;
+  if (tokensAllIn(nameText, tokens)) return 3;
+  const shelfText = nameText + " " + normSearchText((it.brands || []).join(" ")) +
+    " " + normSearchText(g.name + " " + (g.nameEs || ""));
+  if (tokensAllIn(shelfText, tokens)) return 2;
+  const allText = shelfText + " " + normSearchText(
+    (it.plainGuidance || "") + " " + (it.guidanceEs || "") + " " +
+    (it.allowed || []).join(" ") + " " + (it.allowedEs || []).join(" "));
+  return tokensAllIn(allText, tokens) ? 1 : 0;
+}
+
 async function runSearch(q) {
   const box = document.getElementById("search-results");
   if (!box) return;
   if (!q) { box.innerHTML = ""; return; }
   const st = STATES[stateCode];
   const ql = q.toLowerCase();
+  const tokens = searchTokens(q);
+  if (!tokens.length) { box.innerHTML = ""; return; }
+  const phrase = tokens.length > 1 ? tokens.join(" ") : "";
   const concept = matchConcept(ql);
   const shownItems = new Set();
   let html = "";
@@ -1826,12 +1870,14 @@ async function runSearch(q) {
     try { pack = await loadApl(); } catch (e) { /* barcode section skipped */ }
     if (pack) {
       const entries = Object.entries(pack.codes);
-      const exact = [];
+      const phraseHits = [];
+      const wordHits = [];
       for (const [code, v] of entries) {
-        if (v[0].toLowerCase().includes(ql)) {
-          exact.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
-        }
+        const rank = aplSearchRank(v[0], pack.cats[v[1]], pack.catsEs ? pack.catsEs[v[1]] : null, tokens, phrase);
+        if (rank === 2) phraseHits.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+        else if (rank === 1) wordHits.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
       }
+      const exact = phraseHits.concat(wordHits);
       if (exact.length) {
         html += `<h2>${esc(t("barcodeMatches", { state: st.name }))}</h2><div class="state-list result-list">`;
         html += exact.slice(0, 25).map(resultRow).join("");
@@ -1910,11 +1956,7 @@ async function runSearch(q) {
     const hits = [];
     pack2.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
       if (shownItems.has(gi + ":" + ii)) return;
-      let score = 0;
-      const name = (it.name + " " + (it.nameEs || "")).toLowerCase();
-      if (name.includes(ql)) score = 3;
-      else if ((it.brands || []).some((b) => b.toLowerCase().includes(ql))) score = 2;
-      else if ((it.plainGuidance + " " + (it.allowed || []).join(" ")).toLowerCase().includes(ql)) score = 1;
+      const score = browseSearchScore(it, g, tokens, phrase);
       if (score) hits.push({ gi, ii, it, g, score });
     }));
     hits.sort((a, b) => b.score - a.score);
