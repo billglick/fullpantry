@@ -477,15 +477,16 @@ gate("search-word-match", () => {
   return `"Kroger yogurt" → browse Yogurt + ${aplHits} IL barcode hits; order/accents/AND verified`;
 });
 
-/* 14. List barcode display (v0.1.82) — a My Shopping List entry that
-       names one specific barcoded product (a Check an Item hit, which
-       saves the matched number in ref.code) must show that number in
-       the list summary (Bill, 2026-12-16). Entries without a specific
-       barcode — browse foods, and entries saved before ref.code
-       existed — must show no barcode line and must still load/render.
-       The gate extracts the app's own listEntryBarcode helper and
-       checks renderList actually calls it with the barcodeWord label
-       (which carries both languages: "Barcode" / "Código de barras"). */
+/* 14. List barcode display (v0.1.82, pointer model v0.1.84) — a My
+       Shopping List entry that points at one specific barcoded product
+       (a Check an Item hit; its pointer is the matched number,
+       ref.code) must show that number in the list summary (Bill,
+       2026-12-16). Entries without a specific barcode — browse foods,
+       and entries saved before ref.code existed — must show no barcode
+       line and must still load/render. The gate extracts the app's own
+       listEntryBarcode helper and checks renderList actually calls it
+       with the barcodeWord label (which carries both languages:
+       "Barcode" / "Código de barras"). */
 gate("list-barcode-display", () => {
   const extractFn = (name) => {
     const start = appJs.indexOf(`function ${name}(`);
@@ -498,9 +499,9 @@ gate("list-barcode-display", () => {
     throw new Error(`${name}: unbalanced braces`);
   };
   const F = eval(extractFn("listEntryBarcode") + "\n;({ listEntryBarcode });");
-  /* A barcode-hit entry carries its number. */
-  assert(F.listEntryBarcode({ verdict: "yes", ref: { kind: "apl", code: "36632002020", cat: 3 } }) === "36632002020",
-    "an APL-hit entry must yield its saved barcode");
+  /* A barcode-hit entry's pointer IS its number. */
+  assert(F.listEntryBarcode({ verdict: "yes", ref: { kind: "apl", code: "36632002020" } }) === "36632002020",
+    "an APL-hit entry must yield its barcode");
   /* A browse entry names a generic food — no barcode. */
   assert(F.listEntryBarcode({ verdict: "check", ref: { kind: "browse", gi: 1, ii: 2 } }) === "",
     "a browse entry must yield no barcode");
@@ -541,20 +542,24 @@ function gateAsync(name, fn) {
   })());
 }
 
-/* 15. List barcode add paths (v0.1.83) — v0.1.82 showed the barcode for
-       SOME list items but not others (Bill, 2026-12-16): the Check an
-       Item add path always saved the number in ref.code, but
-       resolveListExtras — which runs every time My Shopping List opens
-       — rewrote ref into browse indices for any barcode hit whose
-       category has a browse link (APL_BROWSE_LINKS), destroying the
-       number in storage. His Kroger yogurt and whole-wheat bagels
-       (linked categories) lost theirs; his milk (no link) kept its.
-       This gate builds entries exactly the way each add path builds
-       them, runs the app's own resolver against the real Illinois
-       packs, and asserts the number survives to the list — plus that
-       entries the old resolver already damaged heal from a unique
-       exact-name match, and never from an ambiguous one. */
-gateAsync("list-barcode-add-paths", async () => {
+/* 15. List pointer model (v0.1.84) — Bill, 2026-12-16: "The list
+       items should just point to data, and if that data happens to
+       have barcode data it displays it. The list should not duplicate
+       data like barcodes within the list itself." So a barcode-hit
+       entry stores ONLY its pointer {kind:"apl", code} (the number is
+       the pack's key — the address, not a copied fact) plus the
+       shopper's own data; its name, category line, and barcode line
+       are resolved from the pack at render. This gate pins the add
+       path's constructed shape, resolves Bill's three real products
+       (Kroger bagels / Kroger lowfat yogurt / Great Value milk)
+       against the real Illinois packs, and covers the migration of
+       saved lists: v0.1.83 snapshot entries convert to pointers and
+       render identically, entries the pre-v0.1.83 resolver clobbered
+       heal-then-convert on a unique name match only, and a pointer
+       whose number has left the pack renders as a dangling row —
+       the number, a plain not-in-the-current-list note, and no
+       remembered name or buy-this badge. */
+gateAsync("list-pointer-model", async () => {
   const extractFn = (name) => {
     let start = appJs.indexOf(`function ${name}(`);
     assert(start > -1, `${name} not found in app.js`);
@@ -572,9 +577,10 @@ gateAsync("list-barcode-add-paths", async () => {
   let shopList = [];
   const apl = readJson("data/apl-il.json");
   const browse = readJson("data/browse-il.json");
-  const STATES = { IL: { tier: 1, name: "Illinois" } };
+  const browseWi = readJson("data/browse-wi.json");
+  const STATES = { IL: { tier: 1, name: "Illinois" }, WI: { tier: 2, name: "Wisconsin" } };
   const loadApl = async () => apl;
-  const loadBrowse = async () => browse;
+  const loadBrowse = async (code) => code === "WI" ? browseWi : browse;
   const saveList = () => {};
   const t = (k) => k;
   /* APL_BROWSE_LINKS is a single data line in app.js — take it whole. */
@@ -584,59 +590,93 @@ gateAsync("list-barcode-add-paths", async () => {
   const names = ["normalizeCode", "catLine", "lookupIL", "listEntryForItem", "listEntryBarcode",
     "normName", "nameMatches", "splitSentences", "shortGuidance", "neutralizeListGuidance",
     "resolveAplCatIdx", "findAplBrowseItem", "findBrowseItem", "resolveListExtras",
+    "toPointerForm", "migrateListPointers", "sameListEntry",
     "gname", "iname", "esField"];
   const F = eval(linksLine + "\n" + names.map(extractFn).join("\n") +
-    "\n;({ normalizeCode, catLine, lookupIL, listEntryForItem, listEntryBarcode, resolveListExtras });");
-  /* The Check an Item result card must keep saving the matched number. */
+    "\n;({ normalizeCode, catLine, lookupIL, listEntryForItem, listEntryBarcode, resolveListExtras, migrateListPointers, sameListEntry });");
+  /* (1) The Check an Item add path constructs a POINTER entry: the
+     number and nothing copied from the hit — no stored name, no
+     stored category line, no stored category index. */
   const rcStart = appJs.indexOf("async function runILCheck");
   const rcEnd = appJs.indexOf("function similarByCode", rcStart);
   assert(rcStart > -1 && rcEnd > rcStart, "runILCheck not found in app.js");
-  assert(appJs.slice(rcStart, rcEnd).includes('ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat }'),
-    "the Check an Item add button no longer saves the matched number in ref.code");
+  const rcBody = appJs.slice(rcStart, rcEnd);
+  assert(rcBody.includes('addToList({ verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits) } })'),
+    "the Check an Item add button does not construct the pointer entry {ref:{kind:\"apl\", code}}");
+  assert(!rcBody.includes("name: hit.description"),
+    "the Check an Item add button still copies the product name into the entry");
+  assert(!rcBody.includes("cat: hit.cat"),
+    "the Check an Item add button still copies the category index into the entry");
   /* Build an entry exactly the way that add button builds it. */
   const entryFromCheck = (digits) => {
     const hit = F.lookupIL(apl, digits);
     assert(hit, `apl-il.json: ${digits} must be a barcode hit`);
-    return { id: "gate-" + digits, name: hit.description,
-      detail: F.catLine(hit.category, hit.subcategory), verdict: "yes", qty: 1, st: "IL",
-      ref: { kind: "apl", code: F.normalizeCode(digits), cat: hit.cat } };
+    return { id: "gate-" + digits, verdict: "yes", qty: 1, st: "IL",
+      ref: { kind: "apl", code: F.normalizeCode(digits) } };
   };
-  /* Bill's two failing cases plus his working control (milk — its
-     category has no browse link, which is why it alone kept its
-     number), added via Check an Item, then resolved the way opening
-     My Shopping List resolves them. */
+  const pointerShape = (e, code, label) => {
+    assert(e.name === undefined && e.detail === undefined,
+      `${label}: entry stores copied display data (name=${JSON.stringify(e.name)}, detail=${JSON.stringify(e.detail)})`);
+    assert(e.ref && e.ref.kind === "apl" && e.ref.code === code && e.ref.cat === undefined,
+      `${label}: ref is not the pure pointer {kind:"apl", code:"${code}"} — got ${JSON.stringify(e.ref)}`);
+  };
+  /* (2) Rendering resolves name + barcode from the real IL pack for
+     Bill's three cases — two whose categories have browse links
+     (bagels, yogurt) and his working control (milk, no link). */
   const bagels = entryFromCheck("1111000923");
   const yogurt = entryFromCheck("1111004446");
   const milk = entryFromCheck("78742159034");
-  shopList = [bagels, yogurt, milk];
-  const extras = await F.resolveListExtras();
   for (const [e, code] of [[bagels, "1111000923"], [yogurt, "1111004446"], [milk, "78742159034"]]) {
-    assert(e.ref && e.ref.kind === "apl" && e.ref.code === code,
-      `${e.name}: resolving the list rewrote ref to ${JSON.stringify(e.ref)} — the barcode was lost`);
-    assert(F.listEntryBarcode(e) === code, `${e.name}: the list shows no barcode after resolution`);
+    pointerShape(e, code, `entryFromCheck(${code})`);
   }
-  /* The fix must not cost the linked entries their browse tap-through
-     or guidance line. */
+  shopList = [bagels, yogurt, milk];
+  let extras = await F.resolveListExtras();
+  for (const [e, code] of [[bagels, "1111000923"], [yogurt, "1111004446"], [milk, "78742159034"]]) {
+    const ex = extras.get(e.id);
+    assert(ex && ex.name === apl.codes[code][0],
+      `${code}: list name did not resolve from the pack (got ${ex && JSON.stringify(ex.name)}, want ${JSON.stringify(apl.codes[code][0])})`);
+    assert(F.listEntryBarcode(e) === code, `${code}: the list shows no barcode after resolution`);
+    pointerShape(e, code, `${code} after resolve`);
+  }
+  /* The pointer resolution must not cost the linked entries their
+     browse tap-through or guidance line. */
   assert(extras.get(bagels.id) && extras.get(bagels.id).href, "bagels lost their list tap-through");
   assert(extras.get(yogurt.id) && extras.get(yogurt.id).guidance, "yogurt lost its list guidance");
-  /* Entries the old resolver already damaged — ref rewritten to browse
-     indices, number gone — must heal from the pack's unique exact-name
-     match when the list is next opened. */
-  const clobbered = (digits, gi, ii) => {
-    const e = entryFromCheck(digits);
-    e.ref = { kind: "browse", gi, ii };
-    return e;
-  };
-  const hurtBagels = clobbered("1111000923", 0, 0);
-  const hurtYogurt = clobbered("1111004446", 4, 2);
-  shopList = [hurtBagels, hurtYogurt];
+  /* Per-language resolution: the category line follows the pack's
+     Spanish category list; the product name is pack data (English). */
+  lang = "es";
+  extras = await F.resolveListExtras();
+  const milkCatEs = apl.catsEs[apl.codes["78742159034"][1]].split("||").join(" • ");
+  assert(extras.get(milk.id).detail === milkCatEs,
+    `ES category line did not resolve from catsEs (got ${JSON.stringify(extras.get(milk.id).detail)})`);
+  assert(extras.get(milk.id).name === apl.codes["78742159034"][0], "ES render lost the pack product name");
+  lang = "en";
+  /* (3a) Migration: a v0.1.83-shape entry (pointer + copied name,
+     detail, and category index) converts to the pure pointer and
+     renders identically. */
+  const legacy = { id: "gate-legacy", name: "KROGER LOWFAT PLAIN YOGURT 32OZ",
+    detail: F.catLine("Yogurt", "Yogurt - Non/Low Fat"), verdict: "yes", qty: 2, st: "IL",
+    ref: { kind: "apl", code: "1111004446", cat: 50 } };
+  shopList = [legacy];
+  assert(F.migrateListPointers() === true, "migration did not convert the v0.1.83-shape entry");
+  pointerShape(legacy, "1111004446", "migrated yogurt");
+  assert(legacy.qty === 2 && legacy.verdict === "yes", "migration lost shopper data (qty/verdict)");
+  extras = await F.resolveListExtras();
+  assert(extras.get(legacy.id).name === "KROGER LOWFAT PLAIN YOGURT 32OZ",
+    "migrated entry does not render the same name as before migration");
+  assert(F.listEntryBarcode(legacy) === "1111004446", "migrated entry shows no barcode");
+  /* (3b) Migration: an entry the pre-v0.1.83 resolver clobbered (ref
+     rewritten to browse indices, number gone) heals from the unique
+     exact-name match, then converts to the pointer. */
+  const hurt = { id: "gate-hurt", name: "Kroger 100% Whole Wheat Bagels 20oz",
+    detail: F.catLine("Bread/Whole Grains", "Whole Wheat Bagel"), verdict: "yes", qty: 1, st: "IL",
+    ref: { kind: "browse", gi: 0, ii: 0 } };
+  shopList = [hurt];
   await F.resolveListExtras();
-  assert(hurtBagels.ref.kind === "apl" && F.listEntryBarcode(hurtBagels) === "1111000923",
-    `saved bagels entry did not heal (ref=${JSON.stringify(hurtBagels.ref)})`);
-  assert(hurtYogurt.ref.kind === "apl" && F.listEntryBarcode(hurtYogurt) === "1111004446",
-    `saved yogurt entry did not heal (ref=${JSON.stringify(hurtYogurt.ref)})`);
-  /* A name shared by more than one product is NOT healed — a guessed
-     number would be worse than none. */
+  pointerShape(hurt, "1111000923", "healed bagels");
+  assert(F.listEntryBarcode(hurt) === "1111000923", "healed bagels entry shows no barcode");
+  /* (3c) A name shared by more than one product is NOT converted to a
+     guessed pointer. */
   const byDesc = new Map();
   for (const [code, v] of Object.entries(apl.codes)) {
     if (!byDesc.has(v[0])) byDesc.set(v[0], []);
@@ -649,17 +689,78 @@ gateAsync("list-barcode-add-paths", async () => {
     verdict: "yes", qty: 1, st: "IL", ref: { kind: "browse", gi: 0, ii: 0 } };
   shopList = [ambiguous];
   await F.resolveListExtras();
-  assert(F.listEntryBarcode(ambiguous) === "",
-    `ambiguous name "${dup[0]}" was healed with a guessed number`);
-  /* The generic browse add path names no specific product and must
-     keep showing no barcode. */
+  assert(!(ambiguous.ref && ambiguous.ref.kind === "apl"),
+    `ambiguous name "${dup[0]}" was converted to a guessed pointer`);
+  assert(F.listEntryBarcode(ambiguous) === "", "ambiguous entry shows a guessed barcode");
+  /* (4) Dangling pointer: the number has left the state's pack. The
+     row keeps the number, is flagged dangling (renderList swaps the
+     buy-this badge for the neutral check badge), shows the
+     not-in-the-current-list note, and no remembered product name. */
+  const goneCode = "555555555555";
+  assert(!apl.codes[goneCode], "test premise broken: the dangling-test code is in the IL pack");
+  const gone = { id: "gate-gone", verdict: "yes", qty: 1, st: "IL", ref: { kind: "apl", code: goneCode } };
+  shopList = [gone];
+  extras = await F.resolveListExtras();
+  const gx = extras.get(gone.id);
+  assert(gx && gx.dangling === true, "dangling pointer was not flagged dangling");
+  assert(gx.name === "barcodeWord " + goneCode,
+    `dangling row must label itself with the number alone (got ${JSON.stringify(gx.name)})`);
+  assert(gx.detail === "listGoneNote",
+    `dangling row must carry the not-in-current-list note (got ${JSON.stringify(gx.detail)})`);
+  assert(!gx.href && !gx.guidance, "dangling row kept a tap-through or guidance from a stale record");
+  const rlStart = appJs.indexOf("async function renderList");
+  const rlEnd = appJs.indexOf("function showClearAsk", rlStart);
+  assert(rlStart > -1 && rlEnd > rlStart, "renderList not found in app.js");
+  assert(appJs.slice(rlStart, rlEnd).includes('ex.dangling ? "check" : c.verdict'),
+    "renderList does not swap a dangling row's badge to the neutral check badge");
+  /* The note itself, both languages (str-parity covers key parity;
+     this pins that both tables carry real text, not the key). */
+  assert(appJs.includes("listGoneNote: \"This item is not in the {state} barcode list anymore."),
+    "EN dangling note missing from STR");
+  assert(appJs.includes("listGoneNote: \"Este artículo ya no está en la lista de códigos de barras de {state}."),
+    "ES dangling note missing from STR");
+  /* (5) A browse entry is a pure pointer too, stays barcode-free, and
+     resolves its display from the browse pack. */
   const browseEntry = F.listEntryForItem(browse.groups[4], browse.groups[4].items[2], 4, 2);
+  assert(browseEntry.name === undefined && browseEntry.detail === undefined,
+    "listEntryForItem still copies the browse item's name/detail into the entry");
+  assert(browseEntry.ref && browseEntry.ref.kind === "browse", "browse entry lost its pointer ref");
   browseEntry.id = "gate-browse";
   shopList = [browseEntry];
-  await F.resolveListExtras();
-  assert(browseEntry.ref && browseEntry.ref.kind === "browse", "browse entry ref changed shape");
+  extras = await F.resolveListExtras();
+  assert(extras.get(browseEntry.id) && extras.get(browseEntry.id).name === browse.groups[4].items[2].name,
+    "browse pointer did not resolve its name from the browse pack");
   assert(F.listEntryBarcode(browseEntry) === "", "a browse entry must show no barcode");
-  return "barcode survives add → resolve → render for linked and unlinked categories; damaged entries heal only on a unique name match";
+  /* Browse indices are positions in the entry's OWN state pack: the
+     same indices in Wisconsin's pack name a different food ("Hot
+     Cereals (named brands)" vs Illinois' "Yogurt"), so a pointer
+     entry viewed under another state must still resolve to its home
+     food, never to whatever sits at those indices elsewhere. */
+  const awayEntry = F.listEntryForItem(browse.groups[4], browse.groups[4].items[2], 4, 2);
+  awayEntry.id = "gate-away";
+  stateCode = "WI";
+  shopList = [awayEntry];
+  extras = await F.resolveListExtras();
+  assert(extras.get(awayEntry.id) && extras.get(awayEntry.id).name === "Yogurt",
+    `browse pointer resolved against the wrong state's pack (got ${extras.get(awayEntry.id) && JSON.stringify(extras.get(awayEntry.id).name)})`);
+  stateCode = "IL";
+  /* A legacy browse snapshot (name/detail + ref) converts too. */
+  const legacyBrowse = { id: "gate-lb", name: browse.groups[4].items[2].name,
+    detail: "Dairy", verdict: "check", qty: 1, st: "IL", ref: { kind: "browse", gi: 4, ii: 2 } };
+  shopList = [legacyBrowse];
+  assert(F.migrateListPointers() === true, "migration did not convert the legacy browse snapshot");
+  assert(legacyBrowse.name === undefined && legacyBrowse.detail === undefined,
+    "legacy browse entry kept its copied name/detail after migration");
+  /* Add-merge identity: the same pointer added twice merges; two
+     different pointers never merge just because neither stores a
+     name. */
+  assert(F.sameListEntry(entryFromCheck("1111000923"), entryFromCheck("1111000923")),
+    "the same barcode hit added twice would not merge");
+  assert(!F.sameListEntry(entryFromCheck("1111000923"), entryFromCheck("1111004446")),
+    "two different barcode hits would merge");
+  assert(!F.sameListEntry(entryFromCheck("1111000923"), browseEntry),
+    "an APL pointer and a browse pointer would merge (both nameless)");
+  return "entries are pure pointers; display resolves from the packs; migration heals/converts without guessing; dangling pointers degrade honestly";
 });
 
 await Promise.all(asyncResults);
