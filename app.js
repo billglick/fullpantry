@@ -61,6 +61,62 @@ const STR = {
     aboutData: "Food lists come from each state's official WIC documents. Every list shows its source and date.",
     aboutAnalytics: "Covered Cart counts page visits with GoatCounter, a privacy-friendly counter: no cookies, nothing stored about you — just aggregate counts.",
     aboutPrivacy: "No accounts. Card numbers and PINs are never asked for, stored, or sent. Your shopping list and your photos stay on this phone.",
+    helpLink: "Help",
+    helpTitle: "Help",
+    aboutHelpQ: "Questions about using the app?",
+    aboutHelpLink: "See the Help page",
+    helpWhatTitle: "What Covered Cart does",
+    helpWhat: "Covered Cart helps you check if a food is covered by WIC before you get to the register. It is free, and it works right on your phone, even in the store.",
+    helpToolsTitle: "How to use the tools",
+    helpCheckHow: "Type the barcode number from the food package. For fruits and veggies, type the small number on the sticker. You can also tap Scan the barcode to use the camera.",
+    helpSearchHow: "Type the name of a food or a brand, like yogurt or Cheerios. The app looks for it in your state's lists.",
+    helpBrowseHow: "Look through the food groups to see the foods WIC covers in your state, with the size and brand rules for each food.",
+    helpListHow: "When you check a food or find one in the lists, tap Add to My Shopping List to save it here. Use the + and − buttons to change how many you need. Tap Remove to take a food off. If a food came from a barcode check, its barcode number shows under its name, so you can find the same food again.",
+    helpAnswersTitle: "What the answers mean",
+    helpYesMeans: "This food is on your state's list. You can buy it with WIC.",
+    helpCheckMeans: "This food might be covered. Read the size and brand rules on the food's page, and check them before you buy.",
+    helpNoMeans: "WIC does not pay for this food. You can still buy it with other money.",
+    helpFaqTitle: "Common questions",
+    helpQ1: "The app said yes, but the register said no. Why?",
+    helpA1: "Food lists change, and some foods have size or brand rules. The store register uses the newest list, so the register is the final word. If you think the register was wrong, save the food's name and barcode number and ask your WIC clinic to look into it.",
+    helpQ2: "A food is not on the list. What can I do?",
+    helpA2: "Check the barcode number for mistakes. Check the size and brand rules for that food. You can also ask a store worker, or pick a similar food that is on the list.",
+    helpQ3: "Does the app work with no internet?",
+    helpA3: "Yes. After your state's list loads one time, the app saves it on your phone. You can check foods in the store, even with no signal.",
+    helpQ4: "Does the app save my information?",
+    helpA4: "No. There is no account to make. Your shopping list stays on your phone. The app never asks for your WIC card number or PIN.",
+    helpQ5: "Which state do I pick?",
+    helpA5: "Pick the state where you shop with WIC. Each state has its own food list.",
+    helpQ6: "Why can't I check barcodes in my state?",
+    helpA6: "Some states do not share a barcode list. In those states, the app checks the food rules instead. Pick the kind of food, and the app shows the size and brand rules.",
+    helpWicTitle: "Questions about your WIC benefits",
+    helpWic: "Covered Cart is a free helper. It is not part of WIC. For questions about your benefits, your card, or your visits, please contact your WIC office.",
+    helpReportTitle: "Something not working?",
+    reportIntro: "Tell us what went wrong. We read every message, and your note helps us fix the app.",
+    reportTransparency: "The email starts with a few details about your phone and the app, to help us find the problem. You can change or delete any of it before you send. Nothing is sent until you send the email from your own mail app.",
+    reportBtn: "Send us an email",
+    reportOrWrite: "or write to us at",
+    reportWarn: "Please do not send your WIC card number or PIN. We never need it.",
+    reportSubject: "Covered Cart problem report",
+    reportPrompt1: "What were you trying to do?",
+    reportPrompt2: "What happened?",
+    reportPrompt3: "If this is about a food, write its barcode number or name:",
+    reportPrompt4: "Anything else?",
+    reportDetailsHead: "Details about my phone and the app:",
+    reportDetailVersion: "App version",
+    reportDetailState: "State",
+    reportDetailLang: "Language",
+    reportDetailDevice: "Phone and browser",
+    reportDetailScreen: "Screen size",
+    reportDetailInstalled: "On my home screen",
+    reportDetailOnline: "Internet",
+    reportYes: "Yes",
+    reportNo: "No",
+    reportOnline: "Online",
+    reportOffline: "No internet right now",
+    reportNoState: "No state picked yet",
+    reportLangEn: "English",
+    reportLangEs: "Spanish",
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
@@ -336,6 +392,62 @@ const STR = {
     aboutData: "Las listas de alimentos provienen de los documentos oficiales de WIC de cada estado. Cada lista muestra su fuente y su fecha.",
     aboutAnalytics: "Covered Cart cuenta las visitas con GoatCounter, un contador respetuoso con la privacidad: sin cookies, sin guardar nada sobre usted — solo conteos agregados.",
     aboutPrivacy: "Sin cuentas. Nunca se piden, se guardan ni se envían números de tarjeta ni PIN. Su lista de compras y sus fotos quedan en este teléfono.",
+    helpLink: "Ayuda",
+    helpTitle: "Ayuda",
+    aboutHelpQ: "¿Preguntas sobre cómo usar la aplicación?",
+    aboutHelpLink: "Vea la página de ayuda",
+    helpWhatTitle: "Qué hace Covered Cart",
+    helpWhat: "Covered Cart le ayuda a revisar si un alimento está cubierto por WIC antes de llegar a la caja. Es gratis y funciona en su teléfono, incluso en la tienda.",
+    helpToolsTitle: "Cómo usar las herramientas",
+    helpCheckHow: "Escriba el número del código de barras del paquete. Para frutas y verduras, escriba el número pequeño de la etiqueta. También puede tocar Escanear el código de barras para usar la cámara.",
+    helpSearchHow: "Escriba el nombre de un alimento o una marca, como yogur o Cheerios. La aplicación lo busca en las listas de su estado.",
+    helpBrowseHow: "Vea los grupos de alimentos para ver qué alimentos cubre WIC en su estado, con las reglas de tamaño y marca de cada alimento.",
+    helpListHow: "Cuando revise un alimento o lo encuentre en las listas, toque Agregar a mi lista de compras para guardarlo aquí. Use los botones + y − para cambiar cuántos necesita. Toque Quitar para sacar un alimento. Si un alimento vino de una revisión de código de barras, su número aparece debajo de su nombre, para que pueda encontrar el mismo alimento otra vez.",
+    helpAnswersTitle: "Qué significan las respuestas",
+    helpYesMeans: "Este alimento está en la lista de su estado. Puede comprarlo con WIC.",
+    helpCheckMeans: "Este alimento podría estar cubierto. Lea las reglas de tamaño y marca en la página del alimento, y revíselas antes de comprar.",
+    helpNoMeans: "WIC no paga por este alimento. Aun así puede comprarlo con otro dinero.",
+    helpFaqTitle: "Preguntas comunes",
+    helpQ1: "La aplicación dijo que sí, pero la caja dijo que no. ¿Por qué?",
+    helpA1: "Las listas de alimentos cambian, y algunos alimentos tienen reglas de tamaño o marca. La caja de la tienda usa la lista más nueva, así que la caja tiene la última palabra. Si cree que la caja se equivocó, guarde el nombre del alimento y su número de código de barras, y pida a su clínica de WIC que lo revise.",
+    helpQ2: "Un alimento no está en la lista. ¿Qué puedo hacer?",
+    helpA2: "Revise que el número del código de barras esté bien escrito. Revise las reglas de tamaño y marca de ese alimento. También puede preguntar a un empleado de la tienda, o elegir un alimento parecido que sí esté en la lista.",
+    helpQ3: "¿La aplicación funciona sin internet?",
+    helpA3: "Sí. Después de que la lista de su estado se carga una vez, la aplicación la guarda en su teléfono. Puede revisar alimentos en la tienda, incluso sin señal.",
+    helpQ4: "¿La aplicación guarda mi información?",
+    helpA4: "No. No hay que crear una cuenta. Su lista de compras queda en su teléfono. La aplicación nunca pide el número de su tarjeta de WIC ni su PIN.",
+    helpQ5: "¿Qué estado debo elegir?",
+    helpA5: "Elija el estado donde compra con WIC. Cada estado tiene su propia lista de alimentos.",
+    helpQ6: "¿Por qué no puedo revisar códigos de barras en mi estado?",
+    helpA6: "Algunos estados no comparten una lista de códigos de barras. En esos estados, la aplicación revisa las reglas de los alimentos. Elija el tipo de alimento, y la aplicación muestra las reglas de tamaño y marca.",
+    helpWicTitle: "Preguntas sobre sus beneficios de WIC",
+    helpWic: "Covered Cart es una ayuda gratuita. No es parte de WIC. Para preguntas sobre sus beneficios, su tarjeta o sus citas, por favor comuníquese con su oficina de WIC.",
+    helpReportTitle: "¿Algo no funciona?",
+    reportIntro: "Cuéntenos qué salió mal. Leemos cada mensaje, y su nota nos ayuda a arreglar la aplicación.",
+    reportTransparency: "El correo empieza con algunos detalles de su teléfono y de la aplicación, para ayudarnos a encontrar el problema. Puede cambiar o borrar lo que quiera antes de enviarlo. Nada se envía hasta que usted envíe el correo desde su propia aplicación de correo.",
+    reportBtn: "Envíenos un correo",
+    reportOrWrite: "o escríbanos a",
+    reportWarn: "Por favor no envíe el número de su tarjeta de WIC ni su PIN. Nunca lo necesitamos.",
+    reportSubject: "Reporte de un problema en Covered Cart",
+    reportPrompt1: "¿Qué estaba tratando de hacer?",
+    reportPrompt2: "¿Qué pasó?",
+    reportPrompt3: "Si es sobre un alimento, escriba su número de código de barras o su nombre:",
+    reportPrompt4: "¿Algo más?",
+    reportDetailsHead: "Detalles de mi teléfono y de la aplicación:",
+    reportDetailVersion: "Versión de la aplicación",
+    reportDetailState: "Estado",
+    reportDetailLang: "Idioma",
+    reportDetailDevice: "Teléfono y navegador",
+    reportDetailScreen: "Tamaño de pantalla",
+    reportDetailInstalled: "En mi pantalla de inicio",
+    reportDetailOnline: "Internet",
+    reportYes: "Sí",
+    reportNo: "No",
+    reportOnline: "Con internet",
+    reportOffline: "Sin internet ahora",
+    reportNoState: "Todavía no eligió un estado",
+    reportLangEn: "inglés",
+    reportLangEs: "español",
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
@@ -981,7 +1093,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.84";
+const APP_VERSION = "v0.1.85";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1028,6 +1140,8 @@ function setChrome() {
   document.getElementById("foot-save").textContent = "📲 " + t("saveLink");
   const aboutLink = document.getElementById("foot-about");
   if (aboutLink) aboutLink.textContent = t("aboutLink");
+  const helpLink = document.getElementById("foot-help");
+  if (helpLink) helpLink.textContent = t("helpLink");
   const dataLine = stateCode && STATES[stateCode]
     ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
         { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
@@ -1140,7 +1254,7 @@ function route() {
   view.classList.toggle("layout-wide", wideLayout);
   document.getElementById("foot").classList.toggle("layout-wide", wideLayout);
   if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
-  if (!stateCode && parts[0] !== "state" && parts[0] !== "about") return renderState(true);
+  if (!stateCode && parts[0] !== "state" && parts[0] !== "about" && parts[0] !== "help") return renderState(true);
   if (parts.length === 0) return renderHome();
   if (parts[0] === "state") return renderState(false);
   /* States without barcode details (Tier 2) get no Check option at all
@@ -1155,6 +1269,8 @@ function route() {
   if (parts[0] === "save") return renderSave();
   /* v0.1.77 (G15): About works with or without a state selected. */
   if (parts[0] === "about") return renderAbout();
+  /* v0.1.85: Help is About's sibling — same state-free treatment. */
+  if (parts[0] === "help") return renderHelp();
   if (parts[0] === "check" && STATES[stateCode].tier !== 1) return renderHome();
   if (parts[0] === "check" && parts[1] === "type") return renderCheckTypes();
   if (parts[0] === "check") return renderCheck();
@@ -3537,8 +3653,120 @@ function renderAbout() {
     <div class="card"><p style="margin:0">${esc(t("aboutData") + dataLine)}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutAnalytics"))}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutPrivacy"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutHelpQ"))} <a href="#/help">${esc(t("aboutHelpLink"))}</a></p></div>
     <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
   focusTitle();
+}
+
+/* Help view (v0.1.85, Bill 2026-12-16): About's sibling — how to use
+   each tool, what the verdicts mean, common questions, the
+   not-part-of-WIC line, and one small problem-report section. Like
+   About, it works with or without a state selected (route() exempts
+   it), and it is plain app code, so the service worker serves it
+   offline like every other view. */
+function renderHelp() {
+  const st = stateCode && STATES[stateCode] ? STATES[stateCode] : null;
+  const clinicBtn = st && WIC_CLINICS[stateCode]
+    ? `<a class="btn btn-primary" href="${esc(WIC_CLINICS[stateCode])}" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">🏥</span><span>${esc(t("findClinic"))} — ${esc(st.name)}</span></a>`
+    : "";
+  view.innerHTML = `
+    <h1>${esc(t("helpTitle"))}</h1>
+    <h2>${esc(t("helpWhatTitle"))}</h2>
+    <div class="card"><p style="margin:0">${esc(t("helpWhat"))}</p></div>
+    <h2>${esc(t("helpToolsTitle"))}</h2>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("checkItem"))}</strong></p><p style="margin:0">${esc(t("helpCheckHow"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("searchFoods"))}</strong></p><p style="margin:0">${esc(t("helpSearchHow"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("browseFoods"))}</strong></p><p style="margin:0">${esc(t("helpBrowseHow"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("myList"))}</strong></p><p style="margin:0">${esc(t("helpListHow"))}</p></div>
+    <h2>${esc(t("helpAnswersTitle"))}</h2>
+    <div class="card"><p style="margin:0 0 6px">${verdictBadge("yes")}</p><p style="margin:0">${esc(t("helpYesMeans"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px">${verdictBadge("check")}</p><p style="margin:0">${esc(t("helpCheckMeans"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px">${verdictBadge("no")}</p><p style="margin:0">${esc(t("helpNoMeans"))}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("registerFinal"))}</p></div>
+    <h2>${esc(t("helpFaqTitle"))}</h2>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("helpQ1"))}</strong></p><p style="margin:0">${esc(t("helpA1"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("helpQ2"))}</strong></p><p style="margin:0">${esc(t("helpA2"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("helpQ3"))}</strong></p><p style="margin:0">${esc(t("helpA3"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("helpQ4"))}</strong></p><p style="margin:0">${esc(t("helpA4"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("helpQ5"))}</strong></p><p style="margin:0">${esc(t("helpA5"))}</p></div>
+    <div class="card"><p style="margin:0 0 6px"><strong>${esc(t("helpQ6"))}</strong></p><p style="margin:0">${esc(t("helpA6"))}</p></div>
+    <h2>${esc(t("helpWicTitle"))}</h2>
+    <div class="card"><p style="margin:0">${esc(t("helpWic"))}</p></div>
+    ${clinicBtn}
+    <h2>${esc(t("helpReportTitle"))}</h2>
+    <div class="card">
+      <p style="margin:0 0 6px">${esc(t("reportIntro"))}</p>
+      <p style="margin:0 0 6px">${esc(t("reportTransparency"))}</p>
+      <p style="margin:0 0 10px"><strong>${esc(t("reportWarn"))}</strong></p>
+      <button type="button" class="btn btn-primary" id="help-report-btn">✉️ ${esc(t("reportBtn"))}</button>
+      <p class="small muted" style="margin:10px 0 0">${esc(t("reportOrWrite"))} help@coveredcart.com</p>
+    </div>
+    <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
+  const rb = document.getElementById("help-report-btn");
+  if (rb) rb.addEventListener("click", () => { location.href = buildReportMailto(); });
+  focusTitle();
+}
+
+/* Friendly device line for the problem-report email (v0.1.85): a small
+   hand-rolled user-agent read — "iPhone · iOS 17 · Safari". No library
+   and no lookbehind (old-Safari parse safety). When nothing is
+   recognized, the raw user-agent string goes in instead, so the detail
+   is never silently wrong. Browser order matters: Edge, Samsung
+   Internet, and Chrome-on-iOS tokens all ride inside other agents'
+   strings, so they are tested before Chrome and Safari. */
+function reportDeviceLine() {
+  const ua = navigator.userAgent || "";
+  const parts = [];
+  let m;
+  if (/iphone/i.test(ua)) {
+    parts.push("iPhone");
+    if ((m = ua.match(/OS (\d+)[_.]/))) parts.push("iOS " + m[1]);
+  } else if (/ipad/i.test(ua)) {
+    parts.push("iPad");
+    if ((m = ua.match(/OS (\d+)[_.]/))) parts.push("iOS " + m[1]);
+  } else if (/android/i.test(ua)) {
+    if ((m = ua.match(/Android (\d+)/i))) parts.push("Android " + m[1]);
+    else parts.push("Android");
+  } else if (/windows/i.test(ua)) parts.push("Windows");
+  else if (/macintosh|mac os x/i.test(ua)) parts.push("Mac");
+  else if (/linux/i.test(ua)) parts.push("Linux");
+  let browser = "";
+  if (/edg(a|ios)?\//i.test(ua)) browser = "Edge";
+  else if (/samsungbrowser\//i.test(ua)) browser = "Samsung Internet";
+  else if (/fxios\/|firefox\//i.test(ua)) browser = "Firefox";
+  else if (/crios\/|chrome\//i.test(ua)) browser = "Chrome";
+  else if (/safari\//i.test(ua)) browser = "Safari";
+  if (browser) parts.push(browser);
+  return parts.length >= 2 ? parts.join(" · ") : ua;
+}
+
+/* The problem-report email (v0.1.85), composed at tap time so the
+   details block describes the phone as it is right now. A mailto: the
+   draft opens in the shopper's own mail app, fully visible and
+   editable — nothing leaves the phone until they send it, and the app
+   itself collects nothing. Kept compact: some mail apps cut off very
+   long mailto bodies. */
+function buildReportMailto() {
+  const st = stateCode && STATES[stateCode] ? STATES[stateCode].name : t("reportNoState");
+  const screen = window.screen
+    ? window.screen.width + " × " + window.screen.height
+    : window.innerWidth + " × " + window.innerHeight;
+  const lines = [
+    t("reportPrompt1"), "", "",
+    t("reportPrompt2"), "", "",
+    t("reportPrompt3"), "", "",
+    t("reportPrompt4"), "", "",
+    "— " + t("reportDetailsHead"),
+    t("reportDetailVersion") + ": " + APP_VERSION,
+    t("reportDetailState") + ": " + st,
+    t("reportDetailLang") + ": " + t(lang === "en" ? "reportLangEn" : "reportLangEs"),
+    t("reportDetailDevice") + ": " + reportDeviceLine(),
+    t("reportDetailScreen") + ": " + screen,
+    t("reportDetailInstalled") + ": " + t(isStandalone() ? "reportYes" : "reportNo"),
+    t("reportDetailOnline") + ": " + t(navigator.onLine ? "reportOnline" : "reportOffline")
+  ];
+  return "mailto:help@coveredcart.com?subject=" + encodeURIComponent(t("reportSubject")) +
+    "&body=" + encodeURIComponent(lines.join("\n"));
 }
 
 function renderSave() {
