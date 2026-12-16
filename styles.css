@@ -286,10 +286,12 @@ ul.no li::before { content: "🚫"; }
 /* footer */
 .foot { padding-top: 8px; padding-bottom: 28px; font-size: 0.9rem; color: var(--sub-ink); }
 .foot p { margin: 6px 0; }
-/* Minimal footer on every view except home (Bill, 2026-12-14): the full
-   footer — disclaimer, data line, Save to Home Screen link — belongs to
-   the main page; other pages keep only the version line. */
-.foot.minimal #foot-disclaimer, .foot.minimal #foot-data, .foot.minimal .foot-save-line, .foot.minimal .foot-about-line { display: none; }
+/* One shared footer on EVERY view (Bill, 2026-12-16, superseding the
+   2026-12-14 home-only rule): the full footer — disclaimer, data line,
+   Save to Home Screen link, About and Help links, version line — is
+   the same everywhere. It is plain in-flow content after <main>, so it
+   can never cover a view's controls; its bottom padding already
+   includes the safe-area inset (see the .foot rule below). */
 
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
