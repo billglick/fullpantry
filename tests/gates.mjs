@@ -418,16 +418,27 @@ gate("search-word-match", () => {
     }
     throw new Error(`${name}: unbalanced braces`);
   };
-  const names = ["normSearchText", "searchTokens", "tokensAllIn", "aplSearchRank", "browseSearchScore"];
+  const names = ["normSearchText", "searchTokens", "tokensAllIn", "aplRankCore", "browseScoreCore", "aplSearchRank", "browseSearchScore"];
   const F = eval(names.map(extractFn).join("\n") +
     "\n;({ normSearchText, searchTokens, tokensAllIn, aplSearchRank, browseSearchScore });");
-  /* runSearch must actually use the helpers (no dead-code pass). */
+  /* runSearch must actually use the matching machinery (no dead-code
+     pass). Since v0.1.87 (live search) the scan runs over per-pack
+     precomputed indexes through the rank CORES; the field-based
+     helpers above delegate to those same cores, so the indexed scan
+     and the reference semantics pinned below are one implementation,
+     not two that could drift. */
   const rsStart = appJs.indexOf("async function runSearch");
   const rsEnd = appJs.indexOf("function goCheckWithCode", rsStart);
   assert(rsStart > -1 && rsEnd > rsStart, "runSearch not found in app.js");
   const rsBody = appJs.slice(rsStart, rsEnd);
-  assert(rsBody.includes("aplSearchRank("), "runSearch does not call aplSearchRank — barcode search is not word-matched");
-  assert(rsBody.includes("browseSearchScore("), "runSearch does not call browseSearchScore — food-list search is not word-matched");
+  assert(rsBody.includes("aplSearchIndex(") && rsBody.includes("aplRankCore("),
+    "runSearch does not scan the APL index through aplRankCore — barcode search is not word-matched");
+  assert(rsBody.includes("browseSearchIndex(") && rsBody.includes("browseScoreCore("),
+    "runSearch does not scan the browse index through browseScoreCore — food-list search is not word-matched");
+  assert(extractFn("aplSearchRank").includes("aplRankCore("),
+    "aplSearchRank no longer delegates to aplRankCore — two divergent APL matchers");
+  assert(extractFn("browseSearchScore").includes("browseScoreCore("),
+    "browseSearchScore no longer delegates to browseScoreCore — two divergent browse matchers");
   /* Tokenizing + normalization. */
   assert(JSON.stringify(F.searchTokens("  Kroger   Yogurt ")) === '["kroger","yogurt"]',
     `searchTokens wrong: ${JSON.stringify(F.searchTokens("  Kroger   Yogurt "))}`);
@@ -1005,6 +1016,201 @@ gateAsync("help-page", async () => {
   }
   lang = "en";
   return "Help view renders EN+ES with all sections; one shared footer carries About + Help on every view (no per-view minimal variant); link labels are About/Acerca de + Help/Ayuda with the About heading untouched; the tap-time mailto draft carries prompts + version/state/language/device/screen/installed/online + the raw browser-reported UA line in both languages, and the friendly device line never states a UA-parsed OS version (Android version only from Client Hints); no form collects anything";
+});
+
+/* 17. Live search (v0.1.87, Bill 2026-12-16) — Search Foods answers
+       as the shopper types and Check an Item answers as digits are
+       typed, under Bill's hard rule: NEVER a verdict for a partial
+       number. This gate extracts the app's own render/run functions
+       and drives them through a stub DOM with simulated typing
+       (keystroke bursts, pauses, edits) against the real Illinois
+       packs:
+       (1) the bagels barcode 1111000923 shows NO verdict at any
+           partial length — including a PAUSE at 1111/11110, which are
+           PLU-length but begin 681 listed barcodes, so they are
+           partial numbers, not sticker numbers — and the hit at full
+           length;
+       (2) a complete unlisted code (036632002021) shows the miss WITH
+           its close-numbers suggestions; a pause at 6 digits is
+           neutral;
+       (3) a sticker number (4011) shows the produce answer only once
+           complete — its 1–3 digit prefixes show nothing — because no
+           listed barcode begins with it;
+       (4) live Search results are byte-identical to the Search
+           button's results for the standing regression queries,
+           because both paths call the same runSearch — and clearing
+           the box restores the empty pre-search state;
+       (5) editing the digits after a verdict clears it back to
+           neutral on the keystroke itself, before any timer fires. */
+gateAsync("live-search", async () => {
+  const extractFn = (name) => {
+    let start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    if (appJs.slice(start - 6, start) === "async ") start -= 6; // keep the async keyword
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  const constLine = (name) => {
+    const start = appJs.indexOf(`const ${name} =`);
+    assert(start > -1, `${name} not found in app.js`);
+    return appJs.slice(start, appJs.indexOf("\n", start));
+  };
+  /* The real STR table (same whole-table slice the help gate uses). */
+  const strStart = appJs.indexOf("const STR = {");
+  const strEnd = appJs.indexOf("\n};", strStart);
+  assert(strStart > -1 && strEnd > strStart, "STR not found in app.js");
+  const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
+  const conceptsStart = appJs.indexOf("const CONCEPTS =");
+  const conceptsEnd = appJs.indexOf("\n];", conceptsStart);
+  assert(conceptsStart > -1 && conceptsEnd > conceptsStart, "CONCEPTS not found in app.js");
+  const conceptsSrc = appJs.slice(conceptsStart, conceptsEnd + 3);
+  /* A minimal stub DOM: persistent per-id elements that record their
+     listeners, so the gate can fire real input events at the app's
+     own wiring. */
+  function makeDocument() {
+    const els = new Map();
+    const mk = (id) => ({
+      id, value: "", innerHTML: "", textContent: "", listeners: {},
+      addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+      querySelectorAll() { return []; },
+      querySelector() { return null; },
+      classList: { add() {}, remove() {}, toggle() {} },
+      setAttribute() {}, focus() {},
+    });
+    return { getElementById(id) { if (!els.has(id)) els.set(id, mk(id)); return els.get(id); } };
+  }
+  /* The globals the extracted functions read, stubbed the way the
+     other async gates stub theirs. Sequence counters are NOT reset
+     between scenarios — they are monotonic in the app too. */
+  let lang = "en";
+  let stateCode = "IL";
+  const STATES = { IL: { tier: 1, name: "Illinois" } };
+  let document = makeDocument();
+  let view = document.getElementById("view");
+  const window = { scrollTo() {} };
+  let pendingCode = null;
+  let searchSeq = 0;
+  let searchDebounce = null;
+  let checkDebounce = null;
+  let checkLiveSeq = 0;
+  const LIST_MARK = "";
+  const toggleScan = () => {};
+  const currentStore = () => null;
+  const aplSearchIdx = new WeakMap();
+  const browseSearchIdx = new WeakMap();
+  const aplIl = readJson("data/apl-il.json");
+  const browseIl = readJson("data/browse-il.json");
+  const loadApl = async () => aplIl;
+  const loadBrowse = async () => browseIl;
+  const names = ["t", "esc", "normalizeCode", "catLine", "lookupIL", "similarByCode",
+    "codeCouldGrow", "checkCompleteness", "onCodeInput", "liveCheck", "runILCheck", "renderCheck",
+    "lev", "normSearchText", "searchTokens", "tokensAllIn", "aplRankCore", "browseScoreCore",
+    "aplSearchIndex", "browseSearchIndex", "matchConcept", "iname", "gname", "isStoreBrand",
+    "resultRow", "runSearch", "renderSearch", "focusTitle"];
+  const F = eval(constLine("CHECK_DEBOUNCE_MS") + "\n" + constLine("SEARCH_DEBOUNCE_MS") + "\n" +
+    conceptsSrc + "\n" + names.map(extractFn).join("\n") +
+    "\n;({ renderCheck, renderSearch, runSearch, checkCompleteness });");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fire = (el, ev) => (el.listeners[ev] || []).slice().forEach((fn) => fn({ target: el, preventDefault() {} }));
+  /* Type a string keystroke by keystroke (a burst: the debounce never
+     elapses mid-word), asserting the output area stays neutral after
+     every single keystroke. */
+  const typeInto = (input, text, out, what) => {
+    for (const ch of text) {
+      input.value += ch;
+      fire(input, "input");
+      assert(out.innerHTML === "", `${what}: output appeared mid-typing at "${input.value}"`);
+    }
+  };
+  const freshCheck = () => {
+    document = makeDocument();
+    view = document.getElementById("view");
+    pendingCode = null;
+    F.renderCheck();
+    return { input: document.getElementById("code-input"), out: document.getElementById("check-result") };
+  };
+  /* Test premises against the real pack (fail loudly if data moves). */
+  assert(aplIl.codes["1111000923"], "premise: the bagels barcode left the IL pack");
+  assert(!aplIl.codes["36632002021"], "premise: the miss-test code joined the IL pack");
+  assert(aplIl.codes["36632002020"], "premise: the miss-test code lost its listed twin (no suggestions would render)");
+
+  /* (1) Bagels: no verdict at any partial length; the hit at full. */
+  let { input, out } = freshCheck();
+  typeInto(input, "1111000923", out, "bagels");
+  await sleep(700);
+  assert(out.innerHTML.includes("verdict-yes") && out.innerHTML.includes("Kroger 100% Whole Wheat Bagels 20oz"),
+    "bagels: the complete barcode did not produce the hit verdict live");
+  /* (5) Editing the digits clears the verdict on the keystroke. */
+  input.value = input.value.slice(0, -1);
+  fire(input, "input");
+  assert(out.innerHTML === "", "the hit verdict did not clear the moment the digits changed");
+  await sleep(700);
+  assert(out.innerHTML === "", "a verdict appeared for the edited partial number 111100092");
+  /* Pauses at partial lengths are neutral too — 1111 is PLU-length
+     but begins listed barcodes, so it is a partial number. */
+  ({ input, out } = freshCheck());
+  input.value = "1111"; fire(input, "input");
+  await sleep(700);
+  assert(out.innerHTML === "", "a pause at 1111 (PLU length, barcode prefix) produced a verdict");
+  input.value = "11110009"; fire(input, "input");
+  await sleep(700);
+  assert(out.innerHTML === "", "a pause at 8 digits produced a verdict");
+
+  /* (2) A complete unlisted code: the miss, with suggestions, live. */
+  ({ input, out } = freshCheck());
+  typeInto(input, "036632002021", out, "miss");
+  await sleep(700);
+  assert(out.innerHTML.includes("verdict-no"), "the complete unlisted code did not produce the miss verdict live");
+  assert(out.innerHTML.includes(STR.en.closeNumbersTitle), "the live miss has no close-numbers suggestions");
+  assert(out.innerHTML.includes('data-code="36632002020"'), "the close-numbers suggestions lost the listed twin");
+  ({ input, out } = freshCheck());
+  input.value = "036632"; fire(input, "input");
+  await sleep(700);
+  assert(out.innerHTML === "", "a pause at 6 digits produced a verdict");
+
+  /* (3) A sticker number: nothing at 1–3 digits, the produce answer
+     at 4 — and growing past it returns to neutral. */
+  ({ input, out } = freshCheck());
+  typeInto(input, "401", out, "PLU prefixes");
+  await sleep(700);
+  assert(out.innerHTML === "", "a 3-digit sticker-number prefix produced a result");
+  input.value += "1"; fire(input, "input");
+  await sleep(700);
+  assert(out.innerHTML.includes("verdict-check") && out.innerHTML.includes(STR.en.produceTitle),
+    "the complete sticker number 4011 did not produce the produce answer live");
+  input.value += "99"; fire(input, "input");
+  assert(out.innerHTML === "", "the produce answer did not clear when the number grew");
+  await sleep(700);
+  assert(out.innerHTML === "", "a verdict appeared for the 6-digit partial number 401199");
+
+  /* (4) Live Search == button Search, byte for byte. */
+  const freshSearch = () => {
+    document = makeDocument();
+    view = document.getElementById("view");
+    F.renderSearch();
+    return { input: document.getElementById("search-input"), box: document.getElementById("search-results") };
+  };
+  for (const q of ["Kroger yogurt", "yógur", "kroger zzzqqq"]) {
+    let s = freshSearch();
+    await F.runSearch(q);
+    const submitHtml = s.box.innerHTML;
+    assert(submitHtml.length > 0, `the button search for "${q}" rendered nothing`);
+    if (q === "Kroger yogurt") assert(submitHtml.includes("Yogurt"), "the Kroger yogurt regression lost its hits");
+    s = freshSearch();
+    typeInto(s.input, q, s.box, `live search "${q}"`);
+    await sleep(600);
+    assert(s.box.innerHTML === submitHtml, `live results differ from button results for "${q}"`);
+    if (q === "Kroger yogurt") {
+      s.input.value = ""; fire(s.input, "input");
+      await sleep(600);
+      assert(s.box.innerHTML === "", "clearing the search box did not restore the empty pre-search state");
+    }
+  }
+  return "typing the bagels barcode stays neutral at every partial length (incl. paused PLU-length prefixes) and lands the hit at full length; a complete unlisted code lands the miss with close-number suggestions live; sticker number 4011 answers only when complete; live Search is byte-identical to button Search for Kroger yogurt / yógur / a no-match query, and clearing restores the empty state";
 });
 
 await Promise.all(asyncResults);
