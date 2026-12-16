@@ -399,6 +399,84 @@ gate("stale-legacy-apl-names", () => {
   return "clean";
 });
 
+/* 13. Search word matching (v0.1.81) — a multi-word query must match
+       when EVERY word appears somewhere in the item's searchable text,
+       across fields (Bill's report, 2026-12-15: "Kroger yogurt" found
+       nothing because the old code required the whole phrase inside one
+       field — the brand in the brand list, the food in the name).
+       The gate extracts the app's own matching helpers and runs them
+       against the real bundled Illinois packs, so it fails if the app
+       stops calling them or their semantics regress. */
+gate("search-word-match", () => {
+  const extractFn = (name) => {
+    const start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  const names = ["normSearchText", "searchTokens", "tokensAllIn", "aplSearchRank", "browseSearchScore"];
+  const F = eval(names.map(extractFn).join("\n") +
+    "\n;({ normSearchText, searchTokens, tokensAllIn, aplSearchRank, browseSearchScore });");
+  /* runSearch must actually use the helpers (no dead-code pass). */
+  const rsStart = appJs.indexOf("async function runSearch");
+  const rsEnd = appJs.indexOf("function goCheckWithCode", rsStart);
+  assert(rsStart > -1 && rsEnd > rsStart, "runSearch not found in app.js");
+  const rsBody = appJs.slice(rsStart, rsEnd);
+  assert(rsBody.includes("aplSearchRank("), "runSearch does not call aplSearchRank — barcode search is not word-matched");
+  assert(rsBody.includes("browseSearchScore("), "runSearch does not call browseSearchScore — food-list search is not word-matched");
+  /* Tokenizing + normalization. */
+  assert(JSON.stringify(F.searchTokens("  Kroger   Yogurt ")) === '["kroger","yogurt"]',
+    `searchTokens wrong: ${JSON.stringify(F.searchTokens("  Kroger   Yogurt "))}`);
+  assert(F.normSearchText("Yógur") === "yogur", `accent strip failed: ${F.normSearchText("Yógur")}`);
+  /* Browse pack (Illinois): the reported case and its neighbours. */
+  const browse = readJson("data/browse-il.json");
+  const findItem = (name) => {
+    for (const g of browse.groups) for (const it of g.items) if (it.name === name) return { it, g };
+    throw new Error(`browse-il.json: no item named ${name}`);
+  };
+  const phraseOf = (toks) => (toks.length > 1 ? toks.join(" ") : "");
+  const yogurt = findItem("Yogurt");
+  const score = (q, rec) => { const t = F.searchTokens(q); return F.browseSearchScore(rec.it, rec.g, t, phraseOf(t)); };
+  assert(score("Kroger yogurt", yogurt) >= 2, `"Kroger yogurt" must find the Yogurt item (brand + food across fields), got ${score("Kroger yogurt", yogurt)}`);
+  assert(score("yogurt Kroger", yogurt) === score("Kroger yogurt", yogurt), "word order must not matter");
+  assert(score("kroger yogur", yogurt) >= 2, `Spanish "kroger yogur" must find the Yogurt item, got ${score("kroger yogur", yogurt)}`);
+  assert(score("yogurt", yogurt) === 3, `single-word name match changed: got ${score("yogurt", yogurt)}, want 3`);
+  assert(score("yógur", yogurt) === 3, `accented "yógur" must name-match like "yogur": got ${score("yógur", yogurt)}`);
+  assert(score("yoplait", yogurt) === 2, `single-word brand match changed: got ${score("yoplait", yogurt)}, want 2`);
+  assert(score("certain", yogurt) === 1, `single-word guidance match changed: got ${score("certain", yogurt)}, want 1`);
+  const pb = findItem("Peanut Butter");
+  assert(score("peanut butter", pb) === 4, `two-word name phrase must top-rank: got ${score("peanut butter", pb)}, want 4`);
+  /* AND semantics: one non-matching word kills the match, everywhere. */
+  const bad = F.searchTokens("kroger zzzqqq");
+  for (const g of browse.groups) for (const it of g.items) {
+    assert(F.browseSearchScore(it, g, bad, phraseOf(bad)) === 0,
+      `"kroger zzzqqq" matched "${it.name}" — search is OR, not AND`);
+  }
+  /* APL pack (Illinois): words split inside one description, category
+     words, and a same-brand non-match. */
+  const apl = readJson("data/apl-il.json");
+  const toks = F.searchTokens("kroger yogurt");
+  const rank = (code) => {
+    const v = apl.codes[code];
+    assert(v, `apl-il.json: code ${code} missing`);
+    return F.aplSearchRank(v[0], apl.cats[v[1]], apl.catsEs ? apl.catsEs[v[1]] : null, toks, phraseOf(toks));
+  };
+  assert(rank("1111045747") === 1, `"KROGER PLAIN NONFAT YOGURT 32OZ" must word-match "kroger yogurt" (phrase is interrupted), got ${rank("1111045747")}`);
+  assert(rank("11110587268") === 0, `a Kroger cheese must not match "kroger yogurt", got ${rank("11110587268")}`);
+  assert(F.aplSearchRank("KROGER YOGURT 32OZ", "Yogurt", "Yogur", toks, phraseOf(toks)) === 2,
+    "an exact-phrase description must rank 2");
+  let aplHits = 0;
+  for (const v of Object.values(apl.codes)) {
+    if (F.aplSearchRank(v[0], apl.cats[v[1]], apl.catsEs ? apl.catsEs[v[1]] : null, toks, phraseOf(toks)) > 0) aplHits++;
+  }
+  assert(aplHits >= 8, `only ${aplHits} IL barcode hits for "kroger yogurt" — word matching is not reaching the pack`);
+  return `"Kroger yogurt" → browse Yogurt + ${aplHits} IL barcode hits; order/accents/AND verified`;
+});
+
 /* Report. */
 let red = 0;
 for (const [name, ok, detail] of results) {
