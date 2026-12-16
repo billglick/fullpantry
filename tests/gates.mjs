@@ -1018,6 +1018,180 @@ gateAsync("help-page", async () => {
   return "Help view renders EN+ES with all sections; one shared footer carries About + Help on every view (no per-view minimal variant); link labels are About/Acerca de + Help/Ayuda with the About heading untouched; the tap-time mailto draft carries prompts + version/state/language/device/screen/installed/online + the raw browser-reported UA line in both languages, and the friendly device line never states a UA-parsed OS version (Android version only from Client Hints); no form collects anything";
 });
 
+/* 18. Save placement (v0.1.88, Bill 2026-12-16) — the corrected
+       model, in Bill's words: "The add to home page would live on the
+       main page where it currently is until done or dismissed. The
+       long term details about it live in the about and help pages."
+       So the HOME CARD IS UNTOUCHED (shows until installed or
+       dismissed, ✕ and all), the footer's Save link is gone, the
+       standalone #/save view is retired (its route redirects to
+       About), and About + Help each carry a permanent save DETAILS
+       section: explainer + platform steps, the real install button
+       while the browser offers a prompt, the already-saved note once
+       installed — and no ✕ anywhere in it, because dismissal belongs
+       to the home card only and never hides these details. In Help
+       the section sits before the report section, which stays last;
+       in About it sits after the privacy card, before the Help
+       cross-link. This gate drives the app's own render functions
+       through a stub DOM across the states that matter. */
+gateAsync("save-placement", async () => {
+  const extractFn = (name) => {
+    let start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    if (appJs.slice(start - 6, start) === "async ") start -= 6; // keep the async keyword (promptInstall)
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  /* The real STR table, sliced whole (same anchor as str-parity). */
+  const strStart = appJs.indexOf("const STR = {");
+  assert(strStart > -1, "STR not found in app.js");
+  const strEnd = appJs.indexOf("\n};", strStart);
+  assert(strEnd > strStart, "STR end not found in app.js");
+  const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
+  /* Source-level placement: footer link gone everywhere, the view
+     retired, the route a redirect, the home card intact. */
+  const html = readFileSync("index.html", "utf8");
+  assert(!html.includes('id="foot-save"'), "index.html still carries the footer Save link");
+  assert(!appJs.includes("foot-save"), "app.js still references the footer Save link");
+  assert(!appJs.includes("function renderSave("), "renderSave still exists — the standalone save view should be retired");
+  assert(!appJs.includes("save-view-btn"), "app.js still references the retired view's install button");
+  assert(appJs.includes('if (parts[0] === "save") { location.hash = "#/about"; return renderAbout(); }'),
+    "route() does not redirect #/save to About");
+  const css = readFileSync("styles.css", "utf8");
+  assert(!css.includes(".foot-save"), "styles.css still styles the removed footer Save link");
+  const homeStart = appJs.indexOf("function renderHome(");
+  const homeEnd = appJs.indexOf("function renderStore(", homeStart);
+  assert(homeStart > -1 && homeEnd > homeStart, "renderHome not found in app.js");
+  const homeBody = appJs.slice(homeStart, homeEnd);
+  assert(homeBody.includes('id="save-slot"') && homeBody.includes("saveCardHtml()") && homeBody.includes("wireSaveCard()"),
+    "renderHome lost the save card slot or its wiring — the home card must stay exactly as it was");
+  /* Stub DOM + globals, the way the other async gates stub theirs. */
+  const makeDocument = () => {
+    const els = new Map();
+    const mk = (id) => ({
+      id, innerHTML: "", textContent: "", hidden: false, value: "", listeners: {},
+      addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+      querySelector() { return null; },
+      classList: { add() {}, remove() {}, toggle() {} },
+      setAttribute() {}, focus() {},
+    });
+    return { getElementById(id) { if (!els.has(id)) els.set(id, mk(id)); return els.get(id); } };
+  };
+  let document = makeDocument();
+  let view = document.getElementById("view");
+  let lang = "en";
+  let stateCode = "IL";
+  const STATES = { IL: { tier: 1, name: "Illinois", sourceDate: "October 2026" } };
+  const WIC_CLINICS = {};
+  let prefs = { installed: false, saveDismissed: false };
+  const savePrefs = () => {};
+  let standalone = false;
+  const window = { matchMedia: () => ({ matches: standalone }), navigator: {}, scrollTo() {} };
+  const navigator = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" };
+  let deferredInstallPrompt = null;
+  let deferredInstallPromptUsed = false;
+  const SHARE_GLYPH = "";
+  const focusTitle = () => {};
+  const t = (key, vars) => {
+    let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+    if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+    return s;
+  };
+  const names = ["esc", "isStandalone", "isIOSDevice", "isAndroidDevice", "saveCardShouldShow",
+    "saveStepsHtml", "saveCardHtml", "saveSectionHtml", "wireSaveSection", "promptInstall",
+    "verdictBadge", "renderAbout", "renderHelp"];
+  const F = eval(names.map(extractFn).join("\n") +
+    "\n;({ saveCardShouldShow, saveCardHtml, renderAbout, renderHelp });");
+  const reset = () => {
+    prefs = { installed: false, saveDismissed: false };
+    standalone = false;
+    deferredInstallPrompt = null;
+    lang = "en";
+  };
+  const renderBoth = () => {
+    F.renderAbout();
+    const about = view.innerHTML;
+    F.renderHelp();
+    const help = view.innerHTML;
+    return { about, help };
+  };
+  /* Default state: not installed, not dismissed, no prompt offered
+     yet — both pages show the full details (explainer + steps), no
+     install button, and NO ✕. */
+  reset();
+  let pair = renderBoth();
+  for (const [name, body] of [["About", pair.about], ["Help", pair.help]]) {
+    assert(body.includes(STR.en.saveTitle), `${name}: save section title missing`);
+    assert(body.includes(STR.en.saveBenefit), `${name}: save section explainer missing`);
+    assert(body.includes(STR.en.saveDesktopNote), `${name}: save section steps missing`);
+    assert(!body.includes('id="save-close"'), `${name}: save section carries a dismiss ✕ — dismissal belongs to the home card only`);
+    assert(!body.includes('id="save-action"'), `${name}: install button shown before the browser offered a prompt`);
+  }
+  /* Placement: About — after the privacy card, before the Help
+     cross-link (which stays). Help — before the report section,
+     whose heading remains the page's last h2. */
+  assert(pair.about.indexOf(STR.en.aboutPrivacy) < pair.about.indexOf(STR.en.saveTitle) &&
+         pair.about.indexOf(STR.en.saveTitle) < pair.about.indexOf(STR.en.aboutHelpQ),
+    "About: save section is not between the privacy card and the Help cross-link");
+  assert(pair.about.includes('href="#/help"'), "About lost its Help cross-link");
+  assert(pair.help.indexOf(STR.en.saveTitle) < pair.help.indexOf(STR.en.helpReportTitle),
+    "Help: save section does not precede the report section");
+  const lastH2 = pair.help.slice(pair.help.lastIndexOf("<h2>"));
+  assert(lastH2.includes(STR.en.helpReportTitle), "Help: the report section is no longer the last section");
+  /* The home card in the same state: untouched, ✕ and all. */
+  assert(F.saveCardShouldShow() === true, "saveCardShouldShow is false in the default state");
+  const card = F.saveCardHtml();
+  assert(card.includes('id="save-card"') && card.includes('id="save-close"') && card.includes('id="save-action"'),
+    "the home save card lost its card, close button, or action button");
+  /* Dismissed: the home card hides — and the About/Help details
+     REMAIN (dismissal belongs to the home card only). */
+  prefs.saveDismissed = true;
+  assert(F.saveCardShouldShow() === false, "a dismissed home card should not show");
+  assert(F.saveCardHtml() === "", "a dismissed home card still renders");
+  pair = renderBoth();
+  assert(pair.about.includes(STR.en.saveDesktopNote) && pair.help.includes(STR.en.saveDesktopNote),
+    "dismissing the home card hid the About/Help save details — they must stay reachable");
+  /* A live install prompt: both sections gain the real button. */
+  reset();
+  deferredInstallPrompt = { prompt() {}, userChoice: Promise.resolve({ outcome: "dismissed" }) };
+  pair = renderBoth();
+  assert(pair.about.includes('id="save-action"') && pair.about.includes(STR.en.saveBtn),
+    "About: no real install button while the browser offers a prompt");
+  assert(pair.help.includes('id="save-action"') && pair.help.includes(STR.en.saveBtn),
+    "Help: no real install button while the browser offers a prompt");
+  /* Installed: both sections shrink to the already-saved note — real
+     text, no button, no steps pitch — and the home card is gone. */
+  reset();
+  prefs.installed = true;
+  pair = renderBoth();
+  for (const [name, body] of [["About", pair.about], ["Help", pair.help]]) {
+    assert(body.includes(STR.en.saveAlready), `${name}: installed state does not show the already-saved note`);
+    assert(!body.includes('id="save-action"'), `${name}: installed state still shows an install button`);
+    assert(!body.includes(STR.en.saveDesktopNote), `${name}: installed state still shows the steps pitch`);
+  }
+  assert(F.saveCardHtml() === "", "the home card renders when the app is installed");
+  /* Running standalone counts as installed for the section. */
+  reset();
+  standalone = true;
+  pair = renderBoth();
+  assert(pair.about.includes(STR.en.saveAlready) && pair.help.includes(STR.en.saveAlready),
+    "a standalone run does not show the already-saved note in About/Help");
+  /* Spanish: the section renders from the ES table on both pages. */
+  reset();
+  lang = "es";
+  pair = renderBoth();
+  assert(pair.about.includes(STR.es.saveTitle) && pair.about.includes(STR.es.saveDesktopNote),
+    "About: the ES save section is missing or untranslated");
+  assert(pair.help.includes(STR.es.saveBenefit) && pair.help.includes(STR.es.saveTitle),
+    "Help: the ES save section is missing or untranslated");
+  lang = "en";
+  return "home card untouched (shows until installed/dismissed, ✕ intact); footer Save link and the #/save view are gone, #/save redirects to About; About + Help carry the permanent save details (explainer + steps, real install button while a prompt is offered, already-saved note once installed or standalone, no ✕), still present after the home card is dismissed; About places it after privacy before the Help cross-link, Help keeps the report section last; EN + ES";
+});
+
 /* 17. Live search (v0.1.87, Bill 2026-12-16) — Search Foods answers
        as the shopper types and Check an Item answers as digits are
        typed, under Bill's hard rule: NEVER a verdict for a partial

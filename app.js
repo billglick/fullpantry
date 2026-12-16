@@ -240,7 +240,6 @@ const STR = {
     saveBtn: "Save the app",
     saveHowBtn: "Show me how",
     saveClose: "Close",
-    saveLink: "Save to home screen",
     shareBtn: "Share Covered Cart",
     shareSub: "Send it to someone who uses WIC",
     shareText: "Covered Cart helps you check if WIC pays for a food in your state before you check out. It's free and needs no account.",
@@ -572,7 +571,6 @@ const STR = {
     saveBtn: "Guardar la aplicación",
     saveHowBtn: "Muéstrame cómo",
     saveClose: "Cerrar",
-    saveLink: "Guardar en la pantalla de inicio",
     shareBtn: "Compartir Covered Cart",
     shareSub: "Envíeselo a alguien que usa WIC",
     shareText: "Covered Cart le ayuda a ver si WIC paga por un alimento en su estado antes de pagar. Es gratis y no necesita una cuenta.",
@@ -1095,7 +1093,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.87";
+const APP_VERSION = "v0.1.88";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1139,7 +1137,6 @@ function setChrome() {
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
-  document.getElementById("foot-save").textContent = "📲 " + t("saveLink");
   const aboutLink = document.getElementById("foot-about");
   if (aboutLink) aboutLink.textContent = t("aboutLink");
   const helpLink = document.getElementById("foot-help");
@@ -1160,10 +1157,6 @@ function setChrome() {
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
-document.getElementById("foot-save").addEventListener("click", () => {
-  if ((location.hash || "") === "#/save") route();
-  else location.hash = "#/save";
-});
 
 /* ------------------------------------------------------------- data */
 async function loadBrowse(code) {
@@ -1253,6 +1246,10 @@ function route() {
   view.classList.toggle("layout-wide", wideLayout);
   document.getElementById("foot").classList.toggle("layout-wide", wideLayout);
   if (parts[0] !== "screen") scr = null; // leaving the screener starts it fresh next time
+  /* v0.1.88: the standalone save view is retired — its instructions
+     now live in About and Help, so old #/save bookmarks land on About
+     (which, like Help, works with or without a state selected). */
+  if (parts[0] === "save") { location.hash = "#/about"; return renderAbout(); }
   if (!stateCode && parts[0] !== "state" && parts[0] !== "about" && parts[0] !== "help") return renderState(true);
   if (parts.length === 0) return renderHome();
   if (parts[0] === "state") return renderState(false);
@@ -1265,7 +1262,6 @@ function route() {
   if (parts[0] === "screen") return renderScreen();
   if (parts[0] === "register") return renderRegister();
   if (parts[0] === "declined") return renderDeclined(parts[1] === "show");
-  if (parts[0] === "save") return renderSave();
   /* v0.1.77 (G15): About works with or without a state selected. */
   if (parts[0] === "about") return renderAbout();
   /* v0.1.85: Help is About's sibling — same state-free treatment. */
@@ -3664,7 +3660,10 @@ function showClearAsk() {
    plus the localStorage mirror) when the browser keeps site data —
    private browsing forgets it, and the card may come back. (v0.1.77,
    D2: the old "never nags again" promise overstated what storage can
-   guarantee.) The footer link reopens the same instructions any time. */
+   guarantee.) The long-term instructions live in About and Help
+   (v0.1.88): each carries a permanent save section — the explainer
+   and steps, plus the real install button while the browser offers
+   one — that dismissal never hides. */
 let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -3673,8 +3672,10 @@ window.addEventListener("beforeinstallprompt", (e) => {
      upgrade the button to the real install button. */
   const btn = document.getElementById("save-action");
   if (btn && !deferredInstallPromptUsed) btn.textContent = "📲 " + t("saveBtn");
-  /* On the instructions view, re-render so the real button appears. */
-  if ((location.hash || "") === "#/save" && !prefs.installed) renderSave();
+  /* On About or Help, re-render so the real button appears in the
+     save section there. */
+  const h = location.hash || "";
+  if ((h === "#/about" || h === "#/help") && !prefs.installed) route();
 });
 let deferredInstallPromptUsed = false;
 window.addEventListener("appinstalled", () => {
@@ -3683,6 +3684,9 @@ window.addEventListener("appinstalled", () => {
   savePrefs();
   const slot = document.getElementById("save-slot");
   if (slot) slot.innerHTML = "";
+  /* About/Help swap their save section to the already-saved note. */
+  const h = location.hash || "";
+  if (h === "#/about" || h === "#/help") route();
 });
 
 function isStandalone() {
@@ -3743,13 +3747,16 @@ async function promptInstall() {
     savePrefs();
     const slot = document.getElementById("save-slot");
     if (slot) slot.innerHTML = "";
-    if ((location.hash || "") === "#/save") renderSave();
   } else {
     const btn = document.getElementById("save-action");
     if (btn) btn.textContent = "📲 " + t("saveHowBtn");
-    const viewBtn = document.getElementById("save-view-btn");
-    if (viewBtn) viewBtn.remove();
   }
+  /* About/Help carry the save section now: re-render either one so it
+     reflects the outcome — the already-saved note after an accept, or
+     the steps without a button after a dismissal (the prompt is spent
+     either way). */
+  const h = location.hash || "";
+  if (h === "#/about" || h === "#/help") route();
 }
 
 /* Share the app (Bill, 2026-12-13): the phone's own share sheet where the
@@ -3803,8 +3810,34 @@ function wireSaveCard() {
   });
 }
 
-/* The footer link lands here — the same instructions, any time, even
-   after the home card was dismissed. */
+/* The save instructions' long-term home (v0.1.88, Bill 2026-12-16):
+   About and Help each carry this section permanently — the explainer
+   and the platform steps the retired #/save view used to show, plus
+   the real install button while the browser offers one. It has no ✕:
+   dismissal belongs to the home card only, and dismissing that card
+   never hides these details. Once the app is installed, the section
+   shrinks to the already-saved note. */
+function saveSectionHtml() {
+  if (isStandalone() || prefs.installed) {
+    return `
+  <div class="card save-card">
+    <h2 class="save-title">📲 ${esc(t("saveTitle"))}</h2>
+    <p style="margin:0">${esc(t("saveAlready"))}</p>
+  </div>`;
+  }
+  return `
+  <div class="card save-card">
+    <h2 class="save-title">📲 ${esc(t("saveTitle"))}</h2>
+    <p>${esc(t("saveBenefit"))}</p>
+    ${deferredInstallPrompt ? `<button type="button" class="btn btn-primary" id="save-action">📲 ${esc(t("saveBtn"))}</button>` : ""}
+    <div class="save-steps">${saveStepsHtml()}</div>
+  </div>`;
+}
+function wireSaveSection() {
+  const action = document.getElementById("save-action");
+  if (action) action.addEventListener("click", promptInstall);
+}
+
 /* About view (v0.1.77, G15 / spec §8): who made it, the not-official and
    register-final-word statements, data provenance, the analytics
    disclosure, and the on-device privacy promises. Works with or without
@@ -3821,8 +3854,10 @@ function renderAbout() {
     <div class="card"><p style="margin:0">${esc(t("aboutData") + dataLine)}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutAnalytics"))}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutPrivacy"))}</p></div>
+    ${saveSectionHtml()}
     <div class="card"><p style="margin:0">${esc(t("aboutHelpQ"))} <a href="#/help">${esc(t("aboutHelpLink"))}</a></p></div>
     <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
+  wireSaveSection();
   focusTitle();
 }
 
@@ -3861,6 +3896,7 @@ function renderHelp() {
     <h2>${esc(t("helpWicTitle"))}</h2>
     <div class="card"><p style="margin:0">${esc(t("helpWic"))}</p></div>
     ${clinicBtn}
+    ${saveSectionHtml()}
     <h2>${esc(t("helpReportTitle"))}</h2>
     <div class="card">
       <p style="margin:0 0 6px">${esc(t("reportIntro"))}</p>
@@ -3874,6 +3910,7 @@ function renderHelp() {
   if (rb) rb.addEventListener("click", async () => {
     location.href = buildReportMailto(await androidVersionFromHints());
   });
+  wireSaveSection();
   focusTitle();
 }
 
@@ -3955,20 +3992,6 @@ function buildReportMailto(androidVersion) {
   ];
   return "mailto:help@coveredcart.com?subject=" + encodeURIComponent(t("reportSubject")) +
     "&body=" + encodeURIComponent(lines.join("\n"));
-}
-
-function renderSave() {
-  const already = isStandalone() || prefs.installed;
-  view.innerHTML = `
-    <a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
-    <h1>📲 ${esc(t("saveStepsTitle"))}</h1>
-    ${already ? `<p class="big">${esc(t("saveAlready"))}</p>` : `
-    <p class="big">${esc(t("saveBenefit"))}</p>
-    ${deferredInstallPrompt ? `<button type="button" class="btn btn-primary" id="save-view-btn">📲 ${esc(t("saveBtn"))}</button>` : ""}
-    <div class="save-steps">${saveStepsHtml()}</div>`}`;
-  const b = document.getElementById("save-view-btn");
-  if (b) b.addEventListener("click", promptInstall);
-  focusTitle();
 }
 
 /* Version self-check (Bill, 2026-12-13): the service-worker update path
