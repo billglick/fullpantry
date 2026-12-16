@@ -1095,7 +1095,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.86";
+const APP_VERSION = "v0.1.87";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1584,6 +1584,9 @@ function renderCheck() {
     e.preventDefault();
     runILCheck(document.getElementById("code-input").value);
   });
+  /* Live check (v0.1.87): the same check runs as the shopper types —
+     see onCodeInput. The button above stays exactly as it was. */
+  document.getElementById("code-input").addEventListener("input", onCodeInput);
   if (pendingCode) {
     const code = pendingCode;
     pendingCode = null;
@@ -1591,6 +1594,85 @@ function renderCheck() {
     runILCheck(code);
   }
   focusTitle();
+}
+
+/* Live check (v0.1.87, Bill 2026-12-16): Check an Item answers as the
+   shopper types, under one hard rule — NEVER a verdict for a partial
+   number. A verdict may appear only when the number is COMPLETE, where
+   complete means exactly the inputs for which the button flow
+   (runILCheck) has a determinate answer:
+   - "hit": the digits match a barcode in the state's list;
+   - "plu": a 4–5 digit sticker number (the button flow's produce
+     answer) that cannot still grow into a listed barcode;
+   - "miss": a full-length barcode (12–13 digits, the lengths the
+     button flow accepts for its not-on-the-list answer) that is not
+     on the list and cannot still grow into a listed one.
+   The growth test is what keeps the rule honest mid-typing: the first
+   digits of the bagels barcode (1111, 11110, …) are PLU-length, but
+   hundreds of listed barcodes start with them, so they are partial,
+   not PLUs. A sticker number like 4011 begins no listed barcode, so
+   it is complete the moment it is typed. Every other length (1–3,
+   6–11, 14+) is partial: the live path stays neutral — no verdict, no
+   "not covered" language, not even the button flow's wrong-length
+   notes; those remain one tap away on the button, unchanged. */
+const CHECK_DEBOUNCE_MS = 300;
+let checkDebounce = null;
+let checkLiveSeq = 0;
+
+function codeCouldGrow(pack, norm) {
+  for (const code of Object.keys(pack.codes)) {
+    if (code.length > norm.length && code.startsWith(norm)) return true;
+  }
+  return false;
+}
+
+function checkCompleteness(pack, digits) {
+  if (!digits) return null;
+  if (lookupIL(pack, digits)) return "hit";
+  const norm = normalizeCode(digits);
+  if (digits.length >= 4 && digits.length <= 5) {
+    return codeCouldGrow(pack, norm) ? null : "plu";
+  }
+  if (digits.length >= 12 && digits.length <= 13) {
+    return codeCouldGrow(pack, norm) ? null : "miss";
+  }
+  return null;
+}
+
+/* Every keystroke first returns the result area to neutral (a verdict
+   on screen belongs to the number that produced it, and the digits
+   just changed), then schedules one evaluation for when typing
+   pauses. The evaluation re-reads the input and hands COMPLETE
+   numbers to the very same runILCheck the button calls, so a live
+   answer and a button answer can never disagree. */
+function onCodeInput() {
+  const out = document.getElementById("check-result");
+  if (out) out.innerHTML = "";
+  const err = document.getElementById("check-error");
+  if (err) err.textContent = "";
+  checkLiveSeq++;
+  if (checkDebounce) { clearTimeout(checkDebounce); checkDebounce = null; }
+  const input = document.getElementById("code-input");
+  if (!input || !String(input.value || "").replace(/\D/g, "")) return;
+  const seq = checkLiveSeq;
+  checkDebounce = setTimeout(() => {
+    checkDebounce = null;
+    liveCheck(input, seq);
+  }, CHECK_DEBOUNCE_MS);
+}
+
+async function liveCheck(input, seq) {
+  if (seq !== checkLiveSeq) return;
+  if (document.getElementById("code-input") !== input) return;
+  const raw = input.value;
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return;
+  let pack;
+  try { pack = await loadApl(); } catch (e) { return; } // neutral; the button surfaces load errors
+  if (seq !== checkLiveSeq) return;
+  if (document.getElementById("code-input") !== input || input.value !== raw) return;
+  if (!checkCompleteness(pack, digits)) return;
+  runILCheck(raw);
 }
 
 async function toggleScan() {
@@ -1808,6 +1890,19 @@ function lev(a, b, max) {
   return prev[b.length];
 }
 
+/* Live search (v0.1.87, Bill 2026-12-16): results update as the
+   shopper types, ~200 ms after the last keystroke. The button runs
+   the very same runSearch immediately, so a live answer and a button
+   answer are the same answer. Only the results box is ever rewritten
+   — the input keeps focus — and the box is aria-live="polite", so
+   screen readers hear one settled update per pause, not a letter-by-
+   letter narration. Clearing the box restores the empty pre-search
+   state (runSearch with no query). If a pack is not loaded yet,
+   runSearch loads it the same way the button path does and then
+   applies the pending query. */
+const SEARCH_DEBOUNCE_MS = 200;
+let searchDebounce = null;
+
 function renderSearch() {
   const st = STATES[stateCode];
   view.innerHTML = `
@@ -1824,7 +1919,16 @@ function renderSearch() {
   });
   focusTitle();
   const input = document.getElementById("search-input");
-  if (input) input.focus();
+  if (input) {
+    input.addEventListener("input", () => {
+      if (searchDebounce) clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        searchDebounce = null;
+        runSearch(input.value.trim());
+      }, SEARCH_DEBOUNCE_MS);
+    });
+    input.focus();
+  }
 }
 
 function resultRow(r) {
@@ -1957,34 +2061,96 @@ function searchTokens(q) {
 function tokensAllIn(text, tokens) {
   return tokens.every((tk) => text.includes(tk));
 }
+/* The rank CORES work on precomputed normalized text (v0.1.87): live
+   search re-runs the scan on every keystroke, so the pack's strings
+   are normalized ONCE — when its search index is built, below — and
+   each keystroke only scans the ready strings. The field-based
+   wrappers under them keep the v0.1.81 semantics as the reference
+   form and delegate to the same cores, so the indexed scan and the
+   reference form can never drift apart. */
 /* Barcode-list (APL) entry rank: 2 = the whole phrase is in the product
    description, 1 = every word appears across description + category
    (EN + ES), 0 = no match. */
+function aplRankCore(dNorm, allNorm, tokens, phrase) {
+  if (phrase && dNorm.includes(phrase)) return 2;
+  return tokensAllIn(allNorm, tokens) ? 1 : 0;
+}
 function aplSearchRank(desc, cat, catEs, tokens, phrase) {
   const d = normSearchText(desc);
-  if (phrase && d.includes(phrase)) return 2;
-  return tokensAllIn(d + " " + normSearchText(cat) + " " + normSearchText(catEs), tokens) ? 1 : 0;
+  return aplRankCore(d, d + " " + normSearchText(cat) + " " + normSearchText(catEs), tokens, phrase);
 }
 /* Food-list (browse) item score: 4 = whole phrase in the name,
    3 = every word in the name (EN + ES), 2 = every word across name +
    brands + category (EN + ES), 1 = every word anywhere in the item's
    text (guidance and allowed lists included), 0 = no match. */
-function browseSearchScore(it, g, tokens, phrase) {
-  const nameText = normSearchText(it.name + " " + (it.nameEs || ""));
+function browseScoreCore(nameText, shelfText, allText, tokens, phrase) {
   if (phrase && nameText.includes(phrase)) return 4;
   if (tokensAllIn(nameText, tokens)) return 3;
+  if (tokensAllIn(shelfText, tokens)) return 2;
+  return tokensAllIn(allText, tokens) ? 1 : 0;
+}
+function browseSearchScore(it, g, tokens, phrase) {
+  const nameText = normSearchText(it.name + " " + (it.nameEs || ""));
   const shelfText = nameText + " " + normSearchText((it.brands || []).join(" ")) +
     " " + normSearchText(g.name + " " + (g.nameEs || ""));
-  if (tokensAllIn(shelfText, tokens)) return 2;
   const allText = shelfText + " " + normSearchText(
     (it.plainGuidance || "") + " " + (it.guidanceEs || "") + " " +
     (it.allowed || []).join(" ") + " " + (it.allowedEs || []).join(" "));
-  return tokensAllIn(allText, tokens) ? 1 : 0;
+  return browseScoreCore(nameText, shelfText, allText, tokens, phrase);
 }
+
+/* Per-pack search indexes (v0.1.87): each entry carries the exact
+   normalized strings the rank cores scan, computed once per pack —
+   the packs themselves are cached singletons (aplPacks / dataCache),
+   so a WeakMap keyed by the pack object rebuilds only when a genuinely
+   new pack object arrives. Entry order matches the pack's own
+   iteration order, so ranking ties resolve exactly as before. */
+const aplSearchIdx = new WeakMap();
+function aplSearchIndex(pack) {
+  let idx = aplSearchIdx.get(pack);
+  if (idx) return idx;
+  idx = Object.entries(pack.codes).map(([code, v]) => {
+    const cat = pack.cats[v[1]];
+    const catEs = pack.catsEs ? pack.catsEs[v[1]] : null;
+    const d = normSearchText(v[0]);
+    return { code, desc: v[0], cat, catEs, dNorm: d,
+      allNorm: d + " " + normSearchText(cat) + " " + normSearchText(catEs),
+      catLower: cat.toLowerCase(),
+      wordsLower: v[0].toLowerCase().split(/[^a-z0-9]+/) };
+  });
+  aplSearchIdx.set(pack, idx);
+  return idx;
+}
+const browseSearchIdx = new WeakMap();
+function browseSearchIndex(pack) {
+  let idx = browseSearchIdx.get(pack);
+  if (idx) return idx;
+  idx = [];
+  pack.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
+    const nameText = normSearchText(it.name + " " + (it.nameEs || ""));
+    const shelfText = nameText + " " + normSearchText((it.brands || []).join(" ")) +
+      " " + normSearchText(g.name + " " + (g.nameEs || ""));
+    const allText = shelfText + " " + normSearchText(
+      (it.plainGuidance || "") + " " + (it.guidanceEs || "") + " " +
+      (it.allowed || []).join(" ") + " " + (it.allowedEs || []).join(" "));
+    idx.push({ gi, ii, it, g, nameText, shelfText, allText,
+      nameLower: it.name.toLowerCase() });
+  }));
+  browseSearchIdx.set(pack, idx);
+  return idx;
+}
+
+/* Live search (v0.1.87): runSearch is called by the Search button and,
+   debounced, by the input as the shopper types. Overlapping runs are
+   possible (a slow pack load, fast typing), so each run takes a
+   sequence number and only the newest run may write results — a stale
+   run finishing late must never overwrite a newer answer. */
+let searchSeq = 0;
 
 async function runSearch(q) {
   const box = document.getElementById("search-results");
   if (!box) return;
+  const seq = ++searchSeq;
   if (!q) { box.innerHTML = ""; return; }
   const st = STATES[stateCode];
   const ql = q.toLowerCase();
@@ -2000,13 +2166,13 @@ async function runSearch(q) {
     let pack = null;
     try { pack = await loadApl(); } catch (e) { /* barcode section skipped */ }
     if (pack) {
-      const entries = Object.entries(pack.codes);
+      const entries = aplSearchIndex(pack);
       const phraseHits = [];
       const wordHits = [];
-      for (const [code, v] of entries) {
-        const rank = aplSearchRank(v[0], pack.cats[v[1]], pack.catsEs ? pack.catsEs[v[1]] : null, tokens, phrase);
-        if (rank === 2) phraseHits.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
-        else if (rank === 1) wordHits.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+      for (const e of entries) {
+        const rank = aplRankCore(e.dNorm, e.allNorm, tokens, phrase);
+        if (rank === 2) phraseHits.push({ code: e.code, desc: e.desc, cat: e.cat, catEs: e.catEs });
+        else if (rank === 1) wordHits.push({ code: e.code, desc: e.desc, cat: e.cat, catEs: e.catEs });
       }
       const exact = phraseHits.concat(wordHits);
       if (exact.length) {
@@ -2019,8 +2185,8 @@ async function runSearch(q) {
         html += `<p class="big">🚫 ${esc(t("notInList", { q, state: st.name }))}</p>`;
         const maxD = ql.length >= 7 ? 2 : 1;
         const similar = [];
-        for (const [code, v] of entries) {
-          const words = v[0].toLowerCase().split(/[^a-z0-9]+/);
+        for (const e of entries) {
+          const words = e.wordsLower;
           const isSimilar = (w) => {
             if (w.length < 4) return false;
             let p = 0;
@@ -2028,7 +2194,7 @@ async function runSearch(q) {
             return p >= 5 || lev(w, ql, maxD) <= maxD;
           };
           if (words.some(isSimilar)) {
-            similar.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
+            similar.push({ code: e.code, desc: e.desc, cat: e.cat, catEs: e.catEs });
           }
           if (similar.length >= 40) break;
         }
@@ -2042,12 +2208,12 @@ async function runSearch(q) {
           const related = [];
           for (const term of concept.aplCatTerms) {
             let perTerm = 0;
-            for (const [code, v] of entries) {
+            for (const e of entries) {
               if (perTerm >= 4) break;
-              if (shownCodes.has(code)) continue;
-              if (pack.cats[v[1]].toLowerCase().includes(term)) {
-                related.push({ code, desc: v[0], cat: pack.cats[v[1]], catEs: pack.catsEs ? pack.catsEs[v[1]] : null });
-                shownCodes.add(code);
+              if (shownCodes.has(e.code)) continue;
+              if (e.catLower.includes(term)) {
+                related.push({ code: e.code, desc: e.desc, cat: e.cat, catEs: e.catEs });
+                shownCodes.add(e.code);
                 perTerm++;
               }
             }
@@ -2065,14 +2231,15 @@ async function runSearch(q) {
   let pack2 = null;
   try { pack2 = await loadBrowse(stateCode); } catch (e) { /* food-list section skipped */ }
   if (pack2) {
+    const browseIdx = browseSearchIndex(pack2);
     if (concept && concept.browseTerms.length && (notFound || st.tier !== 1)) {
       const rel = [];
-      pack2.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
-        if (concept.browseTerms.some((term) => it.name.toLowerCase().includes(term))) {
-          rel.push({ gi, ii, it, g });
-          shownItems.add(gi + ":" + ii);
+      for (const e of browseIdx) {
+        if (concept.browseTerms.some((term) => e.nameLower.includes(term))) {
+          rel.push({ gi: e.gi, ii: e.ii, it: e.it, g: e.g });
+          shownItems.add(e.gi + ":" + e.ii);
         }
-      }));
+      }
       if (rel.length) {
         if (!relatedShown) html += `<h2>${esc(t("relatedCovered"))}</h2>`;
         html += `<div class="state-list result-list">`;
@@ -2085,11 +2252,11 @@ async function runSearch(q) {
       }
     }
     const hits = [];
-    pack2.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
-      if (shownItems.has(gi + ":" + ii)) return;
-      const score = browseSearchScore(it, g, tokens, phrase);
-      if (score) hits.push({ gi, ii, it, g, score });
-    }));
+    for (const e of browseIdx) {
+      if (shownItems.has(e.gi + ":" + e.ii)) continue;
+      const score = browseScoreCore(e.nameText, e.shelfText, e.allText, tokens, phrase);
+      if (score) hits.push({ gi: e.gi, ii: e.ii, it: e.it, g: e.g, score });
+    }
     hits.sort((a, b) => b.score - a.score);
     if (hits.length) {
       html += `<h2>${esc(t("foodListMatches"))}</h2><div class="state-list result-list">`;
@@ -2102,6 +2269,9 @@ async function runSearch(q) {
     }
   }
   if (!html) html = `<p class="big">${esc(t("noSearchResults", { q, state: st.name }))}</p>`;
+  /* A newer search (or a cleared box, or leaving the view) supersedes
+     this run — never let a stale answer land. */
+  if (seq !== searchSeq || document.getElementById("search-results") !== box) return;
   box.innerHTML = html;
   box.querySelectorAll("[data-code]").forEach((r) =>
     r.addEventListener("click", () => goCheckWithCode(r.getAttribute("data-code"))));
