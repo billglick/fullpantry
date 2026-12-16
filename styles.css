@@ -504,7 +504,6 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
 .save-list .step-sub { display: block; color: var(--sub-ink); font-size: 1rem; margin-top: 2px; }
 .share-glyph { color: var(--green); vertical-align: -7px; margin-right: 7px; }
 .calc-glyph { width: 1em; height: 1em; vertical-align: -0.1em; }
-.foot-save { padding-left: 0; }
 @media (prefers-color-scheme: dark) {
   .save-close { background: var(--card); border-color: #3FA463; color: #FFFFFF; }
   .share-glyph { color: #8FD0A8; }
