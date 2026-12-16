@@ -528,6 +528,179 @@ gate("list-barcode-display", () => {
   return "APL-hit entries show their barcode in the list; browse/legacy entries show none";
 });
 
+/* 16. Help page (v0.1.85, Bill 2026-12-16) — help is its own view,
+       About's sibling: how to use each tool, what the verdicts mean,
+       common questions, the not-part-of-WIC line, and ONE small
+       problem-report section. The report is a mailto composed at tap
+       time (buildReportMailto): fill-in prompts plus an auto-filled
+       details block (app version, state, language, friendly device
+       line, screen size, home-screen installed, online/offline). The
+       app itself collects nothing — no form, no inputs, and card
+       numbers/PINs are never asked for. This gate extracts the app's
+       own STR table and mailto builders and runs them, so it fails if
+       the view, the wiring, or the draft regress. */
+gate("help-page", () => {
+  const extractFn = (name) => {
+    const start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  /* The real STR table, sliced whole (its closing "};" sits at column
+     0, the same anchor the str-parity gate relies on). */
+  const strStart = appJs.indexOf("const STR = {");
+  assert(strStart > -1, "STR not found in app.js");
+  const strEnd = appJs.indexOf("\n};", strStart);
+  assert(strEnd > strStart, "STR end not found in app.js");
+  const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
+  /* The globals the extracted builders read, stubbed the way the
+     list-pointer-model gate stubs its own. */
+  let lang = "en";
+  let stateCode = "IL";
+  const STATES = { IL: { tier: 1, name: "Illinois" } };
+  const APP_VERSION = version;
+  let standalone = true;
+  const isStandalone = () => standalone;
+  const navigator = {
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1",
+    onLine: true
+  };
+  const window = { innerWidth: 390, innerHeight: 844, screen: { width: 390, height: 844 } };
+  const t = (key, vars) => {
+    let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+    if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+    return s;
+  };
+  const F = eval(extractFn("reportDeviceLine") + "\n" + extractFn("buildReportMailto") +
+    "\n;({ reportDeviceLine, buildReportMailto });");
+  /* Routing + footer wiring. */
+  assert(appJs.includes('if (parts[0] === "help") return renderHelp();'),
+    "route() does not dispatch #/help to renderHelp");
+  assert(appJs.includes('parts[0] !== "help"'),
+    "route() does not exempt Help from the pick-a-state-first bounce");
+  const html = readFileSync("index.html", "utf8");
+  assert(html.includes('href="#/about" id="foot-about"'), "footer About link missing from index.html");
+  assert(html.includes('href="#/help" id="foot-help"'), "footer Help link missing from index.html");
+  assert(appJs.includes('getElementById("foot-help")') && appJs.includes('t("helpLink")'),
+    "setChrome does not label the footer Help link");
+  /* The view itself: every section present, verdict badges reused (not
+     retyped), the report button wired to the tap-time builder, and no
+     form or input anywhere in it — nothing is collected in-app. */
+  const rhStart = appJs.indexOf("function renderHelp(");
+  const rhEnd = appJs.indexOf("function reportDeviceLine(", rhStart);
+  assert(rhStart > -1 && rhEnd > rhStart, "renderHelp not found in app.js");
+  const rhBody = appJs.slice(rhStart, rhEnd);
+  for (const frag of ['t("helpWhat")', 't("helpCheckHow")', 't("helpSearchHow")', 't("helpBrowseHow")',
+      't("helpListHow")', 'verdictBadge("yes")', 'verdictBadge("check")', 'verdictBadge("no")',
+      't("registerFinal")', 't("helpWic")', 't("reportIntro")', 't("reportTransparency")',
+      't("reportWarn")', 't("reportBtn")', 't("reportOrWrite")', "help@coveredcart.com",
+      'id="help-report-btn"', "buildReportMailto()"]) {
+    assert(rhBody.includes(frag), `renderHelp does not use ${frag}`);
+  }
+  for (let i = 1; i <= 6; i++) {
+    assert(rhBody.includes(`t("helpQ${i}")`) && rhBody.includes(`t("helpA${i}")`),
+      `renderHelp is missing FAQ pair ${i}`);
+  }
+  assert(!rhBody.includes("<form") && !rhBody.includes("<input"),
+    "renderHelp contains a form or input — the report must be a mailto, never an in-app collection");
+  /* About carries the cross-link to Help, and nothing else changed
+     there: the five disclosure cards still render. */
+  const raStart = appJs.indexOf("function renderAbout(");
+  const raEnd = appJs.indexOf("function renderHelp(", raStart);
+  assert(raStart > -1 && raEnd > raStart, "renderAbout not found in app.js");
+  const raBody = appJs.slice(raStart, raEnd);
+  assert(raBody.includes('href="#/help"') && raBody.includes('t("aboutHelpQ")') && raBody.includes('t("aboutHelpLink")'),
+    "renderAbout does not cross-link to the Help page");
+  for (const k of ["aboutMade", "aboutRegister", "aboutData", "aboutAnalytics", "aboutPrivacy"]) {
+    assert(raBody.includes(`t("${k}")`), `renderAbout lost its ${k} card`);
+  }
+  /* The report-section wording, both languages: real sentences, and
+     the two safety lines pinned (str-parity covers key parity only). */
+  const helpKeys = ["helpLink", "helpTitle", "aboutHelpQ", "aboutHelpLink", "helpWhatTitle", "helpWhat",
+    "helpToolsTitle", "helpCheckHow", "helpSearchHow", "helpBrowseHow", "helpListHow",
+    "helpAnswersTitle", "helpYesMeans", "helpCheckMeans", "helpNoMeans", "helpFaqTitle",
+    "helpWicTitle", "helpWic", "helpReportTitle", "reportIntro", "reportTransparency", "reportBtn",
+    "reportOrWrite", "reportWarn", "reportSubject", "reportPrompt1", "reportPrompt2", "reportPrompt3",
+    "reportPrompt4", "reportDetailsHead", "reportDetailVersion", "reportDetailState", "reportDetailLang",
+    "reportDetailDevice", "reportDetailScreen", "reportDetailInstalled", "reportDetailOnline",
+    "reportYes", "reportNo", "reportOnline", "reportOffline", "reportNoState", "reportLangEn", "reportLangEs"];
+  for (let i = 1; i <= 6; i++) helpKeys.push("helpQ" + i, "helpA" + i);
+  for (const L of ["en", "es"]) {
+    for (const k of helpKeys) {
+      assert(typeof STR[L][k] === "string" && STR[L][k].trim().length > 0 && STR[L][k] !== k,
+        `STR.${L}.${k} is missing or empty`);
+    }
+    assert(STR[L].reportTransparency.length > 60, `STR.${L}.reportTransparency is too thin to be the transparency line`);
+    assert(STR[L].reportWarn.includes("PIN"), `STR.${L}.reportWarn does not carry the card/PIN warning`);
+  }
+  assert(STR.en.reportWarn === "Please do not send your WIC card number or PIN. We never need it.",
+    "EN card/PIN warning wording changed");
+  assert(STR.en.reportTransparency.includes("Nothing is sent until you send"),
+    "EN transparency line lost the nothing-is-sent promise");
+  /* The friendly device line: known agents parse, unknown ones fall
+     back to the raw string. */
+  assert(F.reportDeviceLine() === "iPhone · iOS 17 · Safari",
+    `iPhone UA parsed wrong: ${F.reportDeviceLine()}`);
+  navigator.userAgent = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+  assert(F.reportDeviceLine() === "Android 14 · Chrome",
+    `Android UA parsed wrong: ${F.reportDeviceLine()}`);
+  navigator.userAgent = "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36";
+  assert(F.reportDeviceLine().includes("Samsung Internet"),
+    `Samsung UA parsed wrong: ${F.reportDeviceLine()}`);
+  navigator.userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0";
+  assert(F.reportDeviceLine() === "Windows · Edge",
+    `Edge UA parsed wrong: ${F.reportDeviceLine()}`);
+  navigator.userAgent = "SomeOddAgent/1.0";
+  assert(F.reportDeviceLine() === "SomeOddAgent/1.0",
+    "an unrecognized agent must fall back to the raw user-agent string");
+  /* The composed draft, EN: prompts + the full details block. */
+  navigator.userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1";
+  const href = F.buildReportMailto();
+  assert(href.startsWith("mailto:help@coveredcart.com?subject="),
+    `report draft does not address help@coveredcart.com: ${href.slice(0, 60)}`);
+  const [subjectPart, bodyPart] = href.slice("mailto:help@coveredcart.com?subject=".length).split("&body=");
+  assert(decodeURIComponent(subjectPart) === STR.en.reportSubject, "EN subject is not the localized report subject");
+  const body = decodeURIComponent(bodyPart);
+  for (let i = 1; i <= 4; i++) {
+    assert(body.includes(STR.en["reportPrompt" + i]), `EN draft is missing prompt ${i}`);
+  }
+  for (const frag of [APP_VERSION, "Illinois", "English", "iPhone · iOS 17 · Safari", "390 × 844",
+      STR.en.reportDetailsHead, STR.en.reportYes, STR.en.reportOnline]) {
+    assert(body.includes(frag), `EN draft details block is missing "${frag}"`);
+  }
+  /* Offline + not installed flip their detail lines honestly. */
+  navigator.onLine = false; standalone = false;
+  const offBody = decodeURIComponent(F.buildReportMailto().split("&body=")[1]);
+  assert(offBody.includes(STR.en.reportOffline) && offBody.includes(STR.en.reportDetailInstalled + ": " + STR.en.reportNo),
+    "offline/not-installed state did not reach the draft");
+  navigator.onLine = true; standalone = true;
+  /* No state picked yet: the draft says so instead of naming one. */
+  stateCode = null;
+  const noStateBody = decodeURIComponent(F.buildReportMailto().split("&body=")[1]);
+  assert(noStateBody.includes(STR.en.reportNoState), "draft with no state picked does not say so");
+  stateCode = "IL";
+  /* The same draft in Spanish: localized subject, prompts, and detail
+     labels — and none of the English prompts leak through. */
+  lang = "es";
+  const hrefEs = F.buildReportMailto();
+  const [subjectEs, bodyEsEnc] = hrefEs.slice("mailto:help@coveredcart.com?subject=".length).split("&body=");
+  assert(decodeURIComponent(subjectEs) === STR.es.reportSubject, "ES subject is not the localized report subject");
+  const bodyEs = decodeURIComponent(bodyEsEnc);
+  for (let i = 1; i <= 4; i++) {
+    assert(bodyEs.includes(STR.es["reportPrompt" + i]), `ES draft is missing prompt ${i}`);
+    assert(!bodyEs.includes(STR.en["reportPrompt" + i]), `ES draft leaked English prompt ${i}`);
+  }
+  for (const frag of ["Illinois", "español", STR.es.reportDetailsHead, STR.es.reportDetailVersion + ": " + APP_VERSION]) {
+    assert(bodyEs.includes(frag), `ES draft details block is missing "${frag}"`);
+  }
+  lang = "en";
+  return "Help view renders EN+ES with all sections; footer carries About + Help; the tap-time mailto draft carries prompts + version/state/language/device/screen/installed/online in both languages; no form collects anything";
+});
+
 /* Async gates (the resolver below is async — it loads packs). They are
    collected here and awaited just before the report. */
 const asyncResults = [];
