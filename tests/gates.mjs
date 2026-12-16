@@ -477,6 +477,56 @@ gate("search-word-match", () => {
   return `"Kroger yogurt" → browse Yogurt + ${aplHits} IL barcode hits; order/accents/AND verified`;
 });
 
+/* 14. List barcode display (v0.1.82) — a My Shopping List entry that
+       names one specific barcoded product (a Check an Item hit, which
+       saves the matched number in ref.code) must show that number in
+       the list summary (Bill, 2026-12-16). Entries without a specific
+       barcode — browse foods, and entries saved before ref.code
+       existed — must show no barcode line and must still load/render.
+       The gate extracts the app's own listEntryBarcode helper and
+       checks renderList actually calls it with the barcodeWord label
+       (which carries both languages: "Barcode" / "Código de barras"). */
+gate("list-barcode-display", () => {
+  const extractFn = (name) => {
+    const start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  const F = eval(extractFn("listEntryBarcode") + "\n;({ listEntryBarcode });");
+  /* A barcode-hit entry carries its number. */
+  assert(F.listEntryBarcode({ verdict: "yes", ref: { kind: "apl", code: "36632002020", cat: 3 } }) === "36632002020",
+    "an APL-hit entry must yield its saved barcode");
+  /* A browse entry names a generic food — no barcode. */
+  assert(F.listEntryBarcode({ verdict: "check", ref: { kind: "browse", gi: 1, ii: 2 } }) === "",
+    "a browse entry must yield no barcode");
+  /* A pre-v0.1.82 saved entry has no ref at all — it must still load
+     (helper returns "") and render without a barcode line. */
+  assert(F.listEntryBarcode({ name: "Milk", detail: "Dairy", verdict: "check", qty: 1 }) === "",
+    "a legacy entry with no ref must yield no barcode, not throw");
+  /* An APL ref that lost its code shows nothing rather than a blank label. */
+  assert(F.listEntryBarcode({ verdict: "yes", ref: { kind: "apl", cat: 3 } }) === "",
+    "an APL entry without a code must yield no barcode");
+  assert(F.listEntryBarcode(null) === "" && F.listEntryBarcode({}) === "",
+    "missing entries must yield no barcode, not throw");
+  /* Wiring: renderList must call the helper and print the labelled line. */
+  const rlStart = appJs.indexOf("async function renderList");
+  const rlEnd = appJs.indexOf("function showClearAsk", rlStart);
+  assert(rlStart > -1 && rlEnd > rlStart, "renderList not found in app.js");
+  const rlBody = appJs.slice(rlStart, rlEnd);
+  assert(rlBody.includes("listEntryBarcode("), "renderList does not call listEntryBarcode — the list summary shows no barcode");
+  assert(rlBody.includes('t("barcodeWord")'), "renderList does not label the barcode line with t(\"barcodeWord\")");
+  /* The label itself, both languages (str-parity covers key parity;
+     this pins the words Bill asked for). */
+  assert(appJs.includes('barcodeWord: "Barcode"'), "EN barcode label missing from STR");
+  assert(appJs.includes('barcodeWord: "Código de barras"'), "ES barcode label missing from STR");
+  return "APL-hit entries show their barcode in the list; browse/legacy entries show none";
+});
+
 /* Report. */
 let red = 0;
 for (const [name, ok, detail] of results) {

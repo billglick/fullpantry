@@ -970,7 +970,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.81";
+const APP_VERSION = "v0.1.82";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -3108,6 +3108,19 @@ function verdictBadge(v) {
   if (v === "no") return `<span class="badge badge-no">❌ ${esc(t("verdictNo"))}</span>`;
   return `<span class="badge badge-check">⚠️ ${esc(t("verdictCheck"))}</span>`;
 }
+/* The barcode number a list entry carries, or "" when it has none.
+   Only a barcode hit names one specific product: Check an Item saves
+   the number it matched in ref.code, and the list summary shows it so
+   the shopper can match the package on the shelf (Bill, 2026-12-16,
+   v0.1.82). Browse foods are generic — no one product, no number. A
+   barcode miss keeps its number in its name instead, so it needs no
+   second line. Entries saved before ref.code existed (or with no ref
+   at all) simply have no code: they still load and render, just
+   without a barcode line. */
+function listEntryBarcode(c) {
+  if (!c || !c.ref || c.ref.kind !== "apl" || !c.ref.code) return "";
+  return String(c.ref.code);
+}
 /* keepScroll: in-list re-renders (qty/remove taps) must not yank the
    shopper back to the top or move focus out of the button she just
    tapped (v0.1.75). View entry still focuses the title. */
@@ -3122,6 +3135,7 @@ async function renderList(keepScroll) {
         const ex = extras.get(c.id);
         const dispName = ex && ex.name ? ex.name : c.name;
         const dispDetail = ex && typeof ex.detail === "string" ? ex.detail : c.detail;
+        const dispBarcode = listEntryBarcode(c);
         const qty = c.qty || 1;
         return `
       <div class="card list-row">
@@ -3131,6 +3145,7 @@ async function renderList(keepScroll) {
             ? `<a class="list-name" href="${ex.href}"><strong>${esc(dispName)}</strong> <span class="chev" aria-hidden="true">›</span></a>`
             : `<strong>${esc(dispName)}</strong>`}</p>
           ${dispDetail ? `<p class="small muted" style="margin:2px 0 0">${esc(dispDetail)}</p>` : ""}
+          ${dispBarcode ? `<p class="small muted" style="margin:2px 0 0">${esc(t("barcodeWord"))}: ${esc(dispBarcode)}</p>` : ""}
           ${ex && ex.guidance ? `<p class="small list-guide">${esc(ex.guidance)}</p>` : ""}
           <div class="qty-ctrl">
             <button type="button" class="qty-btn" data-dec="${esc(c.id)}" aria-label="${esc(t("qtyLess"))}: ${esc(dispName)}" ${qty <= 1 ? "disabled" : ""}>−</button>
