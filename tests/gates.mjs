@@ -1474,14 +1474,23 @@ gateAsync("screener-state-links", async () => {
   const WIC_SCREEN_STATES = Object.keys(WIC_CLINICS);
   const WIC_LIMITS_MONTHLY = { 1: 2461, 2: 3337, 3: 4212, 4: 5088, 5: 5964, 6: 6839, 7: 7715, 8: 8591 };
   const WIC_LIMIT_EXTRA = 876;
-  const t = (key, vars) => {
-    let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
-    if (vars) for (const k in vars) s = s.replaceAll("{" + k + "}", vars[k]);
-    return s;
-  };
+  /* The app's REAL t() — extracted, never reimplemented here. A stub
+     with replaceAll masked the app's single-replace bug (v0.1.89 shipped
+     a literal "{state}" in screenStateNote's second slot). */
+  const t = eval(extractFn("t") + "\n;t;");
   const esc = (s) => String(s);
   const names = ["scrReset", "wicLimit", "renderScreenStateSite", "renderScreen"];
   const F = eval(names.map(extractFn).join("\n") + "\n;({ renderScreen });");
+
+  /* Unit pin on the real t(): a repeated placeholder fills EVERY slot
+     (regression pin for the v0.1.89 "{state}" leak Bill screenshotted). */
+  for (const lg of ["en", "es"]) {
+    lang = lg;
+    const filledNote = t("screenStateNote", { state: "Alaska" });
+    assert(!filledNote.includes("{state}"), `${lg}: t() left a literal {state} in screenStateNote`);
+    assert(filledNote.split("Alaska").length - 1 === 2, `${lg}: screenStateNote should name the state twice after filling`);
+  }
+  lang = "en";
 
   /* Each excluded state: the note + its own official URL, and NO
      screener question UI of any kind. */
@@ -1492,6 +1501,8 @@ gateAsync("screener-state-links", async () => {
     const nm = STATES[code].name;
     assert(homeCalls === 0, `${code}: renderScreen bounced home instead of showing the fallback`);
     assert(html.includes(fill(STR.en.screenStateNote, nm)), `${code}: fallback note missing or wrong`);
+    assert(!/\{\w+\}/.test(html), `${code}: rendered fallback still contains an unfilled placeholder`);
+    assert(html.split(nm).length - 1 >= 3, `${code}: state name should appear in the heading, twice in the note, and in the button`);
     assert(html.includes(fill(STR.en.screenStateBtn, nm)), `${code}: fallback button label missing`);
     assert(html.includes(`href="${WIC_STATE_SITES[code]}"`), `${code}: button does not link to its mapped official URL`);
     assert(html.includes('target="_blank"') && html.includes('rel="noopener"'), `${code}: button is not a safe new-tab link`);
@@ -1503,6 +1514,7 @@ gateAsync("screener-state-links", async () => {
   stateCode = "HI"; lang = "es"; scr = null; view.innerHTML = "";
   F.renderScreen();
   assert(view.innerHTML.includes(fill(STR.es.screenStateNote, "Hawaii")), "HI (ES): fallback note missing or untranslated");
+  assert(!/\{\w+\}/.test(view.innerHTML), "HI (ES): rendered fallback still contains an unfilled placeholder");
   assert(view.innerHTML.includes(fill(STR.es.screenStateBtn, "Hawaii")), "HI (ES): fallback button missing or untranslated");
   lang = "en";
   /* A covered state still gets the real screener, untouched. */
