@@ -277,6 +277,39 @@ gate("state-boxes-coverage", () => {
   return `${boxes.length} boxes cover all ${codes.size} jurisdictions`;
 });
 
+/* Location permission denied (Bill, 2026-12-16): on iOS a home-screen
+   app has its own location permission and a denial never re-prompts, so
+   a denial is not "no stores found" and must not fail silently — both
+   location flows route GeolocationPositionError code 1
+   (PERMISSION_DENIED) to plain-language Settings guidance, EN + ES.
+   Automatic (non-manual) state detection stays silent on denial. */
+gate("geo-denied-messages", () => {
+  const strStart = appJs.indexOf("const STR = {");
+  const strEnd = appJs.indexOf("\n};", strStart);
+  assert(strStart > -1 && strEnd > strStart, "STR not found in app.js");
+  const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
+  for (const key of ["geoDenied", "storeGeoDenied"]) {
+    assert(STR.en[key] && STR.es[key], `${key} missing in EN or ES`);
+    assert(STR.en[key].includes("Settings") && STR.en[key].includes("Location Services"),
+      `${key} EN does not walk the user through Settings`);
+    assert(STR.es[key].includes("Configuración") && STR.es[key].includes("Localización"),
+      `${key} ES does not walk the user through Settings`);
+  }
+  const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
+  const sugEnd = appJs.indexOf("function renderState(", sugStart);
+  assert(sugStart > -1 && sugEnd > sugStart, "suggestStoreFromLocation not found");
+  const sugBody = appJs.slice(sugStart, sugEnd);
+  assert(sugBody.includes('e.code === 1 ? "storeGeoDenied" : "storeGeoNone"'),
+    "store suggestion does not route a permission denial to storeGeoDenied");
+  const detStart = appJs.indexOf("function detectState(");
+  const detEnd = appJs.indexOf("function stopScan(", detStart);
+  assert(detStart > -1 && detEnd > detStart, "detectState not found");
+  const detBody = appJs.slice(detStart, detEnd);
+  assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")'),
+    "state detection does not show geoDenied on a manual permission denial");
+  return "a denied location permission gets plain Settings guidance (EN + ES) in both flows; other failures keep the existing messages; automatic detection stays silent";
+});
+
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
       screenshots exist. */
 gate("manifest-integrity", () => {
