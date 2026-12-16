@@ -1083,7 +1083,7 @@ const aplPacks = {};    // per-state APL packs (loaded on first check)
 
 function t(key, vars) {
   let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
-  if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+  if (vars) for (const k in vars) s = s.replaceAll("{" + k + "}", vars[k]);
   return s;
 }
 function esc(s) {
@@ -1097,7 +1097,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.89";
+const APP_VERSION = "v0.1.90";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
