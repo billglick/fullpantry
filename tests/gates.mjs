@@ -527,6 +527,143 @@ gate("list-barcode-display", () => {
   return "APL-hit entries show their barcode in the list; browse/legacy entries show none";
 });
 
+/* Async gates (the resolver below is async — it loads packs). They are
+   collected here and awaited just before the report. */
+const asyncResults = [];
+function gateAsync(name, fn) {
+  asyncResults.push((async () => {
+    try {
+      const detail = await fn();
+      results.push([name, true, detail || ""]);
+    } catch (e) {
+      results.push([name, false, e && e.message ? e.message : String(e)]);
+    }
+  })());
+}
+
+/* 15. List barcode add paths (v0.1.83) — v0.1.82 showed the barcode for
+       SOME list items but not others (Bill, 2026-12-16): the Check an
+       Item add path always saved the number in ref.code, but
+       resolveListExtras — which runs every time My Shopping List opens
+       — rewrote ref into browse indices for any barcode hit whose
+       category has a browse link (APL_BROWSE_LINKS), destroying the
+       number in storage. His Kroger yogurt and whole-wheat bagels
+       (linked categories) lost theirs; his milk (no link) kept its.
+       This gate builds entries exactly the way each add path builds
+       them, runs the app's own resolver against the real Illinois
+       packs, and asserts the number survives to the list — plus that
+       entries the old resolver already damaged heal from a unique
+       exact-name match, and never from an ambiguous one. */
+gateAsync("list-barcode-add-paths", async () => {
+  const extractFn = (name) => {
+    let start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    if (appJs.slice(start - 6, start) === "async ") start -= 6; // keep the async keyword
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  /* The globals the extracted functions read in app.js, stubbed here. */
+  let lang = "en";
+  let stateCode = "IL";
+  let shopList = [];
+  const apl = readJson("data/apl-il.json");
+  const browse = readJson("data/browse-il.json");
+  const STATES = { IL: { tier: 1, name: "Illinois" } };
+  const loadApl = async () => apl;
+  const loadBrowse = async () => browse;
+  const saveList = () => {};
+  const t = (k) => k;
+  /* APL_BROWSE_LINKS is a single data line in app.js — take it whole. */
+  const linksStart = appJs.indexOf("const APL_BROWSE_LINKS =");
+  assert(linksStart > -1, "APL_BROWSE_LINKS not found in app.js");
+  const linksLine = appJs.slice(linksStart, appJs.indexOf("\n", linksStart));
+  const names = ["normalizeCode", "catLine", "lookupIL", "listEntryForItem", "listEntryBarcode",
+    "normName", "nameMatches", "splitSentences", "shortGuidance", "neutralizeListGuidance",
+    "resolveAplCatIdx", "findAplBrowseItem", "findBrowseItem", "resolveListExtras",
+    "gname", "iname", "esField"];
+  const F = eval(linksLine + "\n" + names.map(extractFn).join("\n") +
+    "\n;({ normalizeCode, catLine, lookupIL, listEntryForItem, listEntryBarcode, resolveListExtras });");
+  /* The Check an Item result card must keep saving the matched number. */
+  const rcStart = appJs.indexOf("async function runILCheck");
+  const rcEnd = appJs.indexOf("function similarByCode", rcStart);
+  assert(rcStart > -1 && rcEnd > rcStart, "runILCheck not found in app.js");
+  assert(appJs.slice(rcStart, rcEnd).includes('ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat }'),
+    "the Check an Item add button no longer saves the matched number in ref.code");
+  /* Build an entry exactly the way that add button builds it. */
+  const entryFromCheck = (digits) => {
+    const hit = F.lookupIL(apl, digits);
+    assert(hit, `apl-il.json: ${digits} must be a barcode hit`);
+    return { id: "gate-" + digits, name: hit.description,
+      detail: F.catLine(hit.category, hit.subcategory), verdict: "yes", qty: 1, st: "IL",
+      ref: { kind: "apl", code: F.normalizeCode(digits), cat: hit.cat } };
+  };
+  /* Bill's two failing cases plus his working control (milk — its
+     category has no browse link, which is why it alone kept its
+     number), added via Check an Item, then resolved the way opening
+     My Shopping List resolves them. */
+  const bagels = entryFromCheck("1111000923");
+  const yogurt = entryFromCheck("1111004446");
+  const milk = entryFromCheck("78742159034");
+  shopList = [bagels, yogurt, milk];
+  const extras = await F.resolveListExtras();
+  for (const [e, code] of [[bagels, "1111000923"], [yogurt, "1111004446"], [milk, "78742159034"]]) {
+    assert(e.ref && e.ref.kind === "apl" && e.ref.code === code,
+      `${e.name}: resolving the list rewrote ref to ${JSON.stringify(e.ref)} — the barcode was lost`);
+    assert(F.listEntryBarcode(e) === code, `${e.name}: the list shows no barcode after resolution`);
+  }
+  /* The fix must not cost the linked entries their browse tap-through
+     or guidance line. */
+  assert(extras.get(bagels.id) && extras.get(bagels.id).href, "bagels lost their list tap-through");
+  assert(extras.get(yogurt.id) && extras.get(yogurt.id).guidance, "yogurt lost its list guidance");
+  /* Entries the old resolver already damaged — ref rewritten to browse
+     indices, number gone — must heal from the pack's unique exact-name
+     match when the list is next opened. */
+  const clobbered = (digits, gi, ii) => {
+    const e = entryFromCheck(digits);
+    e.ref = { kind: "browse", gi, ii };
+    return e;
+  };
+  const hurtBagels = clobbered("1111000923", 0, 0);
+  const hurtYogurt = clobbered("1111004446", 4, 2);
+  shopList = [hurtBagels, hurtYogurt];
+  await F.resolveListExtras();
+  assert(hurtBagels.ref.kind === "apl" && F.listEntryBarcode(hurtBagels) === "1111000923",
+    `saved bagels entry did not heal (ref=${JSON.stringify(hurtBagels.ref)})`);
+  assert(hurtYogurt.ref.kind === "apl" && F.listEntryBarcode(hurtYogurt) === "1111004446",
+    `saved yogurt entry did not heal (ref=${JSON.stringify(hurtYogurt.ref)})`);
+  /* A name shared by more than one product is NOT healed — a guessed
+     number would be worse than none. */
+  const byDesc = new Map();
+  for (const [code, v] of Object.entries(apl.codes)) {
+    if (!byDesc.has(v[0])) byDesc.set(v[0], []);
+    byDesc.get(v[0]).push(code);
+  }
+  const dup = [...byDesc.entries()].find(([, cs]) => cs.length > 1);
+  assert(dup, "apl-il.json: expected at least one description shared by two codes");
+  const dupParts = apl.cats[apl.codes[dup[1][0]][1]].split("||");
+  const ambiguous = { id: "gate-dup", name: dup[0], detail: F.catLine(dupParts[0], dupParts[1]),
+    verdict: "yes", qty: 1, st: "IL", ref: { kind: "browse", gi: 0, ii: 0 } };
+  shopList = [ambiguous];
+  await F.resolveListExtras();
+  assert(F.listEntryBarcode(ambiguous) === "",
+    `ambiguous name "${dup[0]}" was healed with a guessed number`);
+  /* The generic browse add path names no specific product and must
+     keep showing no barcode. */
+  const browseEntry = F.listEntryForItem(browse.groups[4], browse.groups[4].items[2], 4, 2);
+  browseEntry.id = "gate-browse";
+  shopList = [browseEntry];
+  await F.resolveListExtras();
+  assert(browseEntry.ref && browseEntry.ref.kind === "browse", "browse entry ref changed shape");
+  assert(F.listEntryBarcode(browseEntry) === "", "a browse entry must show no barcode");
+  return "barcode survives add → resolve → render for linked and unlinked categories; damaged entries heal only on a unique name match";
+});
+
+await Promise.all(asyncResults);
+
 /* Report. */
 let red = 0;
 for (const [name, ok, detail] of results) {
