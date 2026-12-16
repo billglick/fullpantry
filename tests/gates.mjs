@@ -1387,6 +1387,135 @@ gateAsync("live-search", async () => {
   return "typing the bagels barcode stays neutral at every partial length (incl. paused PLU-length prefixes) and lands the hit at full length; a complete unlisted code lands the miss with close-number suggestions live; sticker number 4011 answers only when complete; live Search is byte-identical to button Search for Kroger yogurt / yógur / a no-match query, and clearing restores the empty state";
 });
 
+/* 18. Screener state links (v0.1.89, Bill 2026-12-16) — the states
+       the eligibility pre-screener cannot cover (AK and HI use their
+       own higher poverty guidelines; DC has no confirmable published
+       income figure) no longer lose the home screener link or bounce
+       off the screener route. Home shows the link for every state;
+       renderScreen shows those states a plain note plus one button
+       to their official WIC website (WIC_STATE_SITES) — no questions,
+       no limits, no verdict. The two maps must partition all 51
+       jurisdictions: every state in exactly one of WIC_CLINICS
+       (screener, 48) or WIC_STATE_SITES (fallback, AK/DC/HI). */
+gateAsync("screener-state-links", async () => {
+  const extractFn = (name) => {
+    let start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  const extractConst = (name) => {
+    const m = appJs.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\n\\});`));
+    assert(m, `${name} not found in app.js`);
+    return eval("(" + m[1] + ")");
+  };
+  /* The real STR table, sliced whole (same anchor as str-parity). */
+  const strStart = appJs.indexOf("const STR = {");
+  const strEnd = appJs.indexOf("\n};", strStart);
+  assert(strStart > -1 && strEnd > strStart, "STR not found in app.js");
+  const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
+  const fill = (s, state) => s.replaceAll("{state}", state);
+
+  /* The partition: 48 screener states + AK/DC/HI site links = all 51
+     jurisdictions, each in exactly one map. */
+  const WIC_CLINICS = extractConst("WIC_CLINICS");
+  const WIC_STATE_SITES = extractConst("WIC_STATE_SITES");
+  assert(appJs.includes("const WIC_SCREEN_STATES = Object.keys(WIC_CLINICS);"),
+    "WIC_SCREEN_STATES is no longer derived from WIC_CLINICS");
+  const clinicKeys = Object.keys(WIC_CLINICS);
+  assert(clinicKeys.length === 48, `WIC_CLINICS has ${clinicKeys.length} entries, expected exactly 48`);
+  const siteKeys = Object.keys(WIC_STATE_SITES).sort();
+  assert(JSON.stringify(siteKeys) === JSON.stringify(["AK", "DC", "HI"]),
+    `WIC_STATE_SITES keys are ${siteKeys.join(",")}, expected exactly AK, DC, HI`);
+  const allCodes = readJson("data/states.json").map((s) => s.code);
+  assert(allCodes.length === 51, `states.json has ${allCodes.length} jurisdictions, expected 51`);
+  for (const code of allCodes) {
+    const inClinics = code in WIC_CLINICS, inSites = code in WIC_STATE_SITES;
+    assert(inClinics !== inSites, `${code} must be in exactly one of WIC_CLINICS / WIC_STATE_SITES (clinics=${inClinics}, sites=${inSites})`);
+  }
+  for (const [code, url] of Object.entries(WIC_STATE_SITES)) {
+    const u = new URL(url);
+    assert(u.protocol === "https:" && u.hostname.endsWith(".gov"),
+      `${code}: WIC_STATE_SITES URL is not an https .gov address: ${url}`);
+  }
+
+  /* Home: the screener link renders unconditionally — no
+     WIC_SCREEN_STATES gate left in renderHome. */
+  const homeStart = appJs.indexOf("function renderHome(");
+  const homeEnd = appJs.indexOf("function renderStore(", homeStart);
+  assert(homeStart > -1 && homeEnd > homeStart, "renderHome not found in app.js");
+  const homeBody = appJs.slice(homeStart, homeEnd);
+  assert(homeBody.includes('href="#/screen"') && homeBody.includes('t("screenLink")'),
+    "renderHome lost the screener link");
+  assert(!homeBody.includes("WIC_SCREEN_STATES"),
+    "renderHome still gates the screener link on WIC_SCREEN_STATES — it must show for every state");
+
+  /* Functional: drive the app's own renderScreen through a stub DOM. */
+  const mkEl = () => ({ innerHTML: "", addEventListener() {}, querySelectorAll: () => [] });
+  const document = { getElementById: () => mkEl() };
+  const view = mkEl();
+  const STATES = {
+    IL: { tier: 1, name: "Illinois" },
+    AK: { tier: 1, name: "Alaska" },
+    HI: { tier: 1, name: "Hawaii" },
+    DC: { tier: 2, name: "District of Columbia" }
+  };
+  let stateCode = "IL";
+  let lang = "en";
+  let scr = null;
+  let homeCalls = 0;
+  const renderHome = () => { homeCalls++; };
+  const focusTitle = () => {};
+  const fmtMoney = (n) => "$" + n;
+  const WIC_SCREEN_STATES = Object.keys(WIC_CLINICS);
+  const WIC_LIMITS_MONTHLY = { 1: 2461, 2: 3337, 3: 4212, 4: 5088, 5: 5964, 6: 6839, 7: 7715, 8: 8591 };
+  const WIC_LIMIT_EXTRA = 876;
+  const t = (key, vars) => {
+    let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+    if (vars) for (const k in vars) s = s.replaceAll("{" + k + "}", vars[k]);
+    return s;
+  };
+  const esc = (s) => String(s);
+  const names = ["scrReset", "wicLimit", "renderScreenStateSite", "renderScreen"];
+  const F = eval(names.map(extractFn).join("\n") + "\n;({ renderScreen });");
+
+  /* Each excluded state: the note + its own official URL, and NO
+     screener question UI of any kind. */
+  for (const code of ["AK", "HI", "DC"]) {
+    stateCode = code; lang = "en"; scr = null; homeCalls = 0; view.innerHTML = "";
+    F.renderScreen();
+    const html = view.innerHTML;
+    const nm = STATES[code].name;
+    assert(homeCalls === 0, `${code}: renderScreen bounced home instead of showing the fallback`);
+    assert(html.includes(fill(STR.en.screenStateNote, nm)), `${code}: fallback note missing or wrong`);
+    assert(html.includes(fill(STR.en.screenStateBtn, nm)), `${code}: fallback button label missing`);
+    assert(html.includes(`href="${WIC_STATE_SITES[code]}"`), `${code}: button does not link to its mapped official URL`);
+    assert(html.includes('target="_blank"') && html.includes('rel="noopener"'), `${code}: button is not a safe new-tab link`);
+    assert(!html.includes("data-cat") && !html.includes("data-band") && !html.includes("verdict") &&
+           !html.includes(STR.en.sq1) && !html.includes('id="sq1-next"'),
+      `${code}: fallback renders screener question UI — it must show no questions and no verdict`);
+  }
+  /* Spanish: Hawaii renders the note and button from the ES table. */
+  stateCode = "HI"; lang = "es"; scr = null; view.innerHTML = "";
+  F.renderScreen();
+  assert(view.innerHTML.includes(fill(STR.es.screenStateNote, "Hawaii")), "HI (ES): fallback note missing or untranslated");
+  assert(view.innerHTML.includes(fill(STR.es.screenStateBtn, "Hawaii")), "HI (ES): fallback button missing or untranslated");
+  lang = "en";
+  /* A covered state still gets the real screener, untouched. */
+  stateCode = "IL"; scr = null; homeCalls = 0; view.innerHTML = "";
+  F.renderScreen();
+  assert(homeCalls === 0, "IL: renderScreen bounced home");
+  assert(view.innerHTML.includes(STR.en.sq1) && view.innerHTML.includes("data-cat"),
+    "IL: the real screener's first question no longer renders");
+  assert(!view.innerHTML.includes(fill(STR.en.screenStateNote, "Illinois")),
+    "IL: a covered state shows the fallback note");
+  return "home shows the screener link for all 51 states; AK/HI/DC get the plain note + a new-tab button to their official .gov WIC site (EN + ES) with no questions, limits, or verdict; IL still gets the real screener; WIC_CLINICS (48) and WIC_STATE_SITES (AK/DC/HI) partition all 51 jurisdictions";
+});
+
 await Promise.all(asyncResults);
 
 /* Report. */

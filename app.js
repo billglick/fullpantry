@@ -208,6 +208,8 @@ const STR = {
     screenLink: "New to WIC? See if you can get WIC",
     screenTitle: "See if you can get WIC",
     screenIntro: "Answer a few questions. This is a quick check, not the official answer.",
+    screenStateNote: "WIC money limits in {state} are figured in a different way. This quick check does not cover {state}. The WIC program there can tell you if you can get WIC.",
+    screenStateBtn: "Go to the {state} WIC website",
     sq1: "Who is in your home?",
     sq1a: "Someone is pregnant",
     sq1b: "A baby under age 1",
@@ -539,6 +541,8 @@ const STR = {
     screenLink: "¿Es nuevo en WIC? Vea si puede recibir WIC",
     screenTitle: "Vea si puede recibir WIC",
     screenIntro: "Responda unas preguntas. Esta es una revisión rápida, no la respuesta oficial.",
+    screenStateNote: "Los límites de dinero de WIC en {state} se calculan de otra manera. Esta revisión rápida no cubre a {state}. El programa WIC de allí le puede decir si puede recibir WIC.",
+    screenStateBtn: "Ir al sitio web de WIC de {state}",
     sq1: "¿Quiénes viven en su casa?",
     sq1a: "Alguien está embarazada",
     sq1b: "Un bebé menor de 1 año",
@@ -1093,7 +1097,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.88";
+const APP_VERSION = "v0.1.89";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1313,7 +1317,7 @@ function renderHome() {
     ${"" /* No list row at all when the list is empty (Bill, 2026-12-14): the row only exists — at the top — when there is a list. */}
     <a class="slim-row hm-helpers" href="#/helpers"><span class="icon" aria-hidden="true">${CALC_GLYPH}</span><span>${esc(t("helpersTitle"))}<span class="sub">${esc(t("helpersLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
     <a class="slim-row hm-register" href="#/register"><span class="icon" aria-hidden="true">🧾</span><span>${esc(t("registerTitle"))}<span class="sub">${esc(t("registerLinkSub"))}</span></span><span class="chev" aria-hidden="true">›</span></a>
-    ${WIC_SCREEN_STATES.includes(stateCode) ? `<p class="screen-link-wrap hm-screen"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>` : ""}
+    <p class="screen-link-wrap hm-screen"><a class="link-btn" href="#/screen">${esc(t("screenLink"))}</a></p>
     <button type="button" class="slim-row hm-share" id="share-btn"><span class="icon" aria-hidden="true">📤</span><span>${esc(t("shareBtn"))}<span class="sub">${esc(t("shareSub"))}</span></span></button>
     <div id="share-note" class="small hm-note" role="status" aria-live="polite"></div>
     <div id="save-slot" class="hm-save">${saveCardHtml()}</div>
@@ -2779,7 +2783,13 @@ function renderDeclined(showSummary) {
    reviews/clinic-verification-2026-12-14.md).
    DC stays out — its clinic pages verify, but no DC-published income
    figure could be confirmed. AK and HI stay out by rule: they use their
-   own higher poverty guidelines, so this table would be wrong for them. */
+   own higher poverty guidelines, so this table would be wrong for them.
+   Fallback (v0.1.89, Bill 2026-12-16): a state outside the screener no
+   longer loses the home link or bounces off the screener route — the
+   link shows for every state, and renderScreen shows a short note plus
+   a button to that state's official WIC website (WIC_STATE_SITES).
+   The two maps partition all 51 jurisdictions: a state is in exactly
+   one of WIC_CLINICS (screener) or WIC_STATE_SITES (fallback link). */
 const WIC_LIMITS_MONTHLY = { 1: 2461, 2: 3337, 3: 4212, 4: 5088, 5: 5964, 6: 6839, 7: 7715, 8: 8591 };
 const WIC_LIMIT_EXTRA = 876; // per person past 8
 const WIC_CLINICS = {
@@ -2833,6 +2843,16 @@ const WIC_CLINICS = {
   WY: "https://health.wyo.gov/publichealth/wic/wic-clinic-locator/"
 };
 const WIC_SCREEN_STATES = Object.keys(WIC_CLINICS);
+/* States the screener cannot cover (see the header note above) get a
+   link to their own official WIC website instead — NEVER add these to
+   WIC_CLINICS, which would switch the screener (and its wrong-for-them
+   limits) on for them. URLs verified 2026-12-16: each loads and is the
+   state WIC program's own page on a .gov domain. */
+const WIC_STATE_SITES = {
+  AK: "https://health.alaska.gov/en/services/division-of-public-assistance-dpa-services/wic/",
+  DC: "https://dchealth.dc.gov/service/special-supplemental-nutrition-program-women-infants-and-children-wic",
+  HI: "https://health.hawaii.gov/wic/"
+};
 let scr = null;
 function scrReset() {
   scr = { step: 1, cats: { a: false, b: false, c: false, d: false }, adjunct: null, size: null, sizePlus: false };
@@ -2841,8 +2861,25 @@ function wicLimit(size) {
   if (size <= 8) return WIC_LIMITS_MONTHLY[size];
   return WIC_LIMITS_MONTHLY[8] + (size - 8) * WIC_LIMIT_EXTRA;
 }
+/* Screener fallback for the states the quick check cannot cover
+   (v0.1.89, Bill 2026-12-16): no questions, no limits, no verdict —
+   a plain note and one button to the state's own WIC website, which
+   can tell the family if they qualify. */
+function renderScreenStateSite() {
+  const st = STATES[stateCode];
+  view.innerHTML = `<a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
+    <h1>${esc(t("screenTitle"))} — ${esc(st.name)}</h1>
+    <p class="big">${esc(t("screenStateNote", { state: st.name }))}</p>
+    <a class="btn btn-primary" href="${esc(WIC_STATE_SITES[stateCode])}" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">🌐</span><span>${esc(t("screenStateBtn", { state: st.name }))}</span></a>`;
+  focusTitle();
+}
 function renderScreen() {
-  if (!WIC_SCREEN_STATES.includes(stateCode)) return renderHome();
+  if (!WIC_SCREEN_STATES.includes(stateCode)) {
+    /* An excluded state with no verified site link keeps the old
+       bounce home rather than rendering a dead button. */
+    if (WIC_STATE_SITES[stateCode]) return renderScreenStateSite();
+    return renderHome();
+  }
   if (!scr) scrReset();
   const st = STATES[stateCode];
   const head = `<a class="link-btn" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>
