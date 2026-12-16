@@ -970,7 +970,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.82";
+const APP_VERSION = "v0.1.83";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -2969,6 +2969,33 @@ async function resolveListExtras() {
         out.detail = gname(found.g) + (sizes ? " • " + sizes : "");
       }
     } else if (c.verdict === "yes") {
+      /* v0.1.83: heal a barcode hit whose saved number was lost. Before
+         this fix, the browse-ref refresh below also ran for barcode
+         hits whose category has a browse link (APL_BROWSE_LINKS) and
+         overwrote ref with the browse indices — the number was gone
+         from storage, so the list showed no barcode line for exactly
+         those products (Bill's Kroger yogurt and whole-wheat bagels,
+         2026-12-16; his milk, whose category has no browse link, kept
+         its number). The add paths always saved the number; the render
+         resolver destroyed it. A lost number is recoverable only when
+         the entry's own state pack holds exactly ONE product with the
+         entry's exact name and that product's category agrees with the
+         category the entry resolves to — anything less is a guess, and
+         the entry is left as it is rather than healed with a wrong
+         number. */
+      if (!(c.ref && c.ref.kind === "apl" && c.ref.code)) {
+        const homeApl = await getApl(homeState);
+        if (homeApl && c.name) {
+          const named = Object.entries(homeApl.codes).filter(([, v]) => v[0] === c.name);
+          if (named.length === 1) {
+            const hCat = resolveAplCatIdx(homeApl, c);
+            if (hCat < 0 || named[0][1][1] === hCat) {
+              c.ref = { kind: "apl", code: named[0][0], cat: named[0][1][1] };
+              dirty = true;
+            }
+          }
+        }
+      }
       let aplPack = await getApl(stateCode);
       let aplIn = stateCode;
       let catIdx = aplPack ? resolveAplCatIdx(aplPack, c) : -1;
@@ -2993,7 +3020,11 @@ async function resolveListExtras() {
     if (found) {
       out.guidance = shortGuidance(neutralizeListGuidance(esField(found.it, "guidanceEs", "plainGuidance")));
       if (foundIn === stateCode) out.href = "#/item/" + found.gi + "/" + found.ii + "/list";
-      if (foundIn === homeState && (!c.ref || c.ref.gi !== found.gi || c.ref.ii !== found.ii)) {
+      /* Only browse ("check") entries carry their food's pack position
+         in ref — this refresh keeps it current when a pack is
+         reordered. A barcode hit's ref holds its number instead;
+         rewriting it here is what destroyed the number (v0.1.83). */
+      if (foundIn === homeState && c.verdict === "check" && (!c.ref || c.ref.gi !== found.gi || c.ref.ii !== found.ii)) {
         c.ref = { kind: "browse", gi: found.gi, ii: found.ii };
         dirty = true;
       }
