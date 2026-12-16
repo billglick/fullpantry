@@ -110,6 +110,7 @@ const STR = {
     reportDetailScreen: "Screen size",
     reportDetailInstalled: "On my home screen",
     reportDetailOnline: "Internet",
+    reportDetailUa: "Browser details (as reported by your browser)",
     reportYes: "Yes",
     reportNo: "No",
     reportOnline: "Online",
@@ -441,6 +442,7 @@ const STR = {
     reportDetailScreen: "Tamaño de pantalla",
     reportDetailInstalled: "En mi pantalla de inicio",
     reportDetailOnline: "Internet",
+    reportDetailUa: "Detalles del navegador (tal como los reporta su navegador)",
     reportYes: "Sí",
     reportNo: "No",
     reportOnline: "Con internet",
@@ -1093,7 +1095,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.85";
+const APP_VERSION = "v0.1.86";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -3699,31 +3701,33 @@ function renderHelp() {
     </div>
     <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
   const rb = document.getElementById("help-report-btn");
-  if (rb) rb.addEventListener("click", () => { location.href = buildReportMailto(); });
+  if (rb) rb.addEventListener("click", async () => {
+    location.href = buildReportMailto(await androidVersionFromHints());
+  });
   focusTitle();
 }
 
-/* Friendly device line for the problem-report email (v0.1.85): a small
-   hand-rolled user-agent read — "iPhone · iOS 17 · Safari". No library
-   and no lookbehind (old-Safari parse safety). When nothing is
-   recognized, the raw user-agent string goes in instead, so the detail
-   is never silently wrong. Browser order matters: Edge, Samsung
-   Internet, and Chrome-on-iOS tokens all ride inside other agents'
-   strings, so they are tested before Chrome and Safari. */
-function reportDeviceLine() {
+/* Friendly device line for the problem-report email (v0.1.85;
+   corrected v0.1.86, Bill 2026-12-16): device family + browser ONLY —
+   never an OS version read from the user-agent string. Those tokens
+   are frozen or capped in modern browsers: Safari's said "iOS 18" for
+   a phone running iOS 26.3, and printing that as fact would send the
+   diagnosis the wrong way. The one exception is Android, whose
+   version may come from the browser's own Client Hints value
+   (androidVersionFromHints, resolved by the tap handler) — and only
+   when it actually returns one. The raw user-agent string rides
+   along in the details block, labeled as browser-reported, where it
+   belongs. When nothing is recognized, the raw string stands in for
+   the line too, so the detail is never silently wrong. Browser test
+   order matters: Edge, Samsung Internet, and Chrome-on-iOS tokens
+   ride inside other agents' strings, so they are tested first. */
+function reportDeviceLine(androidVersion) {
   const ua = navigator.userAgent || "";
   const parts = [];
-  let m;
-  if (/iphone/i.test(ua)) {
-    parts.push("iPhone");
-    if ((m = ua.match(/OS (\d+)[_.]/))) parts.push("iOS " + m[1]);
-  } else if (/ipad/i.test(ua)) {
-    parts.push("iPad");
-    if ((m = ua.match(/OS (\d+)[_.]/))) parts.push("iOS " + m[1]);
-  } else if (/android/i.test(ua)) {
-    if ((m = ua.match(/Android (\d+)/i))) parts.push("Android " + m[1]);
-    else parts.push("Android");
-  } else if (/windows/i.test(ua)) parts.push("Windows");
+  if (/iphone/i.test(ua)) parts.push("iPhone");
+  else if (/ipad/i.test(ua)) parts.push("iPad");
+  else if (/android/i.test(ua)) parts.push(androidVersion ? "Android " + androidVersion : "Android");
+  else if (/windows/i.test(ua)) parts.push("Windows");
   else if (/macintosh|mac os x/i.test(ua)) parts.push("Mac");
   else if (/linux/i.test(ua)) parts.push("Linux");
   let browser = "";
@@ -3736,13 +3740,30 @@ function reportDeviceLine() {
   return parts.length >= 2 ? parts.join(" · ") : ua;
 }
 
+/* The Android version, only when the browser itself reports it
+   through User-Agent Client Hints (v0.1.86). Anything else — not
+   Android, no Client Hints, no value, an error — yields "", and the
+   version is left out of the report. Never guessed, and never parsed
+   from the user-agent string (see reportDeviceLine). */
+async function androidVersionFromHints() {
+  try {
+    if (!/android/i.test(navigator.userAgent || "")) return "";
+    const uad = navigator.userAgentData;
+    if (!uad || typeof uad.getHighEntropyValues !== "function") return "";
+    const v = await uad.getHighEntropyValues(["platformVersion"]);
+    const pv = v && typeof v.platformVersion === "string" ? v.platformVersion.trim() : "";
+    const m = pv.match(/^(\d+)/);
+    return m ? m[1] : "";
+  } catch (e) { return ""; }
+}
+
 /* The problem-report email (v0.1.85), composed at tap time so the
    details block describes the phone as it is right now. A mailto: the
    draft opens in the shopper's own mail app, fully visible and
    editable — nothing leaves the phone until they send it, and the app
    itself collects nothing. Kept compact: some mail apps cut off very
    long mailto bodies. */
-function buildReportMailto() {
+function buildReportMailto(androidVersion) {
   const st = stateCode && STATES[stateCode] ? STATES[stateCode].name : t("reportNoState");
   const screen = window.screen
     ? window.screen.width + " × " + window.screen.height
@@ -3756,10 +3777,11 @@ function buildReportMailto() {
     t("reportDetailVersion") + ": " + APP_VERSION,
     t("reportDetailState") + ": " + st,
     t("reportDetailLang") + ": " + t(lang === "en" ? "reportLangEn" : "reportLangEs"),
-    t("reportDetailDevice") + ": " + reportDeviceLine(),
+    t("reportDetailDevice") + ": " + reportDeviceLine(androidVersion),
     t("reportDetailScreen") + ": " + screen,
     t("reportDetailInstalled") + ": " + t(isStandalone() ? "reportYes" : "reportNo"),
-    t("reportDetailOnline") + ": " + t(navigator.onLine ? "reportOnline" : "reportOffline")
+    t("reportDetailOnline") + ": " + t(navigator.onLine ? "reportOnline" : "reportOffline"),
+    t("reportDetailUa") + ": " + (navigator.userAgent || "")
   ];
   return "mailto:help@coveredcart.com?subject=" + encodeURIComponent(t("reportSubject")) +
     "&body=" + encodeURIComponent(lines.join("\n"));
