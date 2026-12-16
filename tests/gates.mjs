@@ -277,11 +277,14 @@ gate("state-boxes-coverage", () => {
   return `${boxes.length} boxes cover all ${codes.size} jurisdictions`;
 });
 
-/* Location permission denied (Bill, 2026-12-16): on iOS a home-screen
-   app has its own location permission and a denial never re-prompts, so
-   a denial is not "no stores found" and must not fail silently — both
-   location flows route GeolocationPositionError code 1
-   (PERMISSION_DENIED) to plain-language Settings guidance, EN + ES.
+/* Location permission denied (Bill, 2026-12-16): a denial is not
+   "no stores found" and must not fail silently — both location flows
+   route GeolocationPositionError code 1 (PERMISSION_DENIED) to
+   plain-language guidance, EN + ES. On iOS a home-screen web app has
+   no entry of its own in Location Services (Bill confirmed none
+   appears); Safari's per-website location setting for coveredcart.com
+   is the narrow control to point at — never a nonexistent Covered
+   Cart switch, and never the allow-every-website default.
    Automatic (non-manual) state detection stays silent on denial. */
 gate("geo-denied-messages", () => {
   const strStart = appJs.indexOf("const STR = {");
@@ -290,10 +293,16 @@ gate("geo-denied-messages", () => {
   const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
   for (const key of ["geoDenied", "storeGeoDenied"]) {
     assert(STR.en[key] && STR.es[key], `${key} missing in EN or ES`);
-    assert(STR.en[key].includes("Settings") && STR.en[key].includes("Location Services"),
-      `${key} EN does not walk the user through Settings`);
-    assert(STR.es[key].includes("Configuración") && STR.es[key].includes("Localización"),
-      `${key} ES does not walk the user through Settings`);
+    assert(STR.en[key].includes("coveredcart.com") && STR.en[key].includes("Safari") &&
+      STR.en[key].includes("Website Settings") && STR.en[key].includes("Allow"),
+      `${key} EN does not walk the user through Safari's per-website setting`);
+    assert(!STR.en[key].includes("Location Services, then Covered Cart"),
+      `${key} EN points at a Covered Cart entry in Location Services, which iOS does not create`);
+    assert(STR.es[key].includes("coveredcart.com") && STR.es[key].includes("Safari") &&
+      STR.es[key].includes("Ajustes del sitio web") && STR.es[key].includes("Permitir"),
+      `${key} ES does not walk the user through Safari's per-website setting`);
+    assert(!STR.es[key].includes("Localización, luego Covered Cart"),
+      `${key} ES points at a Covered Cart entry in Location Services, which iOS does not create`);
   }
   const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
   const sugEnd = appJs.indexOf("function renderState(", sugStart);
@@ -307,7 +316,7 @@ gate("geo-denied-messages", () => {
   const detBody = appJs.slice(detStart, detEnd);
   assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")'),
     "state detection does not show geoDenied on a manual permission denial");
-  return "a denied location permission gets plain Settings guidance (EN + ES) in both flows; other failures keep the existing messages; automatic detection stays silent";
+  return "a denied location permission gets plain per-website guidance (EN + ES) in both flows, never a nonexistent iOS Covered Cart switch; other failures keep the existing messages; automatic detection stays silent";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
