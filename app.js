@@ -75,6 +75,7 @@ const STR = {
     cameraProblem: "We could not use the camera. You can type the number below.",
     codeLabel: "Barcode number (or the sticker number on fruits and veggies)",
     barcodeWord: "Barcode",
+    listGoneNote: "This item is not in the {state} barcode list anymore. Check the number again before you buy it.",
     codePlaceholder: "Type the numbers",
     checkBtn: "Check the number",
     codeError: "Type the numbers from the barcode first.",
@@ -349,6 +350,7 @@ const STR = {
     cameraProblem: "No pudimos usar la cámara. Puede escribir el número abajo.",
     codeLabel: "Número del código de barras (o el número de la etiqueta de las frutas y verduras)",
     barcodeWord: "Código de barras",
+    listGoneNote: "Este artículo ya no está en la lista de códigos de barras de {state}. Revisa el número otra vez antes de comprarlo.",
     codePlaceholder: "Escriba los números",
     checkBtn: "Revisar el número",
     codeError: "Primero escriba los números del código de barras.",
@@ -940,6 +942,15 @@ let shopList = store.get("list", []);
 /* Quantity migration (v0.1.47): entries saved before quantities existed
    carry no qty — the shopper planned one of the food, so load as 1. */
 shopList.forEach((c) => { if (!c.qty || !(c.qty >= 1)) c.qty = 1; });
+/* Pointer-model migration (v0.1.84, Bill, 2026-12-16): a list entry
+   points at pack data instead of copying it. Entries saved by older
+   versions carry snapshots (product name, category line, the APL
+   category index); convert the ones whose pointer is already known to
+   pure pointer form here and save the list back. Entries whose number
+   was lost before v0.1.83 (ref rewritten to browse indices) cannot be
+   converted without the pack — resolveListExtras heals those from a
+   unique name match first, then converts them the same way. */
+if (migrateListPointers()) store.set("list", shopList);
 if (!prefs.lang) prefs.lang = lang;   // persist the device-detected language
 savePrefs();
 /* The shopping list (Bill, 2026-12-14): revived from the cart that was
@@ -970,7 +981,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.83";
+const APP_VERSION = "v0.1.84";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1527,7 +1538,13 @@ async function runILCheck(raw) {
       <a class="btn btn-small" href="#/register">${esc(t("checkOutTipsBtn"))}</a>`;
     const addHit = document.getElementById("add-hit");
     if (addHit) addHit.addEventListener("click", (e) => {
-      addToList({ name: hit.description, detail: catLine(lang === "es" ? hit.categoryEs : hit.category, lang === "es" ? hit.subcategoryEs : hit.subcategory), verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits), cat: hit.cat } });
+      /* Pointer model (v0.1.84): the entry stores only the number it
+         matched — the APL pack's key for this product — plus the
+         shopper's own data (verdict, quantity, state). The product
+         name, category line, and barcode line are all read back from
+         the pack when the list renders; nothing about the product is
+         copied into the entry. */
+      addToList({ verdict: "yes", qty: 1, st: stateCode, ref: { kind: "apl", code: normalizeCode(digits) } });
       e.target.textContent = t("added");
     });
     return;
@@ -2853,7 +2870,13 @@ function findBrowseItem(pack, entry) {
   if (entry.ref && entry.ref.kind === "browse") {
     const g = pack.groups[entry.ref.gi];
     const it = g && g.items[entry.ref.ii];
-    if (it && nameMatches(it, entry.name)) return { gi: entry.ref.gi, ii: entry.ref.ii, it, g };
+    /* Pointer model (v0.1.84): an entry with no stored name is a pure
+       pointer — the indices ARE its identity (the same indices the
+       item pages are addressed by), so the pointed item is the entry's
+       food. A legacy entry that still carries a snapshot name keeps
+       the name check, so a stale pointer falls through to the name
+       scan below instead of silently naming a different food. */
+    if (it && (!entry.name || nameMatches(it, entry.name))) return { gi: entry.ref.gi, ii: entry.ref.ii, it, g };
   }
   const matches = [];
   pack.groups.forEach((g, gi) => g.items.forEach((it, ii) => {
@@ -2916,7 +2939,14 @@ function findAplBrowseItem(aplPack, browsePack, entry) {
    - barcode misses: the "not in the list" line is recomputed with t()
      and the saved "Barcode <digits>" label is reworded per language.
    Guidance passes through neutralizeListGuidance (list context only).
-   An entry that cannot be resolved keeps its stored strings. */
+   An entry that cannot be resolved keeps its stored strings.
+   v0.1.84 (Bill, 2026-12-16): entries no longer store those strings at
+   all — a list entry is a pointer (the APL number, or the browse
+   indices) plus the shopper's own data, and everything it displays is
+   resolved from the packs here. The stored-string fallbacks above now
+   serve only legacy entries that predate a pointer, and barcode
+   misses, whose typed number is the shopper's own record (there is no
+   pack record for it to point at). */
 async function resolveListExtras() {
   const extras = new Map();
   if (!shopList.length || !stateCode || !STATES[stateCode]) return extras;
@@ -2957,8 +2987,17 @@ async function resolveListExtras() {
     let foundIn = null;
     const homeState = (c.st && STATES[c.st]) ? c.st : stateCode;
     if (c.verdict === "check") {
-      const curPack = await getBrowse(stateCode);
-      if (curPack) { found = findBrowseItem(curPack, c); if (found) foundIn = stateCode; }
+      /* A pure browse pointer's indices are positions in its OWN
+         state's pack — they name a different food in another state's
+         pack — so a pointer entry away from home resolves against
+         its home pack only. Snapshot entries keep the name-matched
+         current-state-first order (names transfer across states;
+         positions do not). */
+      const purePointer = c.ref && c.ref.kind === "browse" && !c.name;
+      if (!(purePointer && homeState !== stateCode)) {
+        const curPack = await getBrowse(stateCode);
+        if (curPack) { found = findBrowseItem(curPack, c); if (found) foundIn = stateCode; }
+      }
       if (!found && homeState !== stateCode) {
         const homePack = await getBrowse(homeState);
         if (homePack) { found = findBrowseItem(homePack, c); if (found) foundIn = homeState; }
@@ -2969,20 +3008,21 @@ async function resolveListExtras() {
         out.detail = gname(found.g) + (sizes ? " • " + sizes : "");
       }
     } else if (c.verdict === "yes") {
-      /* v0.1.83: heal a barcode hit whose saved number was lost. Before
-         this fix, the browse-ref refresh below also ran for barcode
-         hits whose category has a browse link (APL_BROWSE_LINKS) and
-         overwrote ref with the browse indices — the number was gone
-         from storage, so the list showed no barcode line for exactly
-         those products (Bill's Kroger yogurt and whole-wheat bagels,
-         2026-12-16; his milk, whose category has no browse link, kept
-         its number). The add paths always saved the number; the render
-         resolver destroyed it. A lost number is recoverable only when
-         the entry's own state pack holds exactly ONE product with the
-         entry's exact name and that product's category agrees with the
-         category the entry resolves to — anything less is a guess, and
-         the entry is left as it is rather than healed with a wrong
-         number. */
+      /* Heal a barcode hit whose saved number was lost (v0.1.83).
+         Before that fix, the browse-ref refresh in this function also
+         ran for barcode hits whose category has a browse link
+         (APL_BROWSE_LINKS) and overwrote ref with the browse indices —
+         the number was gone from storage, so the list showed no
+         barcode line for exactly those products (Bill's Kroger yogurt
+         and whole-wheat bagels, 2026-12-16; his milk, whose category
+         has no browse link, kept its number). A lost number is
+         recoverable only when the entry's own state pack holds exactly
+         ONE product with the entry's exact name and that product's
+         category agrees with the category the entry resolves to —
+         anything less is a guess, and the entry is left as it is
+         rather than healed with a wrong number. Healing runs BEFORE
+         the pointer conversion below, while the entry still carries
+         the stored name it needs. */
       if (!(c.ref && c.ref.kind === "apl" && c.ref.code)) {
         const homeApl = await getApl(homeState);
         if (homeApl && c.name) {
@@ -2996,20 +3036,54 @@ async function resolveListExtras() {
           }
         }
       }
-      let aplPack = await getApl(stateCode);
-      let aplIn = stateCode;
-      let catIdx = aplPack ? resolveAplCatIdx(aplPack, c) : -1;
-      if (catIdx < 0 && homeState !== stateCode) {
-        const homeApl = await getApl(homeState);
-        if (homeApl) { aplPack = homeApl; aplIn = homeState; catIdx = resolveAplCatIdx(aplPack, c); }
+      /* Pointer conversion (v0.1.84): an entry that still carries the
+         v0.1.83 snapshot shape — including one healed just above —
+         drops its copied name/detail/category index now, keeping only
+         the number as its pointer into the pack. */
+      if (toPointerForm(c)) dirty = true;
+      /* Resolve the pointer against the packs: the currently selected
+         state's pack first (the v0.1.66 order — the list speaks for
+         the state you are shopping in now), then the entry's own
+         state's pack. Name and category line are read from the pack
+         record the number points at, in the current language (product
+         names are pack data and exist in English; the category line
+         follows cats/catsEs). Nothing is read from the entry itself —
+         it no longer carries a copy. */
+      const code = (c.ref && c.ref.kind === "apl" && c.ref.code) ? String(c.ref.code) : null;
+      let rec = null;
+      let recPack = null;
+      let recIn = null;
+      if (code) {
+        const curApl = await getApl(stateCode);
+        if (curApl && curApl.codes[code]) { rec = curApl.codes[code]; recPack = curApl; recIn = stateCode; }
+        if (!rec && homeState !== stateCode) {
+          const homeApl = await getApl(homeState);
+          if (homeApl && homeApl.codes[code]) { rec = homeApl.codes[code]; recPack = homeApl; recIn = homeState; }
+        }
       }
-      if (aplPack && catIdx >= 0) {
-        const parts = ((lang === "es" && aplPack.catsEs) ? aplPack.catsEs[catIdx] : aplPack.cats[catIdx]).split("||");
-        out.detail = parts.join(" • ");
-        if (aplIn === stateCode) {
+      if (rec) {
+        out.name = rec[0];
+        const catStr = (lang === "es" && recPack.catsEs) ? recPack.catsEs[rec[1]] : recPack.cats[rec[1]];
+        out.detail = catStr.split("||").join(" • ");
+        if (recIn === stateCode) {
           const curPack = await getBrowse(stateCode);
-          if (curPack) found = findAplBrowseItem(aplPack, curPack, c);
+          if (curPack) found = findAplBrowseItem(recPack, curPack, c);
           if (found) foundIn = stateCode;
+        }
+      } else if (code) {
+        /* Dangling pointer: the number is in neither pack. Say so only
+           when the entry's own state pack actually loaded and lacks it
+           — a pack that failed to load proves nothing, and the row
+           then falls back to showing the number alone. A dangling
+           entry never shows a remembered name or an unqualified
+           "You can buy this": it shows the number the shopper checked,
+           a plain note that the item is not in the state's current
+           list, and (in renderList) the neutral check badge. */
+        const homeApl = await getApl(homeState);
+        if (homeApl && !homeApl.codes[code]) {
+          out.name = t("barcodeWord") + " " + code;
+          out.detail = t("listGoneNote", { state: STATES[homeState].name });
+          out.dangling = true;
         }
       }
     } else if (c.verdict === "no") {
@@ -3095,19 +3169,83 @@ const LIST_MARK = `<picture class="list-mark" aria-hidden="true"><source srcset=
    or checking, saved on this phone only. An entry is a plan, never a
    promise — each row keeps the verdict badge it was added with, and the
    note under the list says the register is the final word. */
+/* Pointer model (v0.1.84, Bill, 2026-12-16): "The list items should
+   just point to data, and if that data happens to have barcode data it
+   displays it. The list should not duplicate data like barcodes within
+   the list itself." An entry therefore stores only its pointer — the
+   APL number (the pack's key for the product) or the browse indices —
+   the state it belongs to, and the shopper's own data (verdict as
+   recorded when checked, quantity, order). Product names, category
+   lines, and sizes are pack data and are read back from the pack at
+   render time, never copied into the entry. */
+/* Convert one saved entry to pointer form in place; returns true when
+   it changed. Entries with no usable pointer (a barcode miss — the
+   typed number is the shopper's own record, with no pack record to
+   point at — or a legacy entry saved before refs existed) are left
+   exactly as they are. */
+function toPointerForm(c) {
+  if (c.ref && c.ref.kind === "apl" && c.ref.code) {
+    const changed = c.name !== undefined || c.detail !== undefined || c.ref.cat !== undefined;
+    if (changed) {
+      c.ref = { kind: "apl", code: String(c.ref.code) };
+      delete c.name;
+      delete c.detail;
+    }
+    return changed;
+  }
+  if (c.verdict === "check" && c.ref && c.ref.kind === "browse" &&
+      typeof c.ref.gi === "number" && typeof c.ref.ii === "number") {
+    const changed = c.name !== undefined || c.detail !== undefined;
+    if (changed) { delete c.name; delete c.detail; }
+    return changed;
+  }
+  return false;
+}
+/* Load-time sweep (called where the list is first read): convert every
+   saved entry whose pointer is already known. Clobbered entries whose
+   number was lost before v0.1.83 need their state pack to heal, so
+   they convert later, inside resolveListExtras. */
+function migrateListPointers() {
+  let changed = false;
+  for (const c of shopList) if (toPointerForm(c)) changed = true;
+  return changed;
+}
 function listEntryForItem(g, it, gi, ii) {
+  /* Pure pointer when the caller knows the item's pack position (both
+     add buttons do); the snapshot shape remains only for a caller with
+     no position to point at. */
+  if (gi != null && ii != null) {
+    return { verdict: "check", qty: 1, st: stateCode, ref: { kind: "browse", gi, ii } };
+  }
   const sizes = esField(it, "sizesEs", "sizes");
   return { name: iname(it), detail: gname(g) + (sizes ? " • " + sizes : ""), verdict: "check", qty: 1, st: stateCode,
-           ref: (gi != null && ii != null) ? { kind: "browse", gi, ii } : null };
+           ref: null };
 }
 /* Adding a food that is already on the list adds one more to its
    quantity instead of refusing (Bill, 2026-12-14 — two cartons of eggs
    is a normal plan). The quantity is the shopper's plan only; it says
    nothing about what WIC allows, and the note under the list already
    says the register is the final word. */
+/* Entry identity for the add-to-list merge: pointer entries are the
+   same food when their pointers and states agree (the number for a
+   barcode hit, the pack position for a browse food). Snapshot entries
+   (barcode misses, legacy saves) keep the name + detail comparison —
+   and the comparison requires a stored name on BOTH sides, so two
+   pointer entries of different kinds can never merge by both having
+   no name. */
+function sameListEntry(a, b) {
+  if (a.ref && b.ref && a.ref.kind === "apl" && b.ref.kind === "apl" && a.ref.code && b.ref.code) {
+    return String(a.ref.code) === String(b.ref.code) && (a.st || "") === (b.st || "");
+  }
+  if (a.ref && b.ref && a.ref.kind === "browse" && b.ref.kind === "browse" &&
+      typeof a.ref.gi === "number" && typeof b.ref.gi === "number") {
+    return a.ref.gi === b.ref.gi && a.ref.ii === b.ref.ii && (a.st || "") === (b.st || "");
+  }
+  return !!a.name && !!b.name && a.name === b.name && a.detail === b.detail;
+}
 function addToList(entry) {
   if (!entry.qty || entry.qty < 1) entry.qty = 1;
-  const existing = shopList.find((c) => c.name === entry.name && c.detail === entry.detail);
+  const existing = shopList.find((c) => sameListEntry(c, entry));
   if (existing) {
     existing.qty = Math.min(99, (existing.qty || 1) + entry.qty);
     saveList();
@@ -3164,14 +3302,19 @@ async function renderList(keepScroll) {
     ${n === 0 ? `<div class="card"><p class="big" style="margin:0">${esc(t("listEmpty"))}</p></div>` :
       shopList.map((c) => {
         const ex = extras.get(c.id);
-        const dispName = ex && ex.name ? ex.name : c.name;
-        const dispDetail = ex && typeof ex.detail === "string" ? ex.detail : c.detail;
         const dispBarcode = listEntryBarcode(c);
+        /* Pointer entries carry no stored name: the resolved name is
+           the only name. If resolution produced none (the pack could
+           not be read), the number itself labels the row rather than
+           a blank. Legacy and miss entries keep their stored name. */
+        const dispName = ex && ex.name ? ex.name
+          : (c.name || (dispBarcode ? t("barcodeWord") + " " + dispBarcode : ""));
+        const dispDetail = ex && typeof ex.detail === "string" ? ex.detail : c.detail;
         const qty = c.qty || 1;
         return `
       <div class="card list-row">
         <div class="grow">
-          ${verdictBadge(c.verdict)}
+          ${verdictBadge(ex && ex.dangling ? "check" : c.verdict)}
           <p style="margin:6px 0 0">${ex && ex.href
             ? `<a class="list-name" href="${ex.href}"><strong>${esc(dispName)}</strong> <span class="chev" aria-hidden="true">›</span></a>`
             : `<strong>${esc(dispName)}</strong>`}</p>
