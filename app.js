@@ -54,7 +54,7 @@ const STR = {
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
     storeGeoDisclosure: "To look for nearby stores, we send your location to OpenStreetMap's community servers. We don't keep it.",
-    aboutLink: "About Covered Cart",
+    aboutLink: "About",
     aboutTitle: "About Covered Cart",
     aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
     aboutRegister: "The store register is the final word. Covered Cart helps you check before you get to the line, but the store decides what it accepts.",
@@ -385,7 +385,7 @@ const STR = {
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
     storeGeoDisclosure: "Para buscar tiendas cercanas, enviamos su ubicación a los servidores comunitarios de OpenStreetMap. No la guardamos.",
-    aboutLink: "Acerca de Covered Cart",
+    aboutLink: "Acerca de",
     aboutTitle: "Acerca de Covered Cart",
     aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
     aboutRegister: "La caja registradora de la tienda tiene la última palabra. Covered Cart le ayuda a revisar antes de llegar a la línea, pero la tienda decide qué acepta.",
@@ -1235,15 +1235,12 @@ function groupIcon(name) {
 }
 
 /* ------------------------------------------------------------- routing */
-/* Full footer on the home view only; every other view gets the minimal
-   footer (version line only) — Bill, 2026-12-14. */
-function setFooter(full) {
-  const f = document.getElementById("foot");
-  if (f) f.classList.toggle("minimal", !full);
-}
+/* The footer is one shared component (static HTML in index.html, text
+   set by setChrome) shown in full on EVERY view — Bill, 2026-12-16,
+   superseding the 2026-12-14 home-only full footer. Nothing per-view
+   shows or hides any part of it. */
 function route() {
   stopScan();
-  setFooter(false);
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
   /* Wide-screen layout (v0.1.44): home, browse and search use the full
@@ -1290,7 +1287,6 @@ function focusTitle() {
 
 /* ------------------------------------------------------------- home */
 function renderHome() {
-  setFooter(true);
   const st = STATES[stateCode];
   const n = shopList.length;
   view.innerHTML = `

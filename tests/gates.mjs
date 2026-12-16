@@ -587,6 +587,26 @@ gate("help-page", () => {
   assert(html.includes('href="#/help" id="foot-help"'), "footer Help link missing from index.html");
   assert(appJs.includes('getElementById("foot-help")') && appJs.includes('t("helpLink")'),
     "setChrome does not label the footer Help link");
+  /* Footer on EVERY view (Bill, 2026-12-16): one shared footer, no
+     per-view minimal variant. The footer is static HTML in index.html
+     outside #view, so the only way a view could lack it was the old
+     switch that hid its lines on non-home views — that switch must be
+     gone from both the JS and the CSS, leaving every view's render
+     path ending at the same full footer with both links. */
+  assert(!appJs.includes("setFooter"), "app.js still switches the footer per view (setFooter)");
+  assert(!appJs.includes('toggle("minimal"'), "app.js still toggles a minimal footer class");
+  const css = readFileSync("styles.css", "utf8");
+  assert(!css.includes(".foot.minimal"), "styles.css still hides footer parts on non-home views (.foot.minimal)");
+  /* Link labels (Bill, 2026-12-16): the About LINK label is just
+     "About" / "Acerca de". The About page's own heading keeps the
+     long title — a separate string (aboutTitle), deliberately
+     untouched. The Help label stays "Help" / "Ayuda". */
+  assert(STR.en.aboutLink === "About" && STR.es.aboutLink === "Acerca de",
+    `footer About link label is not the short form (EN "${STR.en.aboutLink}", ES "${STR.es.aboutLink}")`);
+  assert(STR.en.aboutTitle === "About Covered Cart" && STR.es.aboutTitle === "Acerca de Covered Cart",
+    "the About page heading changed — only the link label was to shorten");
+  assert(STR.en.helpLink === "Help" && STR.es.helpLink === "Ayuda",
+    "footer Help link label is not Help/Ayuda");
   /* The view itself: every section present, verdict badges reused (not
      retyped), the report button wired to the tap-time builder, and no
      form or input anywhere in it — nothing is collected in-app. */
@@ -698,7 +718,7 @@ gate("help-page", () => {
     assert(bodyEs.includes(frag), `ES draft details block is missing "${frag}"`);
   }
   lang = "en";
-  return "Help view renders EN+ES with all sections; footer carries About + Help; the tap-time mailto draft carries prompts + version/state/language/device/screen/installed/online in both languages; no form collects anything";
+  return "Help view renders EN+ES with all sections; one shared footer carries About + Help on every view (no per-view minimal variant); link labels are About/Acerca de + Help/Ayuda with the About heading untouched; the tap-time mailto draft carries prompts + version/state/language/device/screen/installed/online in both languages; no form collects anything";
 });
 
 /* Async gates (the resolver below is async — it loads packs). They are
