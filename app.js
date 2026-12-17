@@ -52,6 +52,7 @@ const STR = {
     storeWicNote: "Most stores in these chains take WIC, but not all. Check that your store does.",
     storeGeoWorking: "Finding stores near you…",
     storeGeoNone: "We couldn't find a store near you. Pick from the list below.",
+    storeGeoFailed: "We couldn't reach the store lookup. Check your connection, or pick your store from the list below.",
     storeGeoDenied: "Location is not available. Please pick your store from the list below.",
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
@@ -388,6 +389,7 @@ const STR = {
     storeWicNote: "La mayoría de las tiendas de estas cadenas aceptan WIC, pero no todas — confirme que la suya sí.",
     storeGeoWorking: "Buscando tiendas cerca de usted…",
     storeGeoNone: "No pudimos encontrar una tienda cerca de usted. Elija de la lista de abajo.",
+    storeGeoFailed: "No pudimos contactar el buscador de tiendas. Revisa tu conexión, o elige tu tienda de la lista de abajo.",
     storeGeoDenied: "La ubicación no está disponible. Elija su tienda de la lista de abajo.",
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
@@ -1103,7 +1105,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.100";
+const APP_VERSION = "v0.1.101";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1491,10 +1493,11 @@ async function suggestStoreFromLocation() {
   if (accuracy && accuracy > 1000) { note.textContent = t("storeGeoImprecise"); return; }
   const q = `[out:json][timeout:15];(node["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude}););out center tags 30;`;
   let found = [];
-  for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+  let answered = false;
+  for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.nchc.org.tw/api/interpreter"]) {
     try {
       const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 9000);
+      const timer = setTimeout(() => ctl.abort(), 20000);
       const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -1504,6 +1507,7 @@ async function suggestStoreFromLocation() {
       clearTimeout(timer);
       if (!r.ok) continue;
       const d = await r.json();
+      answered = true;
       found = (d.elements || []).map((el) => {
         const lat = el.lat || (el.center && el.center.lat);
         const lon = el.lon || (el.center && el.center.lon);
@@ -1513,8 +1517,13 @@ async function suggestStoreFromLocation() {
         return { id, name: el.tags.name, dist: distMeters(latitude, longitude, lat, lon) };
       }).filter(Boolean);
       break;
-    } catch (e) { /* try the mirror, then give up gracefully */ }
+    } catch (e) { /* try the next server, then give up gracefully */ }
   }
+  /* No server answered with usable data (Bill, 2026-12-17): that is a
+     lookup failure, not "no store near you" — say so honestly instead
+     of storeGeoNone. A server that answered with an empty result set
+     still counts as answered, and keeps the storeGeoNone path. */
+  if (!answered) { note.textContent = t("storeGeoFailed"); return; }
   const byChain = new Map();
   for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
   const matches = [...byChain.values()]
