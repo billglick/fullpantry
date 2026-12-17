@@ -907,6 +907,14 @@ gateAsync("help-page", async () => {
      switch that hid its lines on non-home views — that switch must be
      gone from both the JS and the CSS, leaving every view's render
      path ending at the same full footer with both links. */
+  /* Footer order (Bill, 2026-12-16): simple disclaimer first, then
+     the About/Help links, then the details — app version line above
+     the data line (the state's list version/date plus the dataset
+     updated date). */
+  const footOrder = ['id="foot-disclaimer"', 'id="foot-about"', 'id="foot-ver"', 'id="foot-data"']
+    .map((s) => html.indexOf(s));
+  assert(footOrder.every((i) => i > -1) && footOrder.every((v, i) => i === 0 || v > footOrder[i - 1]),
+    "footer lines are not in Bill's order: disclaimer, About/Help links, version, data details");
   assert(!appJs.includes("setFooter"), "app.js still switches the footer per view (setFooter)");
   assert(!appJs.includes('toggle("minimal"'), "app.js still toggles a minimal footer class");
   const css = readFileSync("styles.css", "utf8");
