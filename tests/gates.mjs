@@ -279,13 +279,16 @@ gate("state-boxes-coverage", () => {
 
 /* Location permission denied (Bill, 2026-12-16): a denial is not
    "no stores found" and must not fail silently — both location flows
-   route GeolocationPositionError code 1 (PERMISSION_DENIED) to
-   plain-language guidance, EN + ES. On iOS a home-screen web app has
-   no entry of its own in Location Services (Bill confirmed none
-   appears); Safari's per-website location setting for coveredcart.com
-   is the narrow control to point at — never a nonexistent Covered
-   Cart switch, and never the allow-every-website default.
-   Automatic (non-manual) state detection stays silent on denial. */
+   route GeolocationPositionError code 1 (PERMISSION_DENIED) to a
+   plain-language message, EN + ES. Wording history, all Bill-tested
+   on his iPhone the same day: v0.1.91 pointed at a Covered Cart entry
+   in iOS Location Services, which does not exist; v0.1.92 pointed at
+   Safari's per-website location setting, which also did not make
+   location work in the home-screen app. The settled wording states
+   plainly that location may not work when the app runs from the Home
+   Screen, and offers the browser or the pick lists instead — no
+   Settings walk-through at all. Automatic (non-manual) state
+   detection stays silent on denial. */
 gate("geo-denied-messages", () => {
   const strStart = appJs.indexOf("const STR = {");
   const strEnd = appJs.indexOf("\n};", strStart);
@@ -293,16 +296,17 @@ gate("geo-denied-messages", () => {
   const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
   for (const key of ["geoDenied", "storeGeoDenied"]) {
     assert(STR.en[key] && STR.es[key], `${key} missing in EN or ES`);
-    assert(STR.en[key].includes("coveredcart.com") && STR.en[key].includes("Safari") &&
-      STR.en[key].includes("Website Settings") && STR.en[key].includes("Allow"),
-      `${key} EN does not walk the user through Safari's per-website setting`);
-    assert(!STR.en[key].includes("Location Services, then Covered Cart"),
-      `${key} EN points at a Covered Cart entry in Location Services, which iOS does not create`);
-    assert(STR.es[key].includes("coveredcart.com") && STR.es[key].includes("Safari") &&
-      STR.es[key].includes("Ajustes del sitio web") && STR.es[key].includes("Permitir"),
-      `${key} ES does not walk the user through Safari's per-website setting`);
-    assert(!STR.es[key].includes("Localización, luego Covered Cart"),
-      `${key} ES points at a Covered Cart entry in Location Services, which iOS does not create`);
+    assert(STR.en[key].includes("Home Screen") && STR.en[key].includes("may not work") &&
+      STR.en[key].includes("coveredcart.com"),
+      `${key} EN does not state the home-screen location limit`);
+    assert(!STR.en[key].includes("Location Services, then Covered Cart") &&
+      !STR.en[key].includes("Website Settings"),
+      `${key} EN still carries a Settings walk-through that did not work`);
+    assert(STR.es[key].includes("pantalla de inicio") && STR.es[key].includes("coveredcart.com"),
+      `${key} ES does not state the home-screen location limit`);
+    assert(!STR.es[key].includes("Localización, luego Covered Cart") &&
+      !STR.es[key].includes("Ajustes del sitio web"),
+      `${key} ES still carries a Settings walk-through that did not work`);
   }
   const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
   const sugEnd = appJs.indexOf("function renderState(", sugStart);
@@ -316,7 +320,7 @@ gate("geo-denied-messages", () => {
   const detBody = appJs.slice(detStart, detEnd);
   assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")'),
     "state detection does not show geoDenied on a manual permission denial");
-  return "a denied location permission gets plain per-website guidance (EN + ES) in both flows, never a nonexistent iOS Covered Cart switch; other failures keep the existing messages; automatic detection stays silent";
+  return "a denied location permission gets a plain message (EN + ES) in both flows stating location may not work in a home-screen app, with the browser and the pick lists as the way forward; other failures keep the existing messages; automatic detection stays silent";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
