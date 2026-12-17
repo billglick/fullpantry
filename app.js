@@ -125,7 +125,6 @@ const STR = {
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
     dataTier1: "{state} barcode list ({date})",
     dataTier2: "{state} food list ({date})",
-    dataUpdatedLine: "Updated {date}",
     offlineSaved: "{state} data is saved for offline use.",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
@@ -460,7 +459,6 @@ const STR = {
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
     dataTier1: "Lista de códigos de barras de {state} ({date})",
     dataTier2: "Lista de alimentos de {state} ({date})",
-    dataUpdatedLine: "Actualizado: {date}",
     offlineSaved: "Datos de {state}: guardados para usar sin conexión.",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
@@ -699,7 +697,7 @@ let STATES = {
 const DATA_BASE = "https://coveredcart.com/data/";
 const DATA_SCHEMA_KNOWN = 1;
 let dataSource = "local";   // "remote" once the manifest is accepted
-let dataTag = null;         // manifest tag of the dataset in use (footer line)
+let dataTag = null;         // manifest tag of the dataset in use (cache keys)
 let dataManifestPacks = null; // accepted manifest's pack list (name → {rows, bytes}); warm-up validates names against it
 let dataManifestLabel = null; // optional human-readable label from a future data manifest (v0.1.77, G16)
 
@@ -1101,7 +1099,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.96";
+const APP_VERSION = "v0.1.97";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1120,22 +1118,16 @@ function renderStageBanner() {
   b.dataset.stage = STAGE;
   b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev");
 }
-const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-/* Human-readable label for a data tag (v0.1.77, G16). Prefers a manifest
-   "label" field when the data repo provides one; otherwise derives the
-   date from the tag's import date (tags are import-YYYY-MM-DD-name).
-   Manual month names — no Intl dependence in old webviews. */
-function dataLabelFor(tag) {
-  if (dataManifestLabel) return dataManifestLabel;
-  const m = String(tag).match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return String(tag); /* unexpected tag shape — stay honest */
-  const d = new Date(+m[1], +m[2] - 1, +m[3]);
-  if (isNaN(d.getTime())) return String(tag);
-  return lang === "es"
-    ? d.getDate() + " de " + MONTHS_ES[d.getMonth()] + " de " + d.getFullYear()
-    : MONTHS_EN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+/* The footer is fixed tight to the bottom of the screen (Bill,
+   2026-12-16), so it leaves the flow — reserve exactly its height at
+   the end of the page, or it would cover the last content. Its
+   height varies with language, state and width, so measure the real
+   element after its text is set, and again on resize/rotation. */
+function syncFootSpace() {
+  const foot = document.getElementById("foot");
+  if (foot) document.body.style.paddingBottom = foot.offsetHeight + "px";
 }
+window.addEventListener("resize", syncFootSpace);
 
 function setChrome() {
   document.documentElement.lang = lang;
@@ -1151,20 +1143,18 @@ function setChrome() {
     ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
         { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
     : "";
-  /* v0.1.77 (G16): end users get a human-readable date, not the raw
-     import tag ("import-2026-12-14-apl-cleanup"). A future manifest may
-     carry a label; until then, derive the date from the tag. */
-  const tagLine = dataTag ? t("dataUpdatedLine", { date: dataLabelFor(dataTag) }) : "";
   /* Footer details are one concise line (Bill, 2026-12-16): app
-     version (plus stage tag on dev/test), the selected state's list
-     version/date, and the dataset updated date. */
+     version (plus stage tag on dev/test), then the selected state's
+     list version/date. The dataset updated date used to ride along;
+     Bill had it removed the same day as clutter. */
   const verLine = APP_VERSION +
     (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
   document.getElementById("foot-data").textContent =
-    [verLine, dataLine, tagLine].filter(Boolean).join(" · ");
+    [verLine, dataLine].filter(Boolean).join(" · ");
   const pillLabel = document.getElementById("list-shortcut-label");
   if (pillLabel) pillLabel.textContent = t("myListShort");
   updateListBadge();
+  syncFootSpace();
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });

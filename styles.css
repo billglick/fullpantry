@@ -286,18 +286,21 @@ ul.no li::before { content: "🚫"; }
 /* footer */
 /* One shared footer on EVERY view (Bill, 2026-12-16): disclaimer,
    About/Help buttons, and the one-line details, the same everywhere.
-   It floats at the bottom of the screen like the header floats at
-   the top (Bill, 2026-12-16): sticky positioning with the header's
-   own treatment — cream background, 3px green rule — so it stays
-   visible while a view scrolls and docks at the page end without
-   covering content permanently; its bottom padding includes the
-   safe-area inset (see the .foot rule below). */
+   It sits literally tight to the bottom of the screen (Bill,
+   2026-12-16, superseding the same-day sticky version, which left a
+   gap under short views and carried a deep bottom padding): fixed
+   positioning with the header's treatment — cream background, 3px
+   green rule — and only the safe-area inset below its last line.
+   app.js measures the footer's real height and reserves exactly
+   that much space at the page end (syncFootSpace), so the fixed bar
+   never covers content. */
 .foot {
-  position: sticky; bottom: 0; z-index: 10;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
   background: var(--cream); border-top: 3px solid var(--green);
-  padding-top: 8px; padding-bottom: 28px; font-size: 0.9rem; color: var(--sub-ink);
+  padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  font-size: 0.9rem; color: var(--sub-ink);
 }
-.foot p { margin: 6px 0; }
+.foot p { margin: 4px 0; }
 /* About/Help as small pills in the header My List pill's family,
    centered (Bill, 2026-12-16): same 2px green outline and radius,
    a step smaller than the header's 48px. */
@@ -618,4 +621,5 @@ input.photo-input { font: inherit; font-size: 1.05rem; color: var(--ink); paddin
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.foot { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+/* (The footer's bottom padding lives in the .foot rule itself —
+   just the safe-area inset past its last line, Bill 2026-12-16.) */
