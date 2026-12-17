@@ -921,10 +921,19 @@ gateAsync("help-page", async () => {
     STR.en.dataTier1 === "{state} barcode list ({date})" && STR.en.dataTier2 === "{state} food list ({date})" &&
     STR.en.dataUpdatedLine === "Updated {date}",
     "footer strings are not the concise forms");
+  /* Footer presentation (Bill, 2026-12-16): About/Help are pill
+     buttons in the header My List pill's family (foot-btn class on
+     both links), and the footer floats sticky at the bottom of the
+     screen like the header floats at the top. (The sticky CSS
+     assertion sits below, after styles.css is read.) */
+  assert(html.includes('class="foot-btn" href="#/about"') && html.includes('class="foot-btn" href="#/help"'),
+    "footer About/Help links are not foot-btn buttons");
   assert(!appJs.includes("setFooter"), "app.js still switches the footer per view (setFooter)");
   assert(!appJs.includes('toggle("minimal"'), "app.js still toggles a minimal footer class");
   const css = readFileSync("styles.css", "utf8");
   assert(!css.includes(".foot.minimal"), "styles.css still hides footer parts on non-home views (.foot.minimal)");
+  assert(css.includes(".foot-btn") && /\.foot\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0/.test(css),
+    "footer is not sticky at the bottom, or the foot-btn style is missing");
   /* Link labels (Bill, 2026-12-16): the About LINK label is just
      "About" / "Acerca de". The About page's own heading keeps the
      long title — a separate string (aboutTitle), deliberately
