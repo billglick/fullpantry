@@ -1103,10 +1103,12 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.99";
+const APP_VERSION = "v0.1.100";
 /* Stage banner: on dev/test a fixed banner across the very top names the
-   stage, and the footer version line carries the stage tag. Production
-   (STAGE "") renders neither. Text follows the app's language. */
+   stage and carries the app version (Bill, 2026-12-17 — so the build on
+   screen is identifiable at a glance). Production (STAGE "") renders no
+   banner. Text follows the app's language; the version is APP_VERSION,
+   the app's one version source — never a second copy. */
 function renderStageBanner() {
   let b = document.getElementById("stage-banner");
   if (!STAGE) { if (b) b.remove(); return; }
@@ -1120,7 +1122,7 @@ function renderStageBanner() {
     if (host) host.prepend(b); else document.body.prepend(b);
   }
   b.dataset.stage = STAGE;
-  b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev");
+  b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev") + " — " + APP_VERSION;
 }
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
