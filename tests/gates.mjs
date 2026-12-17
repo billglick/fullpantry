@@ -877,6 +877,7 @@ gateAsync("help-page", async () => {
   let stateCode = "IL";
   const STATES = { IL: { tier: 1, name: "Illinois" } };
   const APP_VERSION = version;
+  const dataTag = "import-2026-12-16-test";
   let standalone = true;
   const isStandalone = () => standalone;
   const navigator = {
@@ -1065,6 +1066,7 @@ gateAsync("help-page", async () => {
   }
   for (const frag of [APP_VERSION, "Illinois", "English", "iPhone · Safari", "390 × 844",
       STR.en.reportDetailsHead, STR.en.reportYes, STR.en.reportOnline,
+      STR.en.reportDetailData + ": import-2026-12-16-test",
       STR.en.reportDetailUa + ": " + navigator.userAgent]) {
     assert(body.includes(frag), `EN draft details block is missing "${frag}"`);
   }
@@ -1191,10 +1193,15 @@ gateAsync("save-placement", async () => {
     if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
     return s;
   };
+  const APP_VERSION = "v0.0.0-test";
+  const STAGE = "";
+  let dataTag = "import-2026-12-16-test";
+  let dataManifestLabel = null;
+  const monthsSrc = appJs.slice(appJs.indexOf("const MONTHS_EN"), appJs.indexOf("function dataLabelFor"));
   const names = ["esc", "isStandalone", "isIOSDevice", "isAndroidDevice", "saveCardShouldShow",
     "saveStepsHtml", "saveCardHtml", "saveSectionHtml", "wireSaveSection", "promptInstall",
-    "verdictBadge", "renderAbout", "renderHelp"];
-  const F = eval(names.map(extractFn).join("\n") +
+    "verdictBadge", "aboutVersionsLine", "dataLabelFor", "renderAbout", "renderHelp"];
+  const F = eval(monthsSrc + "\n" + names.map(extractFn).join("\n") +
     "\n;({ saveCardShouldShow, saveCardHtml, renderAbout, renderHelp });");
   const reset = () => {
     prefs = { installed: false, saveDismissed: false };
@@ -1228,6 +1235,10 @@ gateAsync("save-placement", async () => {
          pair.about.indexOf(STR.en.saveTitle) < pair.about.indexOf(STR.en.aboutHelpQ),
     "About: save section is not between the privacy card and the Help cross-link");
   assert(pair.about.includes('href="#/help"'), "About lost its Help cross-link");
+  /* Versions live on About (Bill, 2026-12-16): the rendered page
+     carries the app version and the dataset updated date. */
+  assert(pair.about.includes("Covered Cart v0.0.0-test") && pair.about.includes("Food data updated: December 16, 2026"),
+    "About does not carry the versions line (app version + dataset updated date)");
   assert(pair.help.indexOf(STR.en.saveTitle) < pair.help.indexOf(STR.en.helpReportTitle),
     "Help: save section does not precede the report section");
   const lastH2 = pair.help.slice(pair.help.lastIndexOf("<h2>"));
