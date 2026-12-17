@@ -877,6 +877,7 @@ gateAsync("help-page", async () => {
   let stateCode = "IL";
   const STATES = { IL: { tier: 1, name: "Illinois" } };
   const APP_VERSION = version;
+  const dataTag = "import-2026-12-16-test";
   let standalone = true;
   const isStandalone = () => standalone;
   const navigator = {
@@ -907,21 +908,23 @@ gateAsync("help-page", async () => {
      switch that hid its lines on non-home views — that switch must be
      gone from both the JS and the CSS, leaving every view's render
      path ending at the same full footer with both links. */
-  /* Footer shape (Bill, 2026-12-16): three concise parts in order —
-     the simple disclaimer, the About/Help links, and ONE details
-     line carrying the app version and the selected state's list
-     version/date (the dataset updated date was removed at Bill's
-     ask the same day). No separate version paragraph, no
-     explanatory sentences in the data strings. */
-  const footOrder = ['id="foot-disclaimer"', 'id="foot-about"', 'id="foot-data"']
+  /* Footer shape (Bill, 2026-12-16): ONE tight row of columns — the
+     simple disclaimer on the left, the About/Help pill buttons on
+     the right, nothing else. Versions live on the About page
+     (aboutVersionsLine) and in the report email, never in the
+     footer: no foot-data element, no version writing in setChrome. */
+  const footOrder = ['id="foot-disclaimer"', 'id="foot-about"']
     .map((s) => html.indexOf(s));
-  assert(footOrder.every((i) => i > -1) && footOrder.every((v, i) => i === 0 || v > footOrder[i - 1]),
-    "footer lines are not in Bill's order: disclaimer, About/Help links, details");
-  assert(!html.includes('id="foot-ver"'), "index.html still has the separate footer version paragraph");
+  assert(footOrder.every((i) => i > -1) && footOrder[1] > footOrder[0],
+    "footer row is not disclaimer-then-buttons");
+  assert(html.includes('class="foot-row"') && !html.includes('id="foot-data"') && !html.includes('id="foot-ver"'),
+    "footer still carries a details/version element");
+  assert(!appJs.includes('getElementById("foot-data")') && appJs.includes("function aboutVersionsLine()") &&
+    appJs.includes('t("reportDetailData")'),
+    "versions are not living on the About page and in the report email");
   assert(STR.en.disclaimer === "Covered Cart is a free helper, not part of WIC. The store register is the final word." &&
-    STR.en.dataTier1 === "{state} barcode list ({date})" && STR.en.dataTier2 === "{state} food list ({date})" &&
-    !("dataUpdatedLine" in STR.en) && !("dataUpdatedLine" in STR.es) && !appJs.includes("dataLabelFor"),
-    "footer strings are not the concise forms, or the removed Updated line survives");
+    STR.en.dataTier1 === "{state} barcode list ({date})" && STR.en.dataTier2 === "{state} food list ({date})",
+    "footer strings are not the concise forms");
   /* Footer presentation (Bill, 2026-12-16): About/Help are pill
      buttons in the header My List pill's family (foot-btn class on
      both links), and the footer floats sticky at the bottom of the
@@ -985,7 +988,7 @@ gateAsync("help-page", async () => {
     "helpAnswersTitle", "helpYesMeans", "helpCheckMeans", "helpNoMeans", "helpFaqTitle",
     "helpWicTitle", "helpWic", "helpReportTitle", "reportIntro", "reportTransparency", "reportBtn",
     "reportOrWrite", "reportWarn", "reportSubject", "reportPrompt1", "reportPrompt2", "reportPrompt3",
-    "reportPrompt4", "reportDetailsHead", "reportDetailVersion", "reportDetailState", "reportDetailLang",
+    "reportPrompt4", "reportDetailsHead", "reportDetailVersion", "reportDetailData", "reportDetailState", "reportDetailLang",
     "reportDetailDevice", "reportDetailScreen", "reportDetailInstalled", "reportDetailOnline",
     "reportYes", "reportNo", "reportOnline", "reportOffline", "reportNoState", "reportLangEn", "reportLangEs",
     "reportDetailUa"];
@@ -1063,6 +1066,7 @@ gateAsync("help-page", async () => {
   }
   for (const frag of [APP_VERSION, "Illinois", "English", "iPhone · Safari", "390 × 844",
       STR.en.reportDetailsHead, STR.en.reportYes, STR.en.reportOnline,
+      STR.en.reportDetailData + ": import-2026-12-16-test",
       STR.en.reportDetailUa + ": " + navigator.userAgent]) {
     assert(body.includes(frag), `EN draft details block is missing "${frag}"`);
   }
@@ -1189,10 +1193,15 @@ gateAsync("save-placement", async () => {
     if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
     return s;
   };
+  const APP_VERSION = "v0.0.0-test";
+  const STAGE = "";
+  let dataTag = "import-2026-12-16-test";
+  let dataManifestLabel = null;
+  const monthsSrc = appJs.slice(appJs.indexOf("const MONTHS_EN"), appJs.indexOf("function dataLabelFor"));
   const names = ["esc", "isStandalone", "isIOSDevice", "isAndroidDevice", "saveCardShouldShow",
     "saveStepsHtml", "saveCardHtml", "saveSectionHtml", "wireSaveSection", "promptInstall",
-    "verdictBadge", "renderAbout", "renderHelp"];
-  const F = eval(names.map(extractFn).join("\n") +
+    "verdictBadge", "aboutVersionsLine", "dataLabelFor", "renderAbout", "renderHelp"];
+  const F = eval(monthsSrc + "\n" + names.map(extractFn).join("\n") +
     "\n;({ saveCardShouldShow, saveCardHtml, renderAbout, renderHelp });");
   const reset = () => {
     prefs = { installed: false, saveDismissed: false };
@@ -1226,6 +1235,10 @@ gateAsync("save-placement", async () => {
          pair.about.indexOf(STR.en.saveTitle) < pair.about.indexOf(STR.en.aboutHelpQ),
     "About: save section is not between the privacy card and the Help cross-link");
   assert(pair.about.includes('href="#/help"'), "About lost its Help cross-link");
+  /* Versions live on About (Bill, 2026-12-16): the rendered page
+     carries the app version and the dataset updated date. */
+  assert(pair.about.includes("Covered Cart v0.0.0-test") && pair.about.includes("Food data updated: December 16, 2026"),
+    "About does not carry the versions line (app version + dataset updated date)");
   assert(pair.help.indexOf(STR.en.saveTitle) < pair.help.indexOf(STR.en.helpReportTitle),
     "Help: save section does not precede the report section");
   const lastH2 = pair.help.slice(pair.help.lastIndexOf("<h2>"));

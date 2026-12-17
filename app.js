@@ -106,6 +106,7 @@ const STR = {
     reportPrompt4: "Anything else?",
     reportDetailsHead: "Details about my phone and the app:",
     reportDetailVersion: "App version",
+    reportDetailData: "Data version",
     reportDetailState: "State",
     reportDetailLang: "Language",
     reportDetailDevice: "Phone and browser",
@@ -123,6 +124,7 @@ const STR = {
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
+    dataUpdatedLine: "Food data updated: {date}",
     dataTier1: "{state} barcode list ({date})",
     dataTier2: "{state} food list ({date})",
     offlineSaved: "{state} data is saved for offline use.",
@@ -440,6 +442,7 @@ const STR = {
     reportPrompt4: "¿Algo más?",
     reportDetailsHead: "Detalles de mi teléfono y de la aplicación:",
     reportDetailVersion: "Versión de la aplicación",
+    reportDetailData: "Versión de los datos",
     reportDetailState: "Estado",
     reportDetailLang: "Idioma",
     reportDetailDevice: "Teléfono y navegador",
@@ -457,6 +460,7 @@ const STR = {
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
+    dataUpdatedLine: "Datos de alimentos actualizados: {date}",
     dataTier1: "Lista de códigos de barras de {state} ({date})",
     dataTier2: "Lista de alimentos de {state} ({date})",
     offlineSaved: "Datos de {state}: guardados para usar sin conexión.",
@@ -1099,7 +1103,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.97";
+const APP_VERSION = "v0.1.98";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1118,6 +1122,25 @@ function renderStageBanner() {
   b.dataset.stage = STAGE;
   b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev");
 }
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/* Human-readable label for a data tag. Prefers a manifest "label"
+   field when the data repo provides one; otherwise derives the date
+   from the tag's import date (tags are import-YYYY-MM-DD-name).
+   Manual month names — no Intl dependence in old webviews. Used by
+   the About page's versions line (the footer dropped it, Bill
+   2026-12-16). */
+function dataLabelFor(tag) {
+  if (dataManifestLabel) return dataManifestLabel;
+  const m = String(tag).match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(tag); /* unexpected tag shape — stay honest */
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (isNaN(d.getTime())) return String(tag);
+  return lang === "es"
+    ? d.getDate() + " de " + MONTHS_ES[d.getMonth()] + " de " + d.getFullYear()
+    : MONTHS_EN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+
 /* The footer is fixed tight to the bottom of the screen (Bill,
    2026-12-16), so it leaves the flow — reserve exactly its height at
    the end of the page, or it would cover the last content. Its
@@ -1139,18 +1162,6 @@ function setChrome() {
   if (aboutLink) aboutLink.textContent = t("aboutLink");
   const helpLink = document.getElementById("foot-help");
   if (helpLink) helpLink.textContent = t("helpLink");
-  const dataLine = stateCode && STATES[stateCode]
-    ? t(STATES[stateCode].tier === 1 ? "dataTier1" : "dataTier2",
-        { state: STATES[stateCode].name, date: STATES[stateCode].sourceDate })
-    : "";
-  /* Footer details are one concise line (Bill, 2026-12-16): app
-     version (plus stage tag on dev/test), then the selected state's
-     list version/date. The dataset updated date used to ride along;
-     Bill had it removed the same day as clutter. */
-  const verLine = APP_VERSION +
-    (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
-  document.getElementById("foot-data").textContent =
-    [verLine, dataLine].filter(Boolean).join(" · ");
   const pillLabel = document.getElementById("list-shortcut-label");
   if (pillLabel) pillLabel.textContent = t("myListShort");
   updateListBadge();
@@ -3918,6 +3929,18 @@ function wireSaveSection() {
    register-final-word statements, data provenance, the analytics
    disclosure, and the on-device privacy promises. Works with or without
    a state selected (route() exempts it from the state check). */
+/* Versions live on the About page, not in the footer (Bill,
+   2026-12-16): app version (plus stage tag on dev/test) and the
+   dataset updated date. The state's own list version/date rides in
+   the About data card above (aboutData + the dataTier line). The
+   problem-report email carries both as well (buildReportMailto). */
+function aboutVersionsLine() {
+  const ver = "Covered Cart " + APP_VERSION +
+    (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
+  const upd = dataTag ? t("dataUpdatedLine", { date: dataLabelFor(dataTag) }) : "";
+  return [ver, upd].filter(Boolean).join(" · ");
+}
+
 function renderAbout() {
   const st = stateCode && STATES[stateCode] ? STATES[stateCode] : null;
   const dataLine = st
@@ -3932,6 +3955,7 @@ function renderAbout() {
     <div class="card"><p style="margin:0">${esc(t("aboutPrivacy"))}</p></div>
     ${saveSectionHtml()}
     <div class="card"><p style="margin:0">${esc(t("aboutHelpQ"))} <a href="#/help">${esc(t("aboutHelpLink"))}</a></p></div>
+    <p class="small muted" style="text-align:center">${esc(aboutVersionsLine())}</p>
     <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
   wireSaveSection();
   focusTitle();
@@ -4058,6 +4082,7 @@ function buildReportMailto(androidVersion) {
     t("reportPrompt4"), "", "",
     "— " + t("reportDetailsHead"),
     t("reportDetailVersion") + ": " + APP_VERSION,
+    t("reportDetailData") + ": " + (dataTag || "—"),
     t("reportDetailState") + ": " + st,
     t("reportDetailLang") + ": " + t(lang === "en" ? "reportLangEn" : "reportLangEs"),
     t("reportDetailDevice") + ": " + reportDeviceLine(androidVersion),
