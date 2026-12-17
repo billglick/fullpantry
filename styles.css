@@ -284,16 +284,16 @@ ul.no li::before { content: "🚫"; }
   padding: 8px 12px; margin: 8px 0; min-height: 44px; cursor: pointer; white-space: nowrap; }
 
 /* footer */
-/* One shared footer on EVERY view (Bill, 2026-12-16): disclaimer,
-   About/Help buttons, and the one-line details, the same everywhere.
-   It sits literally tight to the bottom of the screen (Bill,
-   2026-12-16, superseding the same-day sticky version, which left a
-   gap under short views and carried a deep bottom padding): fixed
-   positioning with the header's treatment — cream background, 3px
-   green rule — and only the safe-area inset below its last line.
-   app.js measures the footer's real height and reserves exactly
-   that much space at the page end (syncFootSpace), so the fixed bar
-   never covers content. */
+/* One shared footer on EVERY view (Bill, 2026-12-16), tightened the
+   same day into a single row of columns: the short disclaimer on the
+   left, the About/Help pill buttons on the right. Versions moved off
+   the footer entirely — they live on the About page and in the
+   problem-report email. The bar sits literally tight to the bottom
+   of the screen: fixed positioning with the header's treatment —
+   cream background, 3px green rule — and only the safe-area inset
+   below the row. app.js measures the footer's real height and
+   reserves exactly that much space at the page end (syncFootSpace),
+   so the fixed bar never covers content. */
 .foot {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
   background: var(--cream); border-top: 3px solid var(--green);
@@ -304,7 +304,9 @@ ul.no li::before { content: "🚫"; }
 /* About/Help as small pills in the header My List pill's family,
    centered (Bill, 2026-12-16): same 2px green outline and radius,
    a step smaller than the header's 48px. */
-.foot-about-line { display: flex; justify-content: center; gap: 10px; }
+.foot-row { display: flex; align-items: center; gap: 12px; }
+#foot-disclaimer { flex: 1 1 auto; margin: 0; font-size: 0.85rem; line-height: 1.35; }
+.foot-about-line { display: flex; gap: 8px; margin: 0; flex: none; }
 .foot-btn {
   display: inline-flex; align-items: center; justify-content: center;
   height: 40px; padding: 0 16px; white-space: nowrap;

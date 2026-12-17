@@ -907,21 +907,23 @@ gateAsync("help-page", async () => {
      switch that hid its lines on non-home views — that switch must be
      gone from both the JS and the CSS, leaving every view's render
      path ending at the same full footer with both links. */
-  /* Footer shape (Bill, 2026-12-16): three concise parts in order —
-     the simple disclaimer, the About/Help links, and ONE details
-     line carrying the app version and the selected state's list
-     version/date (the dataset updated date was removed at Bill's
-     ask the same day). No separate version paragraph, no
-     explanatory sentences in the data strings. */
-  const footOrder = ['id="foot-disclaimer"', 'id="foot-about"', 'id="foot-data"']
+  /* Footer shape (Bill, 2026-12-16): ONE tight row of columns — the
+     simple disclaimer on the left, the About/Help pill buttons on
+     the right, nothing else. Versions live on the About page
+     (aboutVersionsLine) and in the report email, never in the
+     footer: no foot-data element, no version writing in setChrome. */
+  const footOrder = ['id="foot-disclaimer"', 'id="foot-about"']
     .map((s) => html.indexOf(s));
-  assert(footOrder.every((i) => i > -1) && footOrder.every((v, i) => i === 0 || v > footOrder[i - 1]),
-    "footer lines are not in Bill's order: disclaimer, About/Help links, details");
-  assert(!html.includes('id="foot-ver"'), "index.html still has the separate footer version paragraph");
+  assert(footOrder.every((i) => i > -1) && footOrder[1] > footOrder[0],
+    "footer row is not disclaimer-then-buttons");
+  assert(html.includes('class="foot-row"') && !html.includes('id="foot-data"') && !html.includes('id="foot-ver"'),
+    "footer still carries a details/version element");
+  assert(!appJs.includes('getElementById("foot-data")') && appJs.includes("function aboutVersionsLine()") &&
+    appJs.includes('t("reportDetailData")'),
+    "versions are not living on the About page and in the report email");
   assert(STR.en.disclaimer === "Covered Cart is a free helper, not part of WIC. The store register is the final word." &&
-    STR.en.dataTier1 === "{state} barcode list ({date})" && STR.en.dataTier2 === "{state} food list ({date})" &&
-    !("dataUpdatedLine" in STR.en) && !("dataUpdatedLine" in STR.es) && !appJs.includes("dataLabelFor"),
-    "footer strings are not the concise forms, or the removed Updated line survives");
+    STR.en.dataTier1 === "{state} barcode list ({date})" && STR.en.dataTier2 === "{state} food list ({date})",
+    "footer strings are not the concise forms");
   /* Footer presentation (Bill, 2026-12-16): About/Help are pill
      buttons in the header My List pill's family (foot-btn class on
      both links), and the footer floats sticky at the bottom of the
@@ -985,7 +987,7 @@ gateAsync("help-page", async () => {
     "helpAnswersTitle", "helpYesMeans", "helpCheckMeans", "helpNoMeans", "helpFaqTitle",
     "helpWicTitle", "helpWic", "helpReportTitle", "reportIntro", "reportTransparency", "reportBtn",
     "reportOrWrite", "reportWarn", "reportSubject", "reportPrompt1", "reportPrompt2", "reportPrompt3",
-    "reportPrompt4", "reportDetailsHead", "reportDetailVersion", "reportDetailState", "reportDetailLang",
+    "reportPrompt4", "reportDetailsHead", "reportDetailVersion", "reportDetailData", "reportDetailState", "reportDetailLang",
     "reportDetailDevice", "reportDetailScreen", "reportDetailInstalled", "reportDetailOnline",
     "reportYes", "reportNo", "reportOnline", "reportOffline", "reportNoState", "reportLangEn", "reportLangEs",
     "reportDetailUa"];
