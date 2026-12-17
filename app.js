@@ -26,7 +26,7 @@ const STR = {
     pickState: "Pick your state",
     findingState: "Finding your state…",
     geoUnavailable: "We couldn't use your location. Pick your state below.",
-    geoDenied: "We can't use your location. Location may not work when Covered Cart runs as an app from your Home Screen. You can open coveredcart.com in your browser to use location, or just pick your state below.",
+    geoDenied: "Location is not available. Please pick your state below.",
     useLocation: "Use my location",
     stateLabel: "State",
     tierShort1: "barcode list",
@@ -52,7 +52,7 @@ const STR = {
     storeWicNote: "Most stores in these chains take WIC, but not all. Check that your store does.",
     storeGeoWorking: "Finding stores near you…",
     storeGeoNone: "We couldn't find a store near you. Pick from the list below.",
-    storeGeoDenied: "We can't use your location. Location may not work when Covered Cart runs as an app from your Home Screen. You can open coveredcart.com in your browser to use location, or pick your store from the list below.",
+    storeGeoDenied: "Location is not available. Please pick your store from the list below.",
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
     storeGeoDisclosure: "To look for nearby stores, we send your location to OpenStreetMap's community servers. We don't keep it.",
@@ -361,7 +361,7 @@ const STR = {
     pickState: "Elija su estado",
     findingState: "Buscando su estado…",
     geoUnavailable: "No pudimos usar su ubicación. Elija su estado abajo.",
-    geoDenied: "No podemos usar su ubicación. Es posible que la ubicación no funcione cuando Covered Cart se abre como una app desde su pantalla de inicio. Puede abrir coveredcart.com en su navegador para usar la ubicación, o simplemente elija su estado abajo.",
+    geoDenied: "La ubicación no está disponible. Elija su estado abajo.",
     useLocation: "Usar mi ubicación",
     stateLabel: "Estado",
     tierShort1: "lista de códigos de barras",
@@ -387,7 +387,7 @@ const STR = {
     storeWicNote: "La mayoría de las tiendas de estas cadenas aceptan WIC, pero no todas — confirme que la suya sí.",
     storeGeoWorking: "Buscando tiendas cerca de usted…",
     storeGeoNone: "No pudimos encontrar una tienda cerca de usted. Elija de la lista de abajo.",
-    storeGeoDenied: "No podemos usar su ubicación. Es posible que la ubicación no funcione cuando Covered Cart se abre como una app desde su pantalla de inicio. Puede abrir coveredcart.com en su navegador para usar la ubicación, o elija su tienda de la lista de abajo.",
+    storeGeoDenied: "La ubicación no está disponible. Elija su tienda de la lista de abajo.",
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
     storeGeoDisclosure: "Para buscar tiendas cercanas, enviamos su ubicación a los servidores comunitarios de OpenStreetMap. No la guardamos.",
@@ -1101,7 +1101,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.93";
+const APP_VERSION = "v0.1.94";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1332,6 +1332,39 @@ function renderHome() {
   focusTitle();
 }
 
+/* ------------------------------------------------- location availability */
+/* When the browser can tell us up front that location is denied — or
+   the device has no geolocation at all — the "Use my location" buttons
+   are never shown, instead of inviting a tap that can only fail
+   (Bill, 2026-12-16). The Permissions API state can misreport on iOS,
+   so "prompt"/"granted" still show the button; a denial learned from
+   an actual request is remembered for the session (geoDeniedKnown)
+   and the buttons disappear from then on. Session-only on purpose:
+   the shopper may fix the permission later, and a fresh visit should
+   offer the button again if the browser no longer reports denied. */
+let geoDeniedKnown = false;
+function geoButtonOk() { return ("geolocation" in navigator) && !geoDeniedKnown; }
+function refreshGeoButtons() {
+  if (geoButtonOk()) return;
+  for (const id of ["geo-btn", "store-geo-btn", "store-geo-disclosure"]) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+}
+async function probeGeoPermission() {
+  if (!("geolocation" in navigator)) { geoDeniedKnown = true; return; }
+  if (!navigator.permissions || !navigator.permissions.query) return;
+  try {
+    const st = await navigator.permissions.query({ name: "geolocation" });
+    const apply = () => {
+      const denied = st.state === "denied";
+      if (denied !== geoDeniedKnown) { geoDeniedKnown = denied; refreshGeoButtons(); }
+    };
+    apply();
+    if (st.addEventListener) st.addEventListener("change", apply);
+  } catch (e) { /* Permissions API without geolocation: leave the buttons as rendered. */ }
+}
+
 /* ------------------------------------------------------------- store select */
 function renderStore() {
   const rows = [`<button type="button" class="state-row" data-store="">
@@ -1349,8 +1382,8 @@ function renderStore() {
     <h1>${esc(t("pickStore"))}</h1>
     <p class="muted">${esc(t("storeNote"))}</p>
     <p class="small muted">${esc(t("storeWicNote"))}</p>
-    <button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
-    <p class="small muted" style="margin:6px 0 0">${esc(t("storeGeoDisclosure"))}</p>
+    ${geoButtonOk() ? `<button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    <p id="store-geo-disclosure" class="small muted" style="margin:6px 0 0">${esc(t("storeGeoDisclosure"))}</p>` : ""}
     <div id="store-geo-note" class="small muted" aria-live="polite"></div>
     <div id="store-suggest"></div>
     <div class="state-list">${rows}</div>
@@ -1362,7 +1395,8 @@ function renderStore() {
       savePrefs();
       location.hash = "#/";
     }));
-  document.getElementById("store-geo-btn").addEventListener("click", suggestStoreFromLocation);
+  const sgb = document.getElementById("store-geo-btn");
+  if (sgb) sgb.addEventListener("click", suggestStoreFromLocation);
   focusTitle();
 }
 
@@ -1416,7 +1450,11 @@ async function suggestStoreFromLocation() {
   try {
     pos = await new Promise((res, rej) =>
       navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000, maximumAge: 60000 }));
-  } catch (e) { note.textContent = t(e && e.code === 1 ? "storeGeoDenied" : "storeGeoNone"); return; }
+  } catch (e) {
+    if (e && e.code === 1) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = t("storeGeoDenied"); }
+    else note.textContent = t("storeGeoNone");
+    return;
+  }
   const { latitude, longitude, accuracy } = pos.coords;
   if (accuracy && accuracy > 150) { note.textContent = t("storeGeoImprecise"); return; }
   const q = `[out:json][timeout:10];(node["shop"~"supermarket|convenience|grocery"](around:600,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery"](around:600,${latitude},${longitude}););out center tags 30;`;
@@ -1481,7 +1519,7 @@ function renderState(firstRun) {
   view.innerHTML = `
     <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
     <div id="geo-note" class="small muted" aria-live="polite"></div>
-    <button type="button" id="geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    ${geoButtonOk() ? `<button type="button" id="geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>` : ""}
     <label class="fld"><span>${esc(t("searchStates"))}</span>
       <input type="search" id="state-search" autocomplete="off" placeholder="${esc(t("searchStates"))}"></label>
     <div class="state-list">${rows}</div>
@@ -1501,9 +1539,10 @@ function renderState(firstRun) {
   });
   view.querySelectorAll(".state-row").forEach((r) =>
     r.addEventListener("click", () => pickState(r.getAttribute("data-code"), false)));
-  document.getElementById("geo-btn").addEventListener("click", () => detectState(true));
+  const gb = document.getElementById("geo-btn");
+  if (gb) gb.addEventListener("click", () => detectState(true));
   focusTitle();
-  if (firstRun) detectState(false);
+  if (firstRun && geoButtonOk()) detectState(false);
 }
 
 function pickState(code, wasDetected) {
@@ -1546,7 +1585,10 @@ function detectState(manual) {
       if (box && STATES[box.code]) pickState(box.code, true);
       else if (note) note.textContent = "";
     },
-    (err) => { if (note) note.textContent = (manual && err && err.code === 1) ? t("geoDenied") : ""; },
+    (err) => {
+      if (err && err.code === 1) { geoDeniedKnown = true; refreshGeoButtons(); }
+      if (note) note.textContent = (manual && err && err.code === 1) ? t("geoDenied") : "";
+    },
     { timeout: 8000, maximumAge: 600000 }
   );
 }
@@ -4119,6 +4161,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 setChrome();
+probeGeoPermission();
 initData().then(() => Promise.all([loadStates(), loadStores()])).then(() => {
   /* v0.1.75: a saved state code the loaded index no longer knows (a
      future import dropping a state) must not crash every route — reset

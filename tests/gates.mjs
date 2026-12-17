@@ -283,12 +283,14 @@ gate("state-boxes-coverage", () => {
    plain-language message, EN + ES. Wording history, all Bill-tested
    on his iPhone the same day: v0.1.91 pointed at a Covered Cart entry
    in iOS Location Services, which does not exist; v0.1.92 pointed at
-   Safari's per-website location setting, which also did not make
-   location work in the home-screen app. The settled wording states
-   plainly that location may not work when the app runs from the Home
-   Screen, and offers the browser or the pick lists instead — no
-   Settings walk-through at all. Automatic (non-manual) state
-   detection stays silent on denial. */
+   Safari's per-website location setting; v0.1.93 explained the
+   home-screen limit at length. Bill's settled direction: keep the
+   message minimal — location is not available, pick manually — and
+   don't show the location buttons at all when availability is known
+   up front (no geolocation, or the Permissions API reports denied).
+   A denial learned from an actual request is remembered for the
+   session and hides the buttons from then on. Automatic (non-manual)
+   state detection stays silent on denial. */
 gate("geo-denied-messages", () => {
   const strStart = appJs.indexOf("const STR = {");
   const strEnd = appJs.indexOf("\n};", strStart);
@@ -296,31 +298,45 @@ gate("geo-denied-messages", () => {
   const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
   for (const key of ["geoDenied", "storeGeoDenied"]) {
     assert(STR.en[key] && STR.es[key], `${key} missing in EN or ES`);
-    assert(STR.en[key].includes("Home Screen") && STR.en[key].includes("may not work") &&
-      STR.en[key].includes("coveredcart.com"),
-      `${key} EN does not state the home-screen location limit`);
-    assert(!STR.en[key].includes("Location Services, then Covered Cart") &&
-      !STR.en[key].includes("Website Settings"),
-      `${key} EN still carries a Settings walk-through that did not work`);
-    assert(STR.es[key].includes("pantalla de inicio") && STR.es[key].includes("coveredcart.com"),
-      `${key} ES does not state the home-screen location limit`);
-    assert(!STR.es[key].includes("Localización, luego Covered Cart") &&
-      !STR.es[key].includes("Ajustes del sitio web"),
-      `${key} ES still carries a Settings walk-through that did not work`);
+    assert(STR.en[key].startsWith("Location is not available.") &&
+      STR.en[key].includes(key === "geoDenied" ? "pick your state" : "pick your store"),
+      `${key} EN is not the minimal not-available message`);
+    assert(!STR.en[key].includes("Home Screen") && !STR.en[key].includes("Website Settings") &&
+      !STR.en[key].includes("Location Services"),
+      `${key} EN still carries an explanation or Settings walk-through`);
+    assert(STR.es[key].startsWith("La ubicación no está disponible.") &&
+      STR.es[key].includes(key === "geoDenied" ? "su estado" : "su tienda"),
+      `${key} ES is not the minimal not-available message`);
+    assert(!STR.es[key].includes("pantalla de inicio") && !STR.es[key].includes("Ajustes del sitio web") &&
+      !STR.es[key].includes("Localización, luego Covered Cart"),
+      `${key} ES still carries an explanation or Settings walk-through`);
   }
+  assert(appJs.includes('navigator.permissions.query({ name: "geolocation" })'),
+    "no up-front Permissions API probe for geolocation");
+  const rsStart = appJs.indexOf("function renderState(");
+  const rsEnd = appJs.indexOf("function pickState(", rsStart);
+  assert(rsStart > -1 && rsEnd > rsStart, "renderState not found");
+  assert(appJs.slice(rsStart, rsEnd).includes('geoButtonOk() ? `<button type="button" id="geo-btn"'),
+    "state picker does not gate the location button on geoButtonOk()");
+  const rtStart = appJs.indexOf("function renderStore(");
+  const rtEnd = appJs.indexOf("STORE_NAME_PATTERNS_BUILTIN", rtStart);
+  assert(rtStart > -1 && rtEnd > rtStart, "renderStore not found");
+  assert(appJs.slice(rtStart, rtEnd).includes('geoButtonOk() ? `<button type="button" id="store-geo-btn"'),
+    "store picker does not gate the location button on geoButtonOk()");
   const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
   const sugEnd = appJs.indexOf("function renderState(", sugStart);
   assert(sugStart > -1 && sugEnd > sugStart, "suggestStoreFromLocation not found");
   const sugBody = appJs.slice(sugStart, sugEnd);
-  assert(sugBody.includes('e.code === 1 ? "storeGeoDenied" : "storeGeoNone"'),
-    "store suggestion does not route a permission denial to storeGeoDenied");
+  assert(sugBody.includes("geoDeniedKnown = true") && sugBody.includes('t("storeGeoDenied")'),
+    "store suggestion does not record a permission denial and show storeGeoDenied");
   const detStart = appJs.indexOf("function detectState(");
   const detEnd = appJs.indexOf("function stopScan(", detStart);
   assert(detStart > -1 && detEnd > detStart, "detectState not found");
   const detBody = appJs.slice(detStart, detEnd);
-  assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")'),
-    "state detection does not show geoDenied on a manual permission denial");
-  return "a denied location permission gets a plain message (EN + ES) in both flows stating location may not work in a home-screen app, with the browser and the pick lists as the way forward; other failures keep the existing messages; automatic detection stays silent";
+  assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")') &&
+    detBody.includes("geoDeniedKnown = true"),
+    "state detection does not record a permission denial and show geoDenied on a manual denial");
+  return "the location buttons render only when availability is not known-denied (Permissions API probe + no-geolocation check); a denial from a real request is remembered for the session and hides them; the denial message is minimal — not available, pick manually (EN + ES); automatic detection stays silent";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,

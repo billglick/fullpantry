@@ -1,6 +1,6 @@
 # Covered Cart
 
-**App version:** 0.1.93
+**App version:** 0.1.94
 
 A free shopping helper for WIC families: check whether an item qualifies, and browse the foods that do — before checkout, in the aisle, even with no signal.
 
