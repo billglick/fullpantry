@@ -1103,7 +1103,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.98";
+const APP_VERSION = "v0.1.99";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1450,18 +1450,44 @@ async function suggestStoreFromLocation() {
   if (!navigator.geolocation) { note.textContent = t("storeGeoNone"); return; }
   note.textContent = t("storeGeoWorking");
   box.innerHTML = "";
-  let pos;
-  try {
-    pos = await new Promise((res, rej) =>
-      navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000, maximumAge: 60000 }));
-  } catch (e) {
-    if (e && e.code === 1) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = t("storeGeoDenied"); }
-    else note.textContent = t("storeGeoNone");
-    return;
-  }
+  /* Best-fix collection (Bill, 2026-12-17): a single coarse fix was
+     not enough in a store parking lot — watch high-accuracy fixes
+     for up to ~8 seconds, keep the most precise one, and stop early
+     once a fix is good to 50 m. Precise Location does not have to be
+     on for this to help: whatever fixes arrive are compared, and the
+     accuracy gate below is generous. */
+  let pos = null;
+  let denied = false;
+  await new Promise((done) => {
+    let watchId = null;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (watchId != null) navigator.geolocation.clearWatch(watchId);
+      done();
+    };
+    const timer = setTimeout(finish, 8000);
+    try {
+      watchId = navigator.geolocation.watchPosition(
+        (p) => {
+          if (!pos || (p.coords.accuracy || Infinity) < (pos.coords.accuracy || Infinity)) pos = p;
+          if (p.coords.accuracy && p.coords.accuracy <= 50) finish();
+        },
+        (e) => {
+          if (e && e.code === 1 && !pos) { denied = true; finish(); }
+          /* Other errors are transient during a watch — a later fix
+             may still arrive before the collection window closes. */
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+    } catch (e) { finish(); }
+  });
+  if (denied) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = t("storeGeoDenied"); return; }
+  if (!pos) { note.textContent = t("storeGeoNone"); return; }
   const { latitude, longitude, accuracy } = pos.coords;
-  if (accuracy && accuracy > 150) { note.textContent = t("storeGeoImprecise"); return; }
-  const q = `[out:json][timeout:10];(node["shop"~"supermarket|convenience|grocery"](around:600,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery"](around:600,${latitude},${longitude}););out center tags 30;`;
+  if (accuracy && accuracy > 1000) { note.textContent = t("storeGeoImprecise"); return; }
+  const q = `[out:json][timeout:15];(node["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude}););out center tags 30;`;
   let found = [];
   for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
     try {
