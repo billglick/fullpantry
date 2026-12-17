@@ -1105,7 +1105,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.101";
+const APP_VERSION = "v0.1.102";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1492,38 +1492,53 @@ async function suggestStoreFromLocation() {
   const { latitude, longitude, accuracy } = pos.coords;
   if (accuracy && accuracy > 1000) { note.textContent = t("storeGeoImprecise"); return; }
   const q = `[out:json][timeout:15];(node["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude}););out center tags 30;`;
-  let found = [];
-  let answered = false;
-  for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.nchc.org.tw/api/interpreter"]) {
+  /* Parallel race (Bill, 2026-12-17): all three Overpass servers are
+     asked at once and the first valid answer wins — from a phone, any
+     one server can hang or be rate-limited while another answers
+     right away. The losers are aborted as soon as a winner lands.
+     Each request keeps its own 20-second timeout. */
+  const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.nchc.org.tw/api/interpreter"];
+  const controllers = endpoints.map(() => new AbortController());
+  const attempt = async (url, ctl) => {
+    const timer = setTimeout(() => ctl.abort(), 20000);
     try {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 20000);
       const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: "data=" + encodeURIComponent(q),
         signal: ctl.signal,
       });
+      if (!r.ok) throw new Error("store lookup HTTP " + r.status);
+      return await r.json();
+    } finally {
       clearTimeout(timer);
-      if (!r.ok) continue;
-      const d = await r.json();
-      answered = true;
-      found = (d.elements || []).map((el) => {
-        const lat = el.lat || (el.center && el.center.lat);
-        const lon = el.lon || (el.center && el.center.lon);
-        if (lat == null || !el.tags || !el.tags.name) return null;
-        const id = chainForStoreName(el.tags.name);
-        if (!id) return null;
-        return { id, name: el.tags.name, dist: distMeters(latitude, longitude, lat, lon) };
-      }).filter(Boolean);
-      break;
-    } catch (e) { /* try the next server, then give up gracefully */ }
+    }
+  };
+  const winning = await new Promise((resolve) => {
+    let failures = 0;
+    endpoints.forEach((url, i) => {
+      attempt(url, controllers[i]).then(
+        (d) => resolve(d),
+        () => { failures += 1; if (failures === endpoints.length) resolve(null); });
+    });
+  });
+  controllers.forEach((c) => c.abort());
+  let found = [];
+  if (winning) {
+    found = (winning.elements || []).map((el) => {
+      const lat = el.lat || (el.center && el.center.lat);
+      const lon = el.lon || (el.center && el.center.lon);
+      if (lat == null || !el.tags || !el.tags.name) return null;
+      const id = chainForStoreName(el.tags.name);
+      if (!id) return null;
+      return { id, name: el.tags.name, dist: distMeters(latitude, longitude, lat, lon) };
+    }).filter(Boolean);
   }
   /* No server answered with usable data (Bill, 2026-12-17): that is a
      lookup failure, not "no store near you" — say so honestly instead
      of storeGeoNone. A server that answered with an empty result set
      still counts as answered, and keeps the storeGeoNone path. */
-  if (!answered) { note.textContent = t("storeGeoFailed"); return; }
+  if (!winning) { note.textContent = t("storeGeoFailed"); return; }
   const byChain = new Map();
   for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
   const matches = [...byChain.values()]
