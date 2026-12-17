@@ -1137,6 +1137,17 @@ function dataLabelFor(tag) {
     : MONTHS_EN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
 }
 
+/* The footer is fixed tight to the bottom of the screen (Bill,
+   2026-12-16), so it leaves the flow — reserve exactly its height at
+   the end of the page, or it would cover the last content. Its
+   height varies with language, state and width, so measure the real
+   element after its text is set, and again on resize/rotation. */
+function syncFootSpace() {
+  const foot = document.getElementById("foot");
+  if (foot) document.body.style.paddingBottom = foot.offsetHeight + "px";
+}
+window.addEventListener("resize", syncFootSpace);
+
 function setChrome() {
   document.documentElement.lang = lang;
   renderStageBanner();
@@ -1165,6 +1176,7 @@ function setChrome() {
   const pillLabel = document.getElementById("list-shortcut-label");
   if (pillLabel) pillLabel.textContent = t("myListShort");
   updateListBadge();
+  syncFootSpace();
 }
 document.getElementById("lang-en").addEventListener("click", () => { lang = "en"; prefs.lang = lang; savePrefs(); setChrome(); route(); });
 document.getElementById("lang-es").addEventListener("click", () => { lang = "es"; prefs.lang = lang; savePrefs(); setChrome(); route(); });

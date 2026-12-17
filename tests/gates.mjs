@@ -932,8 +932,10 @@ gateAsync("help-page", async () => {
   assert(!appJs.includes('toggle("minimal"'), "app.js still toggles a minimal footer class");
   const css = readFileSync("styles.css", "utf8");
   assert(!css.includes(".foot.minimal"), "styles.css still hides footer parts on non-home views (.foot.minimal)");
-  assert(css.includes(".foot-btn") && /\.foot\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0/.test(css),
-    "footer is not sticky at the bottom, or the foot-btn style is missing");
+  assert(css.includes(".foot-btn") && /\.foot\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0/.test(css),
+    "footer is not fixed tight at the bottom, or the foot-btn style is missing");
+  assert(appJs.includes("function syncFootSpace()") && appJs.includes('document.body.style.paddingBottom'),
+    "app.js does not reserve the fixed footer's measured height at the page end (syncFootSpace)");
   /* Link labels (Bill, 2026-12-16): the About LINK label is just
      "About" / "Acerca de". The About page's own heading keeps the
      long title — a separate string (aboutTitle), deliberately
