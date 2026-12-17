@@ -123,9 +123,9 @@ const STR = {
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
-    dataTier1: "{state}: the state's barcode list ({date}). It can say yes or no for a barcode.",
-    dataTier2: "{state}: the state's food list ({date}). It gives rules to check foods. It does not list barcodes.",
-    dataUpdatedLine: "Food data updated: {date}",
+    dataTier1: "{state} barcode list ({date})",
+    dataTier2: "{state} food list ({date})",
+    dataUpdatedLine: "Updated {date}",
     offlineSaved: "{state} data is saved for offline use.",
     checkTitle: "Check an Item",
     scanBtn: "Scan the barcode",
@@ -174,7 +174,7 @@ const STR = {
     verdictYes: "You can buy this",
     verdictCheck: "Probably — check the rules",
     verdictNo: "WIC doesn't pay for this one",
-    disclaimer: "Covered Cart is a free helper. It is NOT part of WIC or any state program. The store register is the final word.",
+    disclaimer: "Covered Cart is a free helper, not part of WIC. The store register is the final word.",
     home: "Home",
     sizeRule: "Size rule:",
     helpersTitle: "Buying Helpers",
@@ -458,9 +458,9 @@ const STR = {
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
-    dataTier1: "Datos de {state}: la lista de códigos de barras del estado ({date}). Puede decir sí o no para un código de barras.",
-    dataTier2: "Datos de {state}: la lista de alimentos del estado ({date}). Da reglas para revisar, no códigos de barras.",
-    dataUpdatedLine: "Datos de alimentos actualizados: {date}",
+    dataTier1: "Lista de códigos de barras de {state} ({date})",
+    dataTier2: "Lista de alimentos de {state} ({date})",
+    dataUpdatedLine: "Actualizado: {date}",
     offlineSaved: "Datos de {state}: guardados para usar sin conexión.",
     checkTitle: "Revisar un producto",
     scanBtn: "Escanear el código de barras",
@@ -509,7 +509,7 @@ const STR = {
     verdictYes: "Puede comprar esto",
     verdictCheck: "Probablemente — revise las reglas",
     verdictNo: "Este no lo paga WIC",
-    disclaimer: "Covered Cart es una ayuda gratuita. NO es parte de WIC ni de ningún programa estatal. La caja registradora de la tienda tiene la última palabra.",
+    disclaimer: "Covered Cart es una ayuda gratuita, no es parte de WIC. La caja registradora de la tienda tiene la última palabra.",
     home: "Inicio",
     sizeRule: "Regla de tamaño:",
     helpersTitle: "Ayudas para comprar",
@@ -1101,7 +1101,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.94";
+const APP_VERSION = "v0.1.95";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage, and the footer version line carries the stage tag. Production
    (STAGE "") renders neither. Text follows the app's language. */
@@ -1140,8 +1140,6 @@ function dataLabelFor(tag) {
 function setChrome() {
   document.documentElement.lang = lang;
   renderStageBanner();
-  document.getElementById("foot-ver").textContent = "Covered Cart " + APP_VERSION +
-    (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
@@ -1157,8 +1155,13 @@ function setChrome() {
      import tag ("import-2026-12-14-apl-cleanup"). A future manifest may
      carry a label; until then, derive the date from the tag. */
   const tagLine = dataTag ? t("dataUpdatedLine", { date: dataLabelFor(dataTag) }) : "";
+  /* Footer details are one concise line (Bill, 2026-12-16): app
+     version (plus stage tag on dev/test), the selected state's list
+     version/date, and the dataset updated date. */
+  const verLine = APP_VERSION +
+    (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
   document.getElementById("foot-data").textContent =
-    [dataLine, tagLine].filter(Boolean).join(" · ");
+    [verLine, dataLine, tagLine].filter(Boolean).join(" · ");
   const pillLabel = document.getElementById("list-shortcut-label");
   if (pillLabel) pillLabel.textContent = t("myListShort");
   updateListBadge();

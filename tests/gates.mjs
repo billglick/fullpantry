@@ -907,6 +907,20 @@ gateAsync("help-page", async () => {
      switch that hid its lines on non-home views — that switch must be
      gone from both the JS and the CSS, leaving every view's render
      path ending at the same full footer with both links. */
+  /* Footer shape (Bill, 2026-12-16): three concise parts in order —
+     the simple disclaimer, the About/Help links, and ONE details
+     line carrying the app version, the selected state's list
+     version/date, and the dataset updated date. No separate version
+     paragraph, no explanatory sentences in the data strings. */
+  const footOrder = ['id="foot-disclaimer"', 'id="foot-about"', 'id="foot-data"']
+    .map((s) => html.indexOf(s));
+  assert(footOrder.every((i) => i > -1) && footOrder.every((v, i) => i === 0 || v > footOrder[i - 1]),
+    "footer lines are not in Bill's order: disclaimer, About/Help links, details");
+  assert(!html.includes('id="foot-ver"'), "index.html still has the separate footer version paragraph");
+  assert(STR.en.disclaimer === "Covered Cart is a free helper, not part of WIC. The store register is the final word." &&
+    STR.en.dataTier1 === "{state} barcode list ({date})" && STR.en.dataTier2 === "{state} food list ({date})" &&
+    STR.en.dataUpdatedLine === "Updated {date}",
+    "footer strings are not the concise forms");
   assert(!appJs.includes("setFooter"), "app.js still switches the footer per view (setFooter)");
   assert(!appJs.includes('toggle("minimal"'), "app.js still toggles a minimal footer class");
   const css = readFileSync("styles.css", "utf8");
