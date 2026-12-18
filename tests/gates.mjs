@@ -1235,10 +1235,16 @@ gateAsync("save-placement", async () => {
          pair.about.indexOf(STR.en.saveTitle) < pair.about.indexOf(STR.en.aboutHelpQ),
     "About: save section is not between the privacy card and the Help cross-link");
   assert(pair.about.includes('href="#/help"'), "About lost its Help cross-link");
-  /* Versions live on About (Bill, 2026-12-16): the rendered page
-     carries the app version and the dataset updated date. */
-  assert(pair.about.includes("Covered Cart v0.0.0-test") && pair.about.includes("Food data updated: December 16, 2026"),
-    "About does not carry the versions line (app version + dataset updated date)");
+  /* Versions live on About (Bill, 2026-12-16), in their own titled
+     "Current version" card (Bill, 2026-12-17): the rendered page
+     carries the app version line and our food data version line
+     (the date WE last published our files), under the section
+     heading, with the plain-language note separating our date from
+     the state's own list date. */
+  assert(pair.about.includes("Covered Cart v0.0.0-test") && pair.about.includes("Food data version: December 16, 2026"),
+    "About does not carry the versions lines (app version + food data version)");
+  assert(pair.about.includes(STR.en.currentVersion) && pair.about.includes(STR.en.versionsDatesNote),
+    "About versions are not presented as the titled Current version card with its dates note");
   assert(pair.help.indexOf(STR.en.saveTitle) < pair.help.indexOf(STR.en.helpReportTitle),
     "Help: save section does not precede the report section");
   const lastH2 = pair.help.slice(pair.help.lastIndexOf("<h2>"));
