@@ -38,9 +38,10 @@ const appJs = readFileSync("app.js", "utf8");
 const swJs = readFileSync("sw.js", "utf8");
 const version = readJson("version.json").version;
 
-/* 1. JS syntax — the three browser scripts must parse. */
+/* 1. JS syntax — the browser scripts must parse (app.js, sw.js, gate.js
+      and the vendored qrcode.js the desktop share strip loads). */
 gate("js-syntax", () => {
-  const files = ["app.js", "sw.js", "gate.js"];
+  const files = ["app.js", "sw.js", "gate.js", "qrcode.js"];
   for (const f of files) execFileSync("node", ["--check", f], { stdio: "pipe" });
   return `${files.length} files parse`;
 });
@@ -50,7 +51,7 @@ gate("js-syntax", () => {
        unsupported literal is an early SyntaxError that stops the whole
        file from parsing (the v0.1.74-era G1 incident class). */
 gate("no-lookbehind-regex", () => {
-  for (const f of ["app.js", "sw.js", "gate.js"]) {
+  for (const f of ["app.js", "sw.js", "gate.js", "qrcode.js"]) {
     assert(!readFileSync(f, "utf8").includes("(?<"), `${f}: lookbehind/named-group regex literal — Safari < 16.4 won't parse it`);
   }
   return "clean";
