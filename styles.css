@@ -253,11 +253,6 @@ a.row-btn, button.row-btn { color: var(--ink); }
   padding: 10px 0;
 }
 .phone-strip-line { flex: 1 1 320px; margin: 0; font-weight: 700; color: var(--ink); }
-.phone-strip-close {
-  flex: none; background: transparent; border: none; cursor: pointer;
-  color: var(--ink); font-size: 1.05rem; line-height: 1; padding: 8px;
-  min-width: 44px; min-height: 44px;
-}
 /* The strip's action pills — the toggle, the share links and the copy
    button all share one style, links included (an <a> otherwise takes
    the browser's default link blue). */

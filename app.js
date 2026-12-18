@@ -1190,7 +1190,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.107";
+const APP_VERSION = "v0.1.108";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1215,7 +1215,7 @@ function renderStageBanner() {
    likely on a desktop or laptop, where the app works but is not where
    it belongs — it is made for a phone, in the store. A slim strip
    under the header (below the stage banner when there is one) says so
-   and offers a "Get it on your phone" panel for sending this stage's
+   and offers a "Get it on your phone" panel for sending the app's
    address to the visitor's own phone: a QR code plus share links
    (the phone's share sheet where offered, text message, WhatsApp,
    email, copy link). styles.css shows the strip only at the wide
@@ -1224,17 +1224,17 @@ function renderStageBanner() {
    The QR code is drawn on the device by the vendored qrcode.js
    (kazuhikoarase qrcode-generator, MIT) — no image service and no
    network call, so it renders offline like everything else. The
-   address shared here is THIS stage's root: the point is moving the
-   very build on screen to the visitor's phone (unlike shareApp on
-   the home screen, which always sends production to other people).
-   Dismissal is remembered for the session only (sessionStorage). */
+   address shared here is ALWAYS the production site (SHARE_URL,
+   coveredcart.com), never the stage on screen — Bill overruled the
+   original this-stage design the same day (2026-12-18): a shared
+   link should land on the top-level production site no matter which
+   stage the visitor happens to be looking at, exactly like shareApp
+   on the home screen. There is NO dismiss/close (Bill, 2026-12-18):
+   once dismissed there would be no way to bring the strip back, and
+   there is no reason to dismiss it — it always shows at wide widths.
+   The "Get it on your phone" toggle only expands/collapses the share
+   panel; that stays. */
 let phoneStripOpen = false;
-function phoneStripDismissed() {
-  try { return sessionStorage.getItem(LS_PREFIX + "phoneStrip") === "1"; } catch (e) { return false; }
-}
-function stageRootUrl() {
-  return location.origin + (STAGE ? "/" + STAGE + "/" : "/");
-}
 function phoneQrSvg(url) {
   if (typeof qrcode !== "function") return "";
   try {
@@ -1246,7 +1246,6 @@ function phoneQrSvg(url) {
 }
 function renderPhoneStrip() {
   let s = document.getElementById("phone-strip");
-  if (phoneStripDismissed()) { if (s) s.remove(); return; }
   if (!s) {
     s = document.createElement("div");
     s.id = "phone-strip";
@@ -1255,7 +1254,7 @@ function renderPhoneStrip() {
     else if (head) document.body.appendChild(s);
     else document.body.prepend(s);
   }
-  const url = stageRootUrl();
+  const url = SHARE_URL;
   const msg = t("phoneShareText") + " " + url;
   const shareBtn = typeof navigator !== "undefined" && typeof navigator.share === "function"
     ? `<button type="button" class="phone-act" id="phone-share">${esc(t("phoneShareBtn"))}</button>` : "";
@@ -1264,7 +1263,6 @@ function renderPhoneStrip() {
     <div class="phone-strip-row">
       <p class="phone-strip-line">📱 ${esc(t("phoneStripLine"))}</p>
       <button type="button" class="phone-act" id="phone-strip-toggle" aria-expanded="${phoneStripOpen ? "true" : "false"}" aria-controls="phone-panel">${esc(t("phoneStripBtn"))}</button>
-      <button type="button" class="phone-strip-close" id="phone-strip-close" aria-label="${esc(t("saveClose"))}">✕</button>
     </div>
     <div class="phone-panel" id="phone-panel"${phoneStripOpen ? "" : " hidden"}>
       <div class="phone-panel-qr">
@@ -1286,11 +1284,6 @@ function renderPhoneStrip() {
     phoneStripOpen = !phoneStripOpen;
     renderPhoneStrip();
   });
-  document.getElementById("phone-strip-close").addEventListener("click", () => {
-    try { sessionStorage.setItem(LS_PREFIX + "phoneStrip", "1"); } catch (e) { /* private mode */ }
-    const el = document.getElementById("phone-strip");
-    if (el) el.remove();
-  });
   const shareEl = document.getElementById("phone-share");
   if (shareEl) shareEl.addEventListener("click", async () => {
     try { await navigator.share({ title: "Covered Cart", text: t("phoneShareText"), url }); }
@@ -1301,7 +1294,7 @@ function renderPhoneStrip() {
 }
 async function copyPhoneLink() {
   const note = document.getElementById("phone-copy-note");
-  const url = stageRootUrl();
+  const url = SHARE_URL;
   try {
     await navigator.clipboard.writeText(url);
     if (note) note.textContent = t("phoneCopied");
