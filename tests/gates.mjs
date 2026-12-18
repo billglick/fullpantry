@@ -290,7 +290,12 @@ gate("state-boxes-coverage", () => {
    up front (no geolocation, or the Permissions API reports denied).
    A denial learned from an actual request is remembered for the
    session and hides the buttons from then on. Automatic (non-manual)
-   state detection stays silent on denial. */
+   state detection stays silent on denial. Presentation (Bill,
+   2026-12-17): outcomes pop in a small popover anchored right over
+   the "Use my location" button that started the flow (v0.1.106) —
+   v0.1.105 briefly sent them to the bottom toast, and before that
+   they were inline text only; the toast serves only the offline
+   data-saved notice again. */
 gate("geo-denied-messages", () => {
   const strStart = appJs.indexOf("const STR = {");
   const strEnd = appJs.indexOf("\n};", strStart);
@@ -316,13 +321,13 @@ gate("geo-denied-messages", () => {
   const rsStart = appJs.indexOf("function renderState(");
   const rsEnd = appJs.indexOf("function pickState(", rsStart);
   assert(rsStart > -1 && rsEnd > rsStart, "renderState not found");
-  assert(appJs.slice(rsStart, rsEnd).includes('geoButtonOk() ? `<button type="button" id="geo-btn"'),
-    "state picker does not gate the location button on geoButtonOk()");
+  assert(appJs.slice(rsStart, rsEnd).includes('geoButtonOk() ? `<span class="geo-anchor" id="geo-btn-anchor"><button type="button" id="geo-btn"'),
+    "state picker does not gate the location button on geoButtonOk() inside its popover anchor");
   const rtStart = appJs.indexOf("function renderStore(");
   const rtEnd = appJs.indexOf("STORE_NAME_PATTERNS_BUILTIN", rtStart);
   assert(rtStart > -1 && rtEnd > rtStart, "renderStore not found");
-  assert(appJs.slice(rtStart, rtEnd).includes('geoButtonOk() ? `<button type="button" id="store-geo-btn"'),
-    "store picker does not gate the location button on geoButtonOk()");
+  assert(appJs.slice(rtStart, rtEnd).includes('geoButtonOk() ? `<span class="geo-anchor" id="store-geo-btn-anchor"><button type="button" id="store-geo-btn"'),
+    "store picker does not gate the location button on geoButtonOk() inside its popover anchor");
   const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
   const sugEnd = appJs.indexOf("function renderState(", sugStart);
   assert(sugStart > -1 && sugEnd > sugStart, "suggestStoreFromLocation not found");
@@ -336,22 +341,31 @@ gate("geo-denied-messages", () => {
   assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")') &&
     detBody.includes("geoDeniedKnown = true"),
     "state detection does not record a permission denial and show geoDenied on a manual denial");
-  /* Location outcome notices pop as the bottom toast (Bill,
-     2026-12-17): the same pop-up as the data-saved notice, through
-     the shared showToast presenter — not only inline text under the
-     button. The transient "finding…" progress lines are not outcomes
-     and stay inline. */
-  assert(appJs.includes("function showToast("), "no shared showToast presenter");
-  assert(sugBody.includes('showToast(t("storeGeoDenied"))') && sugBody.includes('showToast(t("storeGeoNone"))') &&
-    sugBody.includes('showToast(t("storeGeoFailed"))') && sugBody.includes('showToast(t("storeGeoImprecise"))'),
-    "store suggestion outcomes do not pop as the toast");
+  /* Location outcome notices pop over the button (Bill, 2026-12-17):
+     a small popover anchored to the "Use my location" button that
+     started the flow, through showGeoPopover — not the bottom toast
+     (v0.1.105's brief routing; the toast serves only the offline
+     data-saved notice again) and not only inline text under the
+     button. The transient "finding…" progress lines are not
+     outcomes and stay inline. */
+  assert(appJs.includes("function showGeoPopover("), "no showGeoPopover presenter");
+  assert(sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoDenied"))') &&
+    sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoNone"))') &&
+    sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoFailed"))') &&
+    sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoImprecise"))'),
+    "store suggestion outcomes do not pop in the popover over the store button");
+  assert(!sugBody.includes("showToast("),
+    "store suggestion outcomes still route through the bottom toast");
   assert(sugBody.includes('note.textContent = t("storeGeoWorking")'),
     "store suggestion progress line no longer stays inline");
-  assert(detBody.includes('showToast(t("geoDenied"))') && detBody.includes('showToast(t("geoUnavailable"))'),
-    "state detection manual outcomes do not pop as the toast");
+  assert(detBody.includes('showGeoPopover("geo-btn-anchor", t("geoDenied"))') &&
+    detBody.includes('showGeoPopover("geo-btn-anchor", t("geoUnavailable"))'),
+    "state detection manual outcomes do not pop in the popover over the state button");
+  assert(!detBody.includes("showToast("),
+    "state detection outcomes still route through the bottom toast");
   assert(detBody.includes('note.textContent = t("findingState")'),
     "state detection progress line no longer stays inline");
-  return "the location buttons render only when availability is not known-denied (Permissions API probe + no-geolocation check); a denial from a real request is remembered for the session and hides them; the denial message is minimal — not available, pick manually (EN + ES); automatic detection stays silent; manual-tap outcomes (denied / unavailable / none / failed / imprecise) pop as the shared bottom toast, progress lines stay inline";
+  return "the location buttons render only when availability is not known-denied (Permissions API probe + no-geolocation check); a denial from a real request is remembered for the session and hides them; the denial message is minimal — not available, pick manually (EN + ES); automatic detection stays silent; manual-tap outcomes (denied / unavailable / none / failed / imprecise) pop in the geo popover anchored over the button that started the flow — never the bottom toast, which serves only the offline data-saved notice — and progress lines stay inline";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,

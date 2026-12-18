@@ -200,6 +200,28 @@ a.row-btn, button.row-btn { color: var(--ink); }
   color: var(--ink); font-size: 1.05rem; line-height: 1; padding: 8px;
 }
 
+/* location outcome popover (v0.1.106): a small bubble anchored right
+   over the "Use my location" button that started the flow. The
+   button renders inside a .geo-anchor wrapper and the popover is
+   absolutely positioned above it, so it overlays the page instead
+   of pushing the layout around; a caret points down at the button.
+   Same palette as the toast (AA in both modes). */
+.geo-anchor { position: relative; display: inline-block; }
+.geo-popover {
+  position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 60;
+  width: max-content; max-width: min(88vw, 400px);
+  background: var(--green-bg); border: 2px solid var(--green);
+  border-radius: var(--radius); padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  color: var(--ink); font-weight: 600; text-align: left;
+}
+.geo-popover .grow { flex: 1 1 auto; }
+.geo-popover::after {
+  content: ""; position: absolute; top: 100%; left: 26px;
+  border: 7px solid transparent; border-top-color: var(--green);
+}
+
 /* stage banner (dev/test only; app.js renders it from the URL path, and
    production never gets one). Colors are named explicitly per stage and
    are the same in light and dark mode. */
@@ -356,6 +378,8 @@ ul.no li::before { content: "🚫"; }
   .link-btn { color: #8FD0A8; }
   .banner { border-color: #3FA463; }
   #offline-toast { border-color: #3FA463; }
+  .geo-popover { border-color: #3FA463; }
+  .geo-popover::after { border-top-color: #3FA463; }
   input.code { background: var(--card); color: var(--ink); border-color: #3FA463; }
   .verdict-yes { border-color: #3FA463; }
   .verdict-no { border-color: #E0655E; }
