@@ -1138,7 +1138,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.111";
+const APP_VERSION = "v0.1.112";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1610,16 +1610,21 @@ async function suggestStoreFromLocation() {
   if (!document.getElementById("store-suggest")) return;
   suggestInFlight = true;
   try {
-    /* Best-fix collection (Bill, 2026-12-17): a single coarse fix was
-       not enough in a store parking lot — watch high-accuracy fixes
-       for up to ~8 seconds, keep the most precise one, and stop early
-       once a fix is good to 50 m. Precise Location does not have to be
-       on for this to help: whatever fixes arrive are compared, and the
-       accuracy gate below is generous. */
+    /* Best-fix collection (Bill, 2026-12-18): take two or three
+       fixes within a two-to-three second window and use the most
+       accurate one — the lookup felt slow at the old length, so the
+       window is now 3 seconds and collection also stops once 3
+       fixes have arrived, or early once a fix is good to 50 m.
+       (The 8 second window was the 2026-12-17 parking-lot design,
+       superseded on time; a single coarse fix is still not trusted
+       alone, so whatever fixes arrive are compared, and the
+       accuracy gate below stays.) Precise Location does not have
+       to be on for this to help. */
     let pos = null;
     await new Promise((done) => {
       let watchId = null;
       let finished = false;
+      let fixCount = 0;
       const finish = () => {
         if (finished) return;
         finished = true;
@@ -1627,18 +1632,19 @@ async function suggestStoreFromLocation() {
         if (watchId != null) navigator.geolocation.clearWatch(watchId);
         done();
       };
-      const timer = setTimeout(finish, 8000);
+      const timer = setTimeout(finish, 3000);
       try {
         watchId = navigator.geolocation.watchPosition(
           (p) => {
+            fixCount++;
             if (!pos || (p.coords.accuracy || Infinity) < (pos.coords.accuracy || Infinity)) pos = p;
-            if (p.coords.accuracy && p.coords.accuracy <= 50) finish();
+            if ((p.coords.accuracy && p.coords.accuracy <= 50) || fixCount >= 3) finish();
           },
           () => { /* Errors during a watch are not final — a later fix
                      may still arrive before the window closes; a
                      denial simply means no fix ever does, and the
                      flow ends silently either way. */ },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+          { enableHighAccuracy: true, timeout: 3000, maximumAge: 0 });
       } catch (e) { finish(); }
     });
     if (!pos) return;

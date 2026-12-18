@@ -369,6 +369,24 @@ gate("automatic-location", () => {
     "suggestion header does not pick the one/two-store question form");
   assert(sugBody.includes('data-suggest="'),
     "suggestions are no longer confirm buttons");
+  /* v0.1.112 (Bill, 2026-12-18): the 8 s best-fix window felt slow
+     (6–10 s in testing) — collect two or three fixes within a two
+     to three second window and use the most accurate. Precedence:
+     a fix good to 50 m finishes IMMEDIATELY on arrival, ahead of
+     the 3-fix count and ahead of the window; then 3 fixes; then
+     the 3 s window closing. The 1000 m gate stays. */
+  assert(sugBody.includes("setTimeout(finish, 3000)"),
+    "store suggestion collection window is not the 3 s window (v0.1.112)");
+  assert(sugBody.includes("timeout: 3000"),
+    "store suggestion watch timeout is not 3000 ms (v0.1.112)");
+  assert(!sugBody.includes("8000"),
+    "store suggestion still carries the old 8 s window (v0.1.112)");
+  assert(sugBody.includes("fixCount >= 3"),
+    "store suggestion does not stop once 3 fixes have arrived (v0.1.112)");
+  assert(sugBody.includes("p.coords.accuracy <= 50) || fixCount >= 3"),
+    "the ≤50 m immediate finish no longer takes precedence in the fix callback (v0.1.112)");
+  assert(sugBody.includes("accuracy > 1000"),
+    "store suggestion lost the 1000 m accuracy gate");
   assert(!sugBody.includes("showToast(") && !sugBody.includes("textContent = t("),
     "store suggestion still renders an outcome or progress message");
   const detStart = appJs.indexOf("function detectState(");
