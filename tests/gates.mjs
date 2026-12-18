@@ -278,104 +278,102 @@ gate("state-boxes-coverage", () => {
   return `${boxes.length} boxes cover all ${codes.size} jurisdictions`;
 });
 
-/* Location permission denied (Bill, 2026-12-16): a denial is not
-   "no stores found" and must not fail silently — both location flows
-   route GeolocationPositionError code 1 (PERMISSION_DENIED) to a
-   plain-language message, EN + ES. Wording history, all Bill-tested
-   on his iPhone the same day: v0.1.91 pointed at a Covered Cart entry
-   in iOS Location Services, which does not exist; v0.1.92 pointed at
-   Safari's per-website location setting; v0.1.93 explained the
-   home-screen limit at length. Bill's settled direction: keep the
-   message minimal — location is not available, pick manually — and
-   don't show the location buttons at all when availability is known
-   up front (no geolocation, or the Permissions API reports denied).
-   A denial learned from an actual request is remembered for the
-   session and hides the buttons from then on. Automatic (non-manual)
-   state detection stays silent on denial. Presentation (Bill,
-   2026-12-17): outcomes pop in a small popover anchored right over
-   the "Use my location" button that started the flow (v0.1.106) —
-   v0.1.105 briefly sent them to the bottom toast, and before that
-   they were inline text only; the toast serves only the offline
-   data-saved notice again. */
-gate("geo-denied-messages", () => {
+/* Automatic location (Bill, 2026-12-18, v0.1.109): there are no
+   "Use my location" buttons anymore — when the state step or the
+   store step renders and no choice is set yet, the app simply tries
+   the location on its own. Success produces the suggestion (state
+   picked, with the home banner offering Change; the two closest
+   stores above the store picker); EVERY failure — denied,
+   unavailable, timeout, imprecise fix, pack not loading, nothing
+   applicable — is silent: no popover, no toast, no inline message,
+   the pickers simply there. This replaces the whole button era and
+   its machinery: the v0.1.94 known-denied button hiding
+   (probeGeoPermission / geoButtonOk / geoDeniedKnown), the
+   v0.1.105 toast routing and the v0.1.106 button popover
+   (showGeoPopover), and the minimal outcome strings Bill settled
+   on 2026-12-16 — all retired, because an outcome that renders
+   nothing needs no presenter and no strings. The store suggestion
+   header is a QUESTION, never an assertion of presence (the old
+   "Looks like you are at:" claimed the shopper was at a store
+   that could be miles away): two stores get storeSuggestTwo, one
+   store gets storeSuggestOne, EN + ES. Two closest stores (same
+   day): no distance cap on the on-device match — the suggestions
+   are the two nearest applicable stores wherever the shopper is
+   (v0.1.103–v0.1.108 capped matches at 1500 m and showed up to
+   three). Suggestions stay a confirm-only shortcut layered over
+   the unchanged picker — no "none of these" control; ignoring
+   them leaves every ordinary choice, "Any store" included. */
+gate("automatic-location", () => {
   const strStart = appJs.indexOf("const STR = {");
   const strEnd = appJs.indexOf("\n};", strStart);
   assert(strStart > -1 && strEnd > strStart, "STR not found in app.js");
   const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
-  for (const key of ["geoDenied", "storeGeoDenied"]) {
-    assert(STR.en[key] && STR.es[key], `${key} missing in EN or ES`);
-    assert(STR.en[key].startsWith("Location is not available.") &&
-      STR.en[key].includes(key === "geoDenied" ? "pick your state" : "pick your store"),
-      `${key} EN is not the minimal not-available message`);
-    assert(!STR.en[key].includes("Home Screen") && !STR.en[key].includes("Website Settings") &&
-      !STR.en[key].includes("Location Services"),
-      `${key} EN still carries an explanation or Settings walk-through`);
-    assert(STR.es[key].startsWith("La ubicación no está disponible.") &&
-      STR.es[key].includes(key === "geoDenied" ? "su estado" : "su tienda"),
-      `${key} ES is not the minimal not-available message`);
-    assert(!STR.es[key].includes("pantalla de inicio") && !STR.es[key].includes("Ajustes del sitio web") &&
-      !STR.es[key].includes("Localización, luego Covered Cart"),
-      `${key} ES still carries an explanation or Settings walk-through`);
+  /* The retired outcome/button strings are gone from both tables. */
+  for (const key of ["findingState", "geoUnavailable", "geoDenied", "useLocation",
+    "storeGeoWorking", "storeGeoNone", "storeGeoFailed", "storeGeoDenied",
+    "storeGeoImprecise", "storeGeoSuggest"]) {
+    assert(!(key in STR.en) && !(key in STR.es), `retired string still present: ${key}`);
   }
-  assert(appJs.includes('navigator.permissions.query({ name: "geolocation" })'),
-    "no up-front Permissions API probe for geolocation");
+  /* The suggestion header is the question form in both languages. */
+  for (const key of ["storeSuggestTwo", "storeSuggestOne"]) {
+    assert(STR.en[key] && STR.es[key], `${key} missing in EN or ES`);
+    assert(STR.en[key].endsWith("?"), `${key} EN is not a question: ${STR.en[key]}`);
+    assert(STR.es[key].startsWith("¿") && STR.es[key].endsWith("?"),
+      `${key} ES is not a question: ${STR.es[key]}`);
+  }
+  assert(!JSON.stringify(STR).includes("Looks like you are at") &&
+    !JSON.stringify(STR).includes("Parece que está en:"),
+    "a string still asserts the shopper is at a store");
+  /* The disclosure describes automatic use in both languages. */
+  assert(STR.en.storeGeoDisclosure.includes("automatically") &&
+    STR.en.storeGeoDisclosure.includes("not sent anywhere"),
+    "EN disclosure does not describe automatic, private location use");
+  assert(STR.es.storeGeoDisclosure.includes("automáticamente") &&
+    STR.es.storeGeoDisclosure.includes("no se envía"),
+    "ES disclosure does not describe automatic, private location use");
+  /* The retired machinery is gone from the code. */
+  for (const dead of ["showGeoPopover", "hideGeoPopover", "probeGeoPermission",
+    "geoButtonOk", "geoDeniedKnown", "refreshGeoButtons",
+    'id="geo-btn"', 'id="store-geo-btn"', "geo-popover", "geo-anchor"]) {
+    assert(!appJs.includes(dead), `retired location machinery still present: ${dead}`);
+  }
   const rsStart = appJs.indexOf("function renderState(");
   const rsEnd = appJs.indexOf("function pickState(", rsStart);
   assert(rsStart > -1 && rsEnd > rsStart, "renderState not found");
-  assert(appJs.slice(rsStart, rsEnd).includes('geoButtonOk() ? `<span class="geo-anchor" id="geo-btn-anchor"><button type="button" id="geo-btn"'),
-    "state picker does not gate the location button on geoButtonOk() inside its popover anchor");
+  const rsBody = appJs.slice(rsStart, rsEnd);
+  assert(rsBody.includes("if (!stateCode) detectState();"),
+    "state step does not attempt detection automatically when no state is chosen");
   const rtStart = appJs.indexOf("function renderStore(");
   const rtEnd = appJs.indexOf("STORE_NAME_PATTERNS_BUILTIN", rtStart);
   assert(rtStart > -1 && rtEnd > rtStart, "renderStore not found");
-  assert(appJs.slice(rtStart, rtEnd).includes('geoButtonOk() ? `<span class="geo-anchor" id="store-geo-btn-anchor"><button type="button" id="store-geo-btn"'),
-    "store picker does not gate the location button on geoButtonOk() inside its popover anchor");
+  const rtBody = appJs.slice(rtStart, rtEnd);
+  assert(rtBody.includes('id="store-geo-disclosure"'),
+    "store step lost the location disclosure");
+  assert(rtBody.includes("if (prefs.store === undefined) suggestStoreFromLocation();"),
+    "store step does not attempt the suggestion automatically when no store choice is saved");
   const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
   const sugEnd = appJs.indexOf("function renderState(", sugStart);
   assert(sugStart > -1 && sugEnd > sugStart, "suggestStoreFromLocation not found");
   const sugBody = appJs.slice(sugStart, sugEnd);
-  assert(sugBody.includes("geoDeniedKnown = true") && sugBody.includes('t("storeGeoDenied")'),
-    "store suggestion does not record a permission denial and show storeGeoDenied");
-  const detStart = appJs.indexOf("function detectState(");
-  const detEnd = appJs.indexOf("function stopScan(", detStart);
-  assert(detStart > -1 && detEnd > detStart, "detectState not found");
-  const detBody = appJs.slice(detStart, detEnd);
-  assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")') &&
-    detBody.includes("geoDeniedKnown = true"),
-    "state detection does not record a permission denial and show geoDenied on a manual denial");
-  /* Location outcome notices pop over the button (Bill, 2026-12-17):
-     a small popover anchored to the "Use my location" button that
-     started the flow, through showGeoPopover — not the bottom toast
-     (v0.1.105's brief routing; the toast serves only the offline
-     data-saved notice again) and not only inline text under the
-     button. The transient "finding…" progress lines are not
-     outcomes and stay inline. */
-  assert(appJs.includes("function showGeoPopover("), "no showGeoPopover presenter");
-  assert(sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoDenied"))') &&
-    sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoNone"))') &&
-    sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoFailed"))') &&
-    sugBody.includes('showGeoPopover("store-geo-btn-anchor", t("storeGeoImprecise"))'),
-    "store suggestion outcomes do not pop in the popover over the store button");
-  assert(!sugBody.includes("showToast("),
-    "store suggestion outcomes still route through the bottom toast");
-  assert(sugBody.includes('note.textContent = t("storeGeoWorking")'),
-    "store suggestion progress line no longer stays inline");
-  /* Two closest stores (Bill, 2026-12-18): no distance cap on the
-     on-device match — the suggestions are the two nearest applicable
-     stores wherever the shopper is (v0.1.103–v0.1.108 capped matches
-     at 1500 m and showed up to three). storeGeoNone is left meaning
-     the pack holds no applicable store at all. */
   assert(!sugBody.includes("<= 1500") && !sugBody.includes("dist <= "),
     "store suggestion still caps matches by distance");
   assert(sugBody.includes(".slice(0, 2)"),
     "store suggestion does not take the two nearest stores");
-  assert(detBody.includes('showGeoPopover("geo-btn-anchor", t("geoDenied"))') &&
-    detBody.includes('showGeoPopover("geo-btn-anchor", t("geoUnavailable"))'),
-    "state detection manual outcomes do not pop in the popover over the state button");
-  assert(!detBody.includes("showToast("),
-    "state detection outcomes still route through the bottom toast");
-  assert(detBody.includes('note.textContent = t("findingState")'),
-    "state detection progress line no longer stays inline");
-  return "the location buttons render only when availability is not known-denied (Permissions API probe + no-geolocation check); a denial from a real request is remembered for the session and hides them; the denial message is minimal — not available, pick manually (EN + ES); automatic detection stays silent; manual-tap outcomes (denied / unavailable / none / failed / imprecise) pop in the geo popover anchored over the button that started the flow — never the bottom toast, which serves only the offline data-saved notice — and progress lines stay inline";
+  assert(sugBody.includes('matches.length === 1 ? "storeSuggestOne" : "storeSuggestTwo"'),
+    "suggestion header does not pick the one/two-store question form");
+  assert(sugBody.includes('data-suggest="'),
+    "suggestions are no longer confirm buttons");
+  assert(!sugBody.includes("showToast(") && !sugBody.includes("textContent = t("),
+    "store suggestion still renders an outcome or progress message");
+  const detStart = appJs.indexOf("function detectState(");
+  const detEnd = appJs.indexOf("function stopScan(", detStart);
+  assert(detStart > -1 && detEnd > detStart, "detectState not found");
+  const detBody = appJs.slice(detStart, detEnd);
+  assert(detBody.includes("pickState(box.code, true)"),
+    "state detection no longer picks the detected state");
+  assert(!detBody.includes("textContent") && !detBody.includes("showToast("),
+    "state detection still renders an outcome or progress message");
+  return "no location buttons, popover, probe or outcome strings remain; the state step auto-detects when no state is chosen and the store step auto-suggests when no store choice is saved, every failure silent; the store header is the one/two-store question in EN + ES, the disclosure describes automatic use, and the match takes the two nearest applicable stores with no distance cap";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
