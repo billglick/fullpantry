@@ -127,7 +127,9 @@ const STR = {
     away: "away",
     moreResults: "…and {n} more. Try a longer name or a different spelling.",
     noSearchResults: "We couldn't find \"{q}\" in {state}'s lists. Try another spelling, or browse the food list.",
-    dataUpdatedLine: "Food data updated: {date}",
+    dataUpdatedLine: "Food data version: {date}",
+    currentVersion: "Current version",
+    versionsDatesNote: "The food data version is when we last updated our files. The state list date is when your state published its list.",
     dataTier1: "{state} barcode list ({date})",
     dataTier2: "{state} food list ({date})",
     offlineSaved: "{state} data is saved for offline use.",
@@ -464,7 +466,9 @@ const STR = {
     away: "de distancia",
     moreResults: "…y {n} más. Pruebe un nombre más largo u otra forma de escribirlo.",
     noSearchResults: "No encontramos \"{q}\" en las listas de {state}. Pruebe otra ortografía o explore la lista de alimentos.",
-    dataUpdatedLine: "Datos de alimentos actualizados: {date}",
+    dataUpdatedLine: "Versión de los datos de alimentos: {date}",
+    currentVersion: "Versión actual",
+    versionsDatesNote: "La versión de los datos de alimentos es la última vez que actualizamos nuestros archivos. La fecha de la lista estatal es cuando su estado publicó su lista.",
     dataTier1: "Lista de códigos de barras de {state} ({date})",
     dataTier2: "Lista de alimentos de {state} ({date})",
     offlineSaved: "Datos de {state}: guardados para usar sin conexión.",
@@ -1115,7 +1119,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.103";
+const APP_VERSION = "v0.1.104";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -3978,10 +3982,16 @@ function wireSaveSection() {
    disclosure, and the on-device privacy promises. Works with or without
    a state selected (route() exempts it from the state check). */
 /* Versions live on the About page, not in the footer (Bill,
-   2026-12-16): app version (plus stage tag on dev/test) and the
-   dataset updated date. The state's own list version/date rides in
-   the About data card above (aboutData + the dataTier line). The
-   problem-report email carries both as well (buildReportMailto). */
+   2026-12-16), in their own "Current version" card (Bill,
+   2026-12-17): the app version (plus stage tag on dev/test), our
+   food data version — the date WE last published our data files
+   (dataLabelFor of the import tag) — and, when a state is selected,
+   the state's own list line with the date the STATE published its
+   list (st.sourceDate). The two dates are different things, and the
+   card says so in plain language (versionsDatesNote) — Bill found
+   them confusing side by side unlabeled. The problem-report email
+   carries the app version and the raw data tag as well
+   (buildReportMailto). */
 function aboutVersionsLine() {
   const ver = "Covered Cart " + APP_VERSION +
     (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : "");
@@ -3991,19 +4001,30 @@ function aboutVersionsLine() {
 
 function renderAbout() {
   const st = stateCode && STATES[stateCode] ? STATES[stateCode] : null;
-  const dataLine = st
-    ? " " + t(st.tier === 1 ? "dataTier1" : "dataTier2", { state: st.name, date: st.sourceDate })
-    : "";
+  /* The Current version card (Bill, 2026-12-17): its own titled card
+     like the other About sections, at the bottom of the page. The
+     state's list line moved here from the data card so it appears
+     exactly once. */
+  const versionLines = [
+    t("reportDetailVersion") + ": Covered Cart " + APP_VERSION +
+      (STAGE ? " · " + t(STAGE === "test" ? "stageTagTest" : "stageTagDev") : ""),
+    dataTag ? t("dataUpdatedLine", { date: dataLabelFor(dataTag) }) : "",
+    st ? t(st.tier === 1 ? "dataTier1" : "dataTier2", { state: st.name, date: st.sourceDate }) : "",
+  ].filter(Boolean);
   view.innerHTML = `
     <h1>${esc(t("aboutTitle"))}</h1>
     <div class="card"><p style="margin:0">${esc(t("aboutMade"))}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutRegister"))}</p></div>
-    <div class="card"><p style="margin:0">${esc(t("aboutData") + dataLine)}</p></div>
+    <div class="card"><p style="margin:0">${esc(t("aboutData"))}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutAnalytics"))}</p></div>
     <div class="card"><p style="margin:0">${esc(t("aboutPrivacy"))}</p></div>
     ${saveSectionHtml()}
     <div class="card"><p style="margin:0">${esc(t("aboutHelpQ"))} <a href="#/help">${esc(t("aboutHelpLink"))}</a></p></div>
-    <p class="small muted" style="text-align:center">${esc(aboutVersionsLine())}</p>
+    <div class="card">
+      <h2 style="margin:0 0 8px">${esc(t("currentVersion"))}</h2>
+      ${versionLines.map((l) => `<p style="margin:0">${esc(l)}</p>`).join("")}
+      <p class="small muted" style="margin:8px 0 0">${esc(t("versionsDatesNote"))}</p>
+    </div>
     <a class="btn" href="#/">← ${esc(t("back"))} ${esc(t("home"))}</a>`;
   wireSaveSection();
   focusTitle();
