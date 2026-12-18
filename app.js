@@ -254,6 +254,17 @@ const STR = {
     shareSub: "Send it to someone who uses WIC",
     shareText: "Covered Cart helps you check if WIC pays for a food in your state before you check out. It's free and needs no account.",
     shareCopied: "Link copied — paste it in a text or message to share it.",
+    phoneStripLine: "Covered Cart is made for your phone, so you can check foods right in the store.",
+    phoneStripBtn: "Get it on your phone",
+    phoneStripScan: "Point your phone camera at this code:",
+    phoneShareBtn: "Share",
+    phoneSms: "Text message",
+    phoneWhatsApp: "WhatsApp",
+    phoneEmail: "Email",
+    phoneCopy: "Copy link",
+    phoneCopied: "Link copied.",
+    phoneShareText: "Covered Cart — a free helper to check WIC foods in the store:",
+    phoneEmailSubject: "Covered Cart for your phone",
     stageTest: "TEST BUILD",
     stageDev: "DEV BUILD",
     stageTagTest: "TEST BUILD",
@@ -593,6 +604,17 @@ const STR = {
     shareSub: "Envíeselo a alguien que usa WIC",
     shareText: "Covered Cart le ayuda a ver si WIC paga por un alimento en su estado antes de pagar. Es gratis y no necesita una cuenta.",
     shareCopied: "Enlace copiado — péguelo en un texto o mensaje para compartirlo.",
+    phoneStripLine: "Covered Cart está hecho para su teléfono, para que pueda revisar los alimentos en la tienda.",
+    phoneStripBtn: "Llévelo en su teléfono",
+    phoneStripScan: "Apunte la cámara de su teléfono a este código:",
+    phoneShareBtn: "Compartir",
+    phoneSms: "Mensaje de texto",
+    phoneWhatsApp: "WhatsApp",
+    phoneEmail: "Correo",
+    phoneCopy: "Copiar el enlace",
+    phoneCopied: "Enlace copiado.",
+    phoneShareText: "Covered Cart — una ayuda gratis para revisar los alimentos de WIC en la tienda:",
+    phoneEmailSubject: "Covered Cart para su teléfono",
     stageTest: "VERSIÓN DE PRUEBA",
     stageDev: "VERSIÓN EN DESARROLLO",
     stageTagTest: "VERSIÓN DE PRUEBA",
@@ -1168,7 +1190,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.106";
+const APP_VERSION = "v0.1.107";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1188,6 +1210,116 @@ function renderStageBanner() {
   }
   b.dataset.stage = STAGE;
   b.textContent = t(STAGE === "test" ? "stageTest" : "stageDev") + " — " + APP_VERSION;
+}
+/* Desktop share strip (Bill, 2026-12-18): a wide-screen visitor is most
+   likely on a desktop or laptop, where the app works but is not where
+   it belongs — it is made for a phone, in the store. A slim strip
+   under the header (below the stage banner when there is one) says so
+   and offers a "Get it on your phone" panel for sending this stage's
+   address to the visitor's own phone: a QR code plus share links
+   (the phone's share sheet where offered, text message, WhatsApp,
+   email, copy link). styles.css shows the strip only at the wide
+   breakpoint (900px — the same one the wide layout uses); the element
+   is built on every screen and simply never displays on a phone.
+   The QR code is drawn on the device by the vendored qrcode.js
+   (kazuhikoarase qrcode-generator, MIT) — no image service and no
+   network call, so it renders offline like everything else. The
+   address shared here is THIS stage's root: the point is moving the
+   very build on screen to the visitor's phone (unlike shareApp on
+   the home screen, which always sends production to other people).
+   Dismissal is remembered for the session only (sessionStorage). */
+let phoneStripOpen = false;
+function phoneStripDismissed() {
+  try { return sessionStorage.getItem(LS_PREFIX + "phoneStrip") === "1"; } catch (e) { return false; }
+}
+function stageRootUrl() {
+  return location.origin + (STAGE ? "/" + STAGE + "/" : "/");
+}
+function phoneQrSvg(url) {
+  if (typeof qrcode !== "function") return "";
+  try {
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  } catch (e) { return ""; }
+}
+function renderPhoneStrip() {
+  let s = document.getElementById("phone-strip");
+  if (phoneStripDismissed()) { if (s) s.remove(); return; }
+  if (!s) {
+    s = document.createElement("div");
+    s.id = "phone-strip";
+    const head = document.querySelector(".sticky-head");
+    if (head && head.nextSibling) document.body.insertBefore(s, head.nextSibling);
+    else if (head) document.body.appendChild(s);
+    else document.body.prepend(s);
+  }
+  const url = stageRootUrl();
+  const msg = t("phoneShareText") + " " + url;
+  const shareBtn = typeof navigator !== "undefined" && typeof navigator.share === "function"
+    ? `<button type="button" class="phone-act" id="phone-share">${esc(t("phoneShareBtn"))}</button>` : "";
+  s.innerHTML = `
+  <div class="wrap phone-strip-in">
+    <div class="phone-strip-row">
+      <p class="phone-strip-line">📱 ${esc(t("phoneStripLine"))}</p>
+      <button type="button" class="phone-act" id="phone-strip-toggle" aria-expanded="${phoneStripOpen ? "true" : "false"}" aria-controls="phone-panel">${esc(t("phoneStripBtn"))}</button>
+      <button type="button" class="phone-strip-close" id="phone-strip-close" aria-label="${esc(t("saveClose"))}">✕</button>
+    </div>
+    <div class="phone-panel" id="phone-panel"${phoneStripOpen ? "" : " hidden"}>
+      <div class="phone-panel-qr">
+        <p class="phone-panel-label">${esc(t("phoneStripScan"))}</p>
+        <div class="phone-qr">${phoneQrSvg(url)}</div>
+        <p class="phone-url small">${esc(url)}</p>
+      </div>
+      <div class="phone-panel-links">
+        ${shareBtn}
+        <a class="phone-act" href="sms:?&body=${encodeURIComponent(msg)}">${esc(t("phoneSms"))}</a>
+        <a class="phone-act" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(t("phoneWhatsApp"))}</a>
+        <a class="phone-act" href="mailto:?subject=${encodeURIComponent(t("phoneEmailSubject"))}&body=${encodeURIComponent(t("phoneShareText") + "\n" + url)}">${esc(t("phoneEmail"))}</a>
+        <button type="button" class="phone-act" id="phone-copy">${esc(t("phoneCopy"))}</button>
+        <p class="small phone-copy-note" id="phone-copy-note" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("phone-strip-toggle").addEventListener("click", () => {
+    phoneStripOpen = !phoneStripOpen;
+    renderPhoneStrip();
+  });
+  document.getElementById("phone-strip-close").addEventListener("click", () => {
+    try { sessionStorage.setItem(LS_PREFIX + "phoneStrip", "1"); } catch (e) { /* private mode */ }
+    const el = document.getElementById("phone-strip");
+    if (el) el.remove();
+  });
+  const shareEl = document.getElementById("phone-share");
+  if (shareEl) shareEl.addEventListener("click", async () => {
+    try { await navigator.share({ title: "Covered Cart", text: t("phoneShareText"), url }); }
+    catch (e) { /* the user closed the share sheet — nothing to do */ }
+  });
+  const copyEl = document.getElementById("phone-copy");
+  if (copyEl) copyEl.addEventListener("click", () => copyPhoneLink());
+}
+async function copyPhoneLink() {
+  const note = document.getElementById("phone-copy-note");
+  const url = stageRootUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    if (note) note.textContent = t("phoneCopied");
+    return;
+  } catch (e) { /* fall through to the legacy path */ }
+  const inp = document.createElement("input");
+  inp.value = url;
+  inp.setAttribute("readonly", "");
+  inp.style.position = "absolute";
+  inp.style.left = "-9999px";
+  document.body.appendChild(inp);
+  inp.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { /* no copy path at all */ }
+  inp.remove();
+  /* If every copy path failed, the note shows the address itself as
+     plain selectable text (it is also printed under the QR code). */
+  if (note) note.textContent = ok ? t("phoneCopied") : url;
 }
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -1222,6 +1354,7 @@ window.addEventListener("resize", syncFootSpace);
 function setChrome() {
   document.documentElement.lang = lang;
   renderStageBanner();
+  renderPhoneStrip();
   document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   document.getElementById("lang-es").setAttribute("aria-pressed", lang === "es" ? "true" : "false");
   document.getElementById("foot-disclaimer").textContent = t("disclaimer");
