@@ -336,7 +336,22 @@ gate("geo-denied-messages", () => {
   assert(detBody.includes("manual && err && err.code === 1") && detBody.includes('t("geoDenied")') &&
     detBody.includes("geoDeniedKnown = true"),
     "state detection does not record a permission denial and show geoDenied on a manual denial");
-  return "the location buttons render only when availability is not known-denied (Permissions API probe + no-geolocation check); a denial from a real request is remembered for the session and hides them; the denial message is minimal — not available, pick manually (EN + ES); automatic detection stays silent";
+  /* Location outcome notices pop as the bottom toast (Bill,
+     2026-12-17): the same pop-up as the data-saved notice, through
+     the shared showToast presenter — not only inline text under the
+     button. The transient "finding…" progress lines are not outcomes
+     and stay inline. */
+  assert(appJs.includes("function showToast("), "no shared showToast presenter");
+  assert(sugBody.includes('showToast(t("storeGeoDenied"))') && sugBody.includes('showToast(t("storeGeoNone"))') &&
+    sugBody.includes('showToast(t("storeGeoFailed"))') && sugBody.includes('showToast(t("storeGeoImprecise"))'),
+    "store suggestion outcomes do not pop as the toast");
+  assert(sugBody.includes('note.textContent = t("storeGeoWorking")'),
+    "store suggestion progress line no longer stays inline");
+  assert(detBody.includes('showToast(t("geoDenied"))') && detBody.includes('showToast(t("geoUnavailable"))'),
+    "state detection manual outcomes do not pop as the toast");
+  assert(detBody.includes('note.textContent = t("findingState")'),
+    "state detection progress line no longer stays inline");
+  return "the location buttons render only when availability is not known-denied (Permissions API probe + no-geolocation check); a denial from a real request is remembered for the session and hides them; the denial message is minimal — not available, pick manually (EN + ES); automatic detection stays silent; manual-tap outcomes (denied / unavailable / none / failed / imprecise) pop as the shared bottom toast, progress lines stay inline";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
