@@ -22,3 +22,4 @@ Project documentation and tooling live in the CoveredCart/project repo, the proj
 
 Covered Cart is an independent helper, not an official WIC program product and not affiliated with any state WIC agency.
 
+
