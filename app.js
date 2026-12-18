@@ -2,10 +2,12 @@
 /* Covered Cart — WIC shopping helper for all 50 states and DC (51
    jurisdictions), in English and Spanish, offline-capable: browse, check,
    search, buying helpers, eligibility pre-screener, and My Shopping List.
-   No accounts, no tracking. User data stays on the phone — the single
-   exception is the store-suggestion location lookup (coordinates go to
-   OpenStreetMap's community servers, disclosed beside the button; spec
-   §5 as amended 2026-12-15, Bill's ruling). */
+   No accounts, no tracking. User data stays on the phone — including
+   the store-suggestion lookup, which matches the phone's position
+   against store locations bundled in the app's data packs, entirely
+   on-device (Bill, 2026-12-17; the earlier live lookup against
+   OpenStreetMap's community servers was retired the same day after
+   it proved unreliable from phones). */
 
 /* ------------------------------------------------------------- language */
 const STR = {
@@ -56,7 +58,7 @@ const STR = {
     storeGeoDenied: "Location is not available. Please pick your store from the list below.",
     storeGeoImprecise: "Your location isn't precise enough to find the store. Pick from the list below.",
     storeGeoSuggest: "Looks like you are at:",
-    storeGeoDisclosure: "To look for nearby stores, we send your location to OpenStreetMap's community servers. We don't keep it.",
+    storeGeoDisclosure: "To look for nearby stores, your phone checks store locations saved in the app. Your location is not sent anywhere, and we don't keep it.",
     aboutLink: "About",
     aboutTitle: "About Covered Cart",
     aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
@@ -393,7 +395,7 @@ const STR = {
     storeGeoDenied: "La ubicación no está disponible. Elija su tienda de la lista de abajo.",
     storeGeoImprecise: "Su ubicación no es lo bastante precisa para encontrar la tienda. Elija de la lista de abajo.",
     storeGeoSuggest: "Parece que está en:",
-    storeGeoDisclosure: "Para buscar tiendas cercanas, enviamos su ubicación a los servidores comunitarios de OpenStreetMap. No la guardamos.",
+    storeGeoDisclosure: "Para buscar tiendas cercanas, su teléfono revisa las ubicaciones de tiendas guardadas en la aplicación. Su ubicación no se envía a ningún lado, y no la guardamos.",
     aboutLink: "Acerca de",
     aboutTitle: "Acerca de Covered Cart",
     aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
@@ -783,6 +785,13 @@ function validateBrowsePack(p, rel) {
     throw new Error("browse pack shape: " + rel);
   }
 }
+function validateGeoPack(p, rel) {
+  if (!p || !Array.isArray(p.points) ||
+      !p.points.every((pt) => Array.isArray(pt) && typeof pt[0] === "string" &&
+        typeof pt[1] === "number" && typeof pt[2] === "number")) {
+    throw new Error("store-locations pack shape: " + rel);
+  }
+}
 function validateAplPack(p, rel) {
   if (!p || !Array.isArray(p.cats) || !Array.isArray(p.catsEs) ||
       p.catsEs.length !== p.cats.length || !p.codes || typeof p.codes !== "object" ||
@@ -813,6 +822,7 @@ function warmStatePacks(code) {
   const rels = [];
   if (st.browseFile) rels.push(String(st.browseFile).replace(/^data\//, ""));
   if (st.tier === 1) rels.push("apl-" + code.toLowerCase() + ".json");
+  rels.push("stores-geo-" + code.toLowerCase() + ".json");
   (async () => {
     let fetched = 0;
     for (const rel of rels) {
@@ -1105,7 +1115,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.102";
+const APP_VERSION = "v0.1.103";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1186,6 +1196,20 @@ async function loadApl(code) {
   aplPacks[code] = await fetchPackJson("apl-" + code.toLowerCase() + ".json",
     (p, rel) => { validateAplPack(p, rel); if (p.stateCode !== code) throw new Error("APL state mismatch: " + rel); });
   return aplPacks[code];
+}
+/* Store-location packs (Bill, 2026-12-17): one per state, chain
+   locations collected from OpenStreetMap by the data pipeline
+   (wic-checker/build-store-locations.py) and published through
+   CoveredCart/data like every other pack. Loaded through the same
+   fetchPackJson path — data-repo URL with the in-repo copy as
+   fallback — and matched on-device by suggestStoreFromLocation. */
+const geoPacks = {};
+async function loadGeoPack(code) {
+  code = code || stateCode;
+  if (geoPacks[code]) return geoPacks[code];
+  geoPacks[code] = await fetchPackJson("stores-geo-" + code.toLowerCase() + ".json",
+    (p, rel) => { validateGeoPack(p, rel); if (p.stateCode !== code) throw new Error("store-locations state mismatch: " + rel); });
+  return geoPacks[code];
 }
 /* Strip spaces/padding so UPC-A, EAN-13 and the APL's padded codes match. */
 function normalizeCode(raw) {
@@ -1439,15 +1463,17 @@ function distLabel(m) {
   return (ft / 5280).toFixed(1) + " mi";
 }
 
-/* Location suggestion (Bill, 2026-12-12; ruling 2026-12-15): suggest the
-   store from the phone's position via OpenStreetMap data; the shopper
-   always confirms — the store is never set silently. This is the app's
-   one disclosed exception to on-device handling: the precise coordinates
-   go to the Overpass community servers to run the lookup (and to the
-   fallback server if the first fails), and are never stored — only the
-   store the shopper confirms is kept. Disclosed beside the button
-   (storeGeoDisclosure); spec §5 amended to match. State detection, by
-   contrast, stays fully on-device (STATE_BOXES). */
+/* Location suggestion (Bill, 2026-12-12; on-device since 2026-12-17):
+   suggest the store from the phone's position against the store
+   locations bundled in the state's data pack — OpenStreetMap data
+   collected ahead of time by the data pipeline, matched entirely on
+   the phone. The shopper always confirms — the store is never set
+   silently. The coordinates are never sent anywhere and never
+   stored — only the store the shopper confirms is kept. Disclosed
+   beside the button (storeGeoDisclosure). State detection likewise
+   stays fully on-device (STATE_BOXES). The live Overpass lookup this
+   replaced was retired 2026-12-17: from a phone on a carrier network
+   every public Overpass server could time out at once. */
 async function suggestStoreFromLocation() {
   const note = document.getElementById("store-geo-note");
   const box = document.getElementById("store-suggest");
@@ -1491,54 +1517,24 @@ async function suggestStoreFromLocation() {
   if (!pos) { note.textContent = t("storeGeoNone"); return; }
   const { latitude, longitude, accuracy } = pos.coords;
   if (accuracy && accuracy > 1000) { note.textContent = t("storeGeoImprecise"); return; }
-  const q = `[out:json][timeout:15];(node["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude});way["shop"~"supermarket|convenience|grocery|department_store"](around:1500,${latitude},${longitude}););out center tags 30;`;
-  /* Parallel race (Bill, 2026-12-17): all three Overpass servers are
-     asked at once and the first valid answer wins — from a phone, any
-     one server can hang or be rate-limited while another answers
-     right away. The losers are aborted as soon as a winner lands.
-     Each request keeps its own 20-second timeout. */
-  const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.nchc.org.tw/api/interpreter"];
-  const controllers = endpoints.map(() => new AbortController());
-  const attempt = async (url, ctl) => {
-    const timer = setTimeout(() => ctl.abort(), 20000);
-    try {
-      const r = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "data=" + encodeURIComponent(q),
-        signal: ctl.signal,
-      });
-      if (!r.ok) throw new Error("store lookup HTTP " + r.status);
-      return await r.json();
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  const winning = await new Promise((resolve) => {
-    let failures = 0;
-    endpoints.forEach((url, i) => {
-      attempt(url, controllers[i]).then(
-        (d) => resolve(d),
-        () => { failures += 1; if (failures === endpoints.length) resolve(null); });
-    });
-  });
-  controllers.forEach((c) => c.abort());
-  let found = [];
-  if (winning) {
-    found = (winning.elements || []).map((el) => {
-      const lat = el.lat || (el.center && el.center.lat);
-      const lon = el.lon || (el.center && el.center.lon);
-      if (lat == null || !el.tags || !el.tags.name) return null;
-      const id = chainForStoreName(el.tags.name);
-      if (!id) return null;
-      return { id, name: el.tags.name, dist: distMeters(latitude, longitude, lat, lon) };
-    }).filter(Boolean);
+  /* Bundled locations (Bill, 2026-12-17): load the selected state's
+     store-location pack through the same data path as every other
+     pack and match on-device — points within 1500 m, nearest per
+     chain. If the pack cannot be loaded at all, that is a lookup
+     failure (storeGeoFailed), not "no store near you"; a pack that
+     loads with nothing in range keeps storeGeoNone. */
+  let geoPack;
+  try {
+    geoPack = await loadGeoPack(stateCode);
+  } catch (e) {
+    note.textContent = t("storeGeoFailed");
+    return;
   }
-  /* No server answered with usable data (Bill, 2026-12-17): that is a
-     lookup failure, not "no store near you" — say so honestly instead
-     of storeGeoNone. A server that answered with an empty result set
-     still counts as answered, and keeps the storeGeoNone path. */
-  if (!winning) { note.textContent = t("storeGeoFailed"); return; }
+  const found = [];
+  for (const pt of geoPack.points) {
+    const dist = distMeters(latitude, longitude, pt[1], pt[2]);
+    if (dist <= 1500) found.push({ id: pt[0], dist });
+  }
   const byChain = new Map();
   for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
   const matches = [...byChain.values()]
@@ -1549,7 +1545,7 @@ async function suggestStoreFromLocation() {
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
     const s = STORES.find((x) => x.id === m.id);
     return `<button type="button" class="btn btn-primary" data-suggest="${esc(m.id)}">
-      <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.name)}<span class="sub">${esc(m.name)} · ${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
+      <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.id)}<span class="sub">${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
   }).join("");
   box.querySelectorAll("[data-suggest]").forEach((b) =>
     b.addEventListener("click", () => {
