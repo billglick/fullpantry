@@ -444,6 +444,7 @@ ul.no li::before { content: "🚫"; }
 }
 .state-row:last-child { border-bottom: 0; }
 .state-row[hidden] { display: none; }
+.state-suggest-row { background: var(--green-bg); }
 .state-name { font-size: 1.15rem; font-weight: 700; }
 .state-row .badge { margin-left: auto; font-size: .78rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 .badge-t1 { background: #E2F1E6; color: #0B6B34; }

@@ -51,7 +51,7 @@ const STR = {
     storeSuggestTwo: "Is it one of these two stores?",
     storeSuggestOne: "Is this the store you're at?",
     fromLocation: "from your location",
-    storeGeoDisclosure: "Your phone automatically checks store locations saved in the app to suggest the closest stores. Your location is not sent anywhere, and we don't keep it.",
+    storeGeoDisclosure: "When you open the state or store chooser, your phone automatically checks your location on the device to suggest a state or the closest stores. Your state and store choices are kept on this phone until you change them. Your location is not sent anywhere, and we don't keep it.",
     aboutLink: "About",
     aboutTitle: "About Covered Cart",
     aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
@@ -394,7 +394,7 @@ const STR = {
     storeSuggestTwo: "¿Es una de estas dos tiendas?",
     storeSuggestOne: "¿Es esta la tienda donde se encuentra?",
     fromLocation: "según su ubicación",
-    storeGeoDisclosure: "Su teléfono revisa automáticamente las ubicaciones de tiendas guardadas en la aplicación para sugerir las tiendas más cercanas. Su ubicación no se envía a ningún lado, y no la guardamos.",
+    storeGeoDisclosure: "Cuando abre el selector de estado o de tienda, su teléfono revisa automáticamente su ubicación en el dispositivo para sugerir un estado o las tiendas más cercanas. Su estado y su tienda se guardan en este teléfono hasta que los cambie. Su ubicación no se envía a ningún lado, y no la guardamos.",
     aboutLink: "Acerca de",
     aboutTitle: "Acerca de Covered Cart",
     aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
@@ -1138,7 +1138,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.110";
+const APP_VERSION = "v0.1.111";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1401,10 +1401,20 @@ function groupIcon(name) {
    set by setChrome) shown in full on EVERY view — Bill, 2026-12-16,
    superseding the 2026-12-14 home-only full footer. Nothing per-view
    shows or hides any part of it. */
+/* Chooser-entry tracking (v0.1.111, Bill, 2026-12-18): a fresh
+   location attempt fires on every ENTRY to the state or store
+   chooser — and only on entry. route() clears each flag whenever
+   the shopper is somewhere else, so leaving and coming back counts
+   as a new entry, while a re-render that stays on the same chooser
+   (no route change away) does not fire a second attempt. */
+let stateChooserOpen = false;
+let storeChooserOpen = false;
 function route() {
   stopScan();
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
+  if (parts[0] !== "state") stateChooserOpen = false;
+  if (parts[0] !== "store") storeChooserOpen = false;
   /* Wide-screen layout (v0.1.44): home, browse and search use the full
      desktop width; every other view keeps a centered reading column.
      The class only has an effect at 900px and up (see styles.css) —
@@ -1528,13 +1538,15 @@ function renderStore() {
       location.hash = "#/";
     }));
   focusTitle();
-  /* Automatic store suggestion (Bill, 2026-12-18): no button — when
-     no store choice has ever been saved, the app simply tries the
-     location on its own. Success fills the suggestion box above the
-     picker; any failure shows nothing at all, and the picker below
-     is just there, unchanged. A saved choice of any kind (a store,
-     or "Any store") means the shopper has decided — no attempt. */
-  if (prefs.store === undefined) suggestStoreFromLocation();
+  /* Automatic store suggestion (Bill, 2026-12-18; fresh on every
+     entry, v0.1.111): no button — on ENTRY to this chooser the app
+     simply tries the location on its own, whether or not a store
+     choice is already saved. Success fills the suggestion box above
+     the picker; the saved store stays selected unless the shopper
+     taps a suggestion or another store. Any failure shows nothing
+     at all, and the picker below is just there, unchanged. A
+     re-render that never left this step does not fire again. */
+  if (!storeChooserOpen) { storeChooserOpen = true; suggestStoreFromLocation(); }
 }
 
 /* Store names as map data spells them -> our store list. */
@@ -1569,10 +1581,11 @@ function distLabel(m) {
 }
 
 /* Automatic location suggestion (Bill, 2026-12-12; on-device since
-   2026-12-17; automatic since 2026-12-18): there is no "Use my
-   location" button anymore (Bill, 2026-12-18) — when the store step
-   renders and no store choice is set yet, the app simply tries the
-   location on its own. The match runs against the store locations
+   2026-12-17; automatic since 2026-12-18; fresh on every chooser
+   entry since v0.1.111): there is no "Use my location" button
+   anymore (Bill, 2026-12-18) — when the shopper enters the store
+   step, the app simply tries the location on its own, whether or
+   not a store is already saved. The match runs against the store locations
    bundled in the state's data pack — OpenStreetMap data collected
    ahead of time by the data pipeline, matched entirely on the
    phone. On success the two closest stores appear above the picker
@@ -1700,6 +1713,8 @@ function renderState(firstRun) {
     <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
     <label class="fld"><span>${esc(t("searchStates"))}</span>
       <input type="search" id="state-search" autocomplete="off" placeholder="${esc(t("searchStates"))}"></label>
+    <p class="small muted">${esc(t("storeGeoDisclosure"))}</p>
+    <div id="state-suggest"></div>
     <div class="state-list">${rows}</div>
     <p id="state-none" class="small muted" hidden>${esc(t("noStateMatch"))}</p>
     ${stateCode ? `<a class="btn btn-small" href="#/">${esc(t("back"))} ${esc(t("home"))}</a>` : ""}`;
@@ -1715,16 +1730,20 @@ function renderState(firstRun) {
     });
     none.hidden = visible > 0;
   });
-  view.querySelectorAll(".state-row").forEach((r) =>
+  view.querySelectorAll("[data-code]").forEach((r) =>
     r.addEventListener("click", () => pickState(r.getAttribute("data-code"), false)));
   focusTitle();
-  /* Automatic state detection (Bill, 2026-12-18): no button — when
-     the state step renders with no state chosen yet, the app simply
-     tries the location on its own. Success picks the state (the
-     home banner then offers Change if it is wrong); any failure is
-     silent and the picker is simply there. A state already chosen
-     is never overridden by an automatic attempt. */
-  if (!stateCode) detectState();
+  /* Automatic state detection (Bill, 2026-12-18; fresh on every
+     entry, v0.1.111): no button — on ENTRY to this chooser the app
+     simply tries the location on its own, whether or not a state
+     is already saved. With no state saved, success picks the state
+     (the home banner then offers Change if it is wrong). With a
+     state saved, success NEVER switches it: the detected state is
+     offered as a suggestion pinned above the picker (see
+     detectState), and only a tap on it changes the state. Any
+     failure is silent and the picker is simply there. A re-render
+     that never left this step does not fire again. */
+  if (!stateChooserOpen) { stateChooserOpen = true; detectState(); }
 }
 
 function pickState(code, wasDetected) {
@@ -1745,30 +1764,54 @@ function pickState(code, wasDetected) {
   if ((location.hash || "#/") === "#/") route();
 }
 
-/* Automatic state detection (Bill, 2026-12-18): attempted when the
-   state step renders with no state chosen yet — there is no button
-   and there are no outcome messages. A fix that lands inside a
-   state box picks that state; denial, unavailability, timeout, or
+/* Automatic state detection (Bill, 2026-12-18; fresh on every
+   chooser entry, v0.1.111): attempted on entry to the state step —
+   there is no button and there are no outcome messages. A fix that
+   lands inside a state box: with NO state saved yet, it picks that
+   state; with a state ALREADY saved, it never switches anything —
+   the detected state is pinned above the picker as a suggestion
+   carrying the fromLocation note, and only the shopper's tap on it
+   calls pickState(code, true). A fix in the already-saved state
+   shows no suggestion at all. Denial, unavailability, timeout, or
    a fix outside every box all end silently with the picker simply
    there. Coordinates are used here only; never stored or sent. */
+let detectStateInFlight = false;
 function detectState() {
+  if (detectStateInFlight) return;
   if (!navigator.geolocation) return;
+  detectStateInFlight = true;
   navigator.geolocation.getCurrentPosition(
     (pos) => {
+      detectStateInFlight = false;
       const { latitude, longitude } = pos.coords; // used here only; never stored or sent
       /* Nearest box center wins where the rough boxes overlap (state
          borders) — first-match would be arbitrary there. */
-      let box = null, bestDist = Infinity;
+      let sbox = null, bestDist = Infinity;
       for (const b of STATE_BOXES) {
         if (latitude < b.minLat || latitude > b.maxLat || longitude < b.minLng || longitude > b.maxLng) continue;
         const dLat = latitude - (b.minLat + b.maxLat) / 2;
         const dLng = longitude - (b.minLng + b.maxLng) / 2;
         const dist = dLat * dLat + dLng * dLng;
-        if (dist < bestDist) { bestDist = dist; box = b; }
+        if (dist < bestDist) { bestDist = dist; sbox = b; }
       }
-      if (box && STATES[box.code]) pickState(box.code, true);
+      if (!sbox || !STATES[sbox.code]) return;
+      if (!stateCode) { pickState(sbox.code, true); return; }
+      if (sbox.code === stateCode) return;
+      /* Saved-state case: suggestion only, never a switch. The view
+         may have moved on while the fix was collected — write into
+         the suggestion box on screen now, or not at all. */
+      const sug = document.getElementById("state-suggest");
+      if (!sug) return;
+      const st = STATES[sbox.code];
+      sug.innerHTML = `<div class="state-list"><button type="button" class="state-row state-suggest-row" data-suggest-state="${esc(sbox.code)}">
+      <span class="state-name">${esc(st.name)}</span>
+      <span class="small muted">${esc(t("fromLocation"))}</span>
+      <span class="badge ${st.tier === 1 ? "badge-t1" : "badge-t2"}">${esc(t(st.tier === 1 ? "tierShort1" : "tierShort2"))}</span>
+    </button></div>`;
+      sug.querySelectorAll("[data-suggest-state]").forEach((b) =>
+        b.addEventListener("click", () => pickState(b.getAttribute("data-suggest-state"), true)));
     },
-    () => { /* any failure is silent — the picker is simply there */ },
+    () => { detectStateInFlight = false; /* any failure is silent — the picker is simply there */ },
     { timeout: 8000, maximumAge: 600000 }
   );
 }

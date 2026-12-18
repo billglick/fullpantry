@@ -341,16 +341,22 @@ gate("automatic-location", () => {
   const rsEnd = appJs.indexOf("function pickState(", rsStart);
   assert(rsStart > -1 && rsEnd > rsStart, "renderState not found");
   const rsBody = appJs.slice(rsStart, rsEnd);
-  assert(rsBody.includes("if (!stateCode) detectState();"),
-    "state step does not attempt detection automatically when no state is chosen");
+  assert(rsBody.includes("if (!stateChooserOpen) { stateChooserOpen = true; detectState(); }"),
+    "state step does not attempt a fresh detection on entry (v0.1.111 entry guard)");
+  assert(rsBody.includes('id="state-suggest"'),
+    "state step has no suggestion box for the saved-state case");
+  assert(rsBody.includes('t("storeGeoDisclosure")'),
+    "state step does not carry the location disclosure");
   const rtStart = appJs.indexOf("function renderStore(");
   const rtEnd = appJs.indexOf("STORE_NAME_PATTERNS_BUILTIN", rtStart);
   assert(rtStart > -1 && rtEnd > rtStart, "renderStore not found");
   const rtBody = appJs.slice(rtStart, rtEnd);
   assert(rtBody.includes('id="store-geo-disclosure"'),
     "store step lost the location disclosure");
-  assert(rtBody.includes("if (prefs.store === undefined) suggestStoreFromLocation();"),
-    "store step does not attempt the suggestion automatically when no store choice is saved");
+  assert(rtBody.includes("if (!storeChooserOpen) { storeChooserOpen = true; suggestStoreFromLocation(); }"),
+    "store step does not attempt a fresh suggestion on entry (v0.1.111 entry guard)");
+  assert(!rtBody.includes("prefs.store === undefined"),
+    "store step still gates the suggestion on no saved store choice");
   const sugStart = appJs.indexOf("async function suggestStoreFromLocation(");
   const sugEnd = appJs.indexOf("function renderState(", sugStart);
   assert(sugStart > -1 && sugEnd > sugStart, "suggestStoreFromLocation not found");
@@ -369,10 +375,30 @@ gate("automatic-location", () => {
   const detEnd = appJs.indexOf("function stopScan(", detStart);
   assert(detStart > -1 && detEnd > detStart, "detectState not found");
   const detBody = appJs.slice(detStart, detEnd);
-  assert(detBody.includes("pickState(box.code, true)"),
-    "state detection no longer picks the detected state");
+  assert(detBody.includes("if (!stateCode) { pickState(sbox.code, true); return; }"),
+    "state detection no longer auto-picks the detected state when no state is saved");
+  assert(detBody.includes("if (sbox.code === stateCode) return;"),
+    "state detection does not suppress the suggestion when the fix is the saved state");
+  assert(detBody.includes('data-suggest-state="') && detBody.includes('t("fromLocation")') &&
+    detBody.includes('pickState(b.getAttribute("data-suggest-state"), true)'),
+    "saved-state detection does not render a from-location suggestion whose tap picks with detected=true");
   assert(!detBody.includes("textContent") && !detBody.includes("showToast("),
     "state detection still renders an outcome or progress message");
+  /* v0.1.111 entry semantics live in route(): leaving a chooser
+     clears its entry flag, so coming back fires a fresh attempt. */
+  const routeStart = appJs.indexOf("function route(");
+  const routeEnd = appJs.indexOf("window.addEventListener(\"hashchange\"", routeStart);
+  assert(routeStart > -1 && routeEnd > routeStart, "route not found");
+  const routeBody = appJs.slice(routeStart, routeEnd);
+  assert(routeBody.includes('if (parts[0] !== "state") stateChooserOpen = false;') &&
+    routeBody.includes('if (parts[0] !== "store") storeChooserOpen = false;'),
+    "route() does not clear the chooser entry flags on leaving — re-entry would not retry");
+  /* No-expiry confirmation: the localStorage mirror that loadPrefs
+     restores from carries no TTL, and no prefs key is ever written
+     with an expiry — the only max-age in the prefs path is the
+     cookie's own, and loadPrefs falls back to the mirror. */
+  assert(!/localStorage\.setItem\([^)]*(expir|max-age|ttl)/i.test(appJs),
+    "a prefs write carries an expiry/TTL");
   /* v0.1.110 (Bill, 2026-12-18): the silent automatic flows left no
      visible trace that location had been used — Bill, looking at dev
      with a saved state and store, could not tell it was on at all.
@@ -403,7 +429,7 @@ gate("automatic-location", () => {
     "pickState no longer derives the detected flag from wasDetected alone — a manual pick could keep the note");
   assert(rsBody.includes('pickState(r.getAttribute("data-code"), false)'),
     "state rows no longer pick manually (wasDetected=false) — the note could survive a manual change");
-  return "no location buttons, popover, probe or outcome strings remain; the state step auto-detects when no state is chosen and the store step auto-suggests when no store choice is saved, every failure silent; the store header is the one/two-store question in EN + ES, the disclosure describes automatic use, and the match takes the two nearest applicable stores with no distance cap; a detected state and the store suggestions carry a small muted from-your-location note (EN + ES), and a manual state pick clears the detected flag so the note cannot survive it";
+  return "no location buttons, popover, probe or outcome strings remain; since v0.1.111 both choosers make a fresh location attempt on every entry regardless of saved choices (entry flags cleared on leaving), a saved state is never switched by an attempt — the detected state appears only as a from-location suggestion above the picker, suppressed when it equals the saved state — and the store suggestion box renders even with a store saved, every failure silent; the store header is the one/two-store question in EN + ES, the disclosure describes chooser-entry automatic use in both languages, and the match takes the two nearest applicable stores with no distance cap; a detected state and the store suggestions carry a small muted from-your-location note (EN + ES), and a manual state pick clears the detected flag so the note cannot survive it";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
@@ -681,6 +707,157 @@ function gateAsync(name, fn) {
     }
   })());
 }
+
+/* 7b. Chooser location refresh (v0.1.111, Bill, 2026-12-18) — the
+       DOM-stub harness pattern from v0.1.110's gates, extended to the
+       fresh-attempt-on-entry rules: entering the state or store
+       chooser ALWAYS tries location fresh, saved choices are never
+       changed by an attempt alone, and failures stay silent. */
+gateAsync("chooser-location-refresh", async () => {
+  const extractFn = (name) => {
+    let start = appJs.indexOf(`function ${name}(`);
+    assert(start > -1, `${name} not found in app.js`);
+    if (appJs.slice(start - 6, start) === "async ") start -= 6;
+    let depth = 0;
+    for (let i = appJs.indexOf("{", start); i < appJs.length; i++) {
+      if (appJs[i] === "{") depth++;
+      else if (appJs[i] === "}") { depth--; if (!depth) return appJs.slice(start, i + 1); }
+    }
+    throw new Error(`${name}: unbalanced braces`);
+  };
+  const strStart = appJs.indexOf("const STR = {");
+  const strEnd = appJs.indexOf("\n};", strStart);
+  const STR = eval(appJs.slice(strStart, strEnd + 3) + "\n;STR;");
+  const boxesStart = appJs.indexOf("const STATE_BOXES =");
+  const boxesEnd = appJs.indexOf("\n];", boxesStart);
+  const boxesSrc = appJs.slice(boxesStart, boxesEnd + 3);
+  /* Stub DOM: per-id elements; suggestion boxes parse their own
+     innerHTML for the buttons the app wired, so a tap is a real
+     listener call. */
+  const makeEl = (id) => ({
+    id, innerHTML: "", textContent: "", value: "", hidden: false, listeners: {},
+    addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+    setAttribute() {}, focus() {},
+    classList: { add() {}, remove() {}, toggle() {} },
+    querySelector() { return makeEl("q"); },
+    querySelectorAll(sel) {
+      const attr = sel.includes("data-suggest-state") ? "data-suggest-state"
+        : sel.includes("data-suggest") ? "data-suggest"
+        : sel.includes("data-code") ? "data-code"
+        : sel.includes("data-store") ? "data-store" : null;
+      if (!attr) return [];
+      /* Cache per innerHTML so the objects the app wired are the
+         same objects the harness later taps. */
+      if (this._btnCache && this._btnCache.html === this.innerHTML && this._btnCache.attr === attr) return this._btnCache.btns;
+      const btns = [...this.innerHTML.matchAll(new RegExp(attr + '="([^"]*)"', "g"))].map((m) => ({
+        _v: m[1], listeners: {},
+        getAttribute() { return this._v; },
+        addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+        querySelector() { return { textContent: "" }; },
+      }));
+      this._btnCache = { html: this.innerHTML, attr, btns };
+      return btns;
+    },
+  });
+  const makeDocument = () => {
+    const els = new Map();
+    return { getElementById(id) { if (!els.has(id)) els.set(id, makeEl(id)); return els.get(id); } };
+  };
+  let document = makeDocument();
+  let view = document.getElementById("view");
+  const window = { scrollTo() {} };
+  let lang = "en";
+  let stateCode = "IL";
+  let storeId = "";
+  let prefs = { state: "IL", store: "walmart" };
+  let detectedOnce = false;
+  let stateChooserOpen = false, storeChooserOpen = false;
+  let detectStateInFlight = false, suggestInFlight = false;
+  const STATES = { IL: { tier: 1, name: "Illinois" }, IN: { tier: 1, name: "Indiana" } };
+  const STORES = [
+    { id: "walmart", name: "Walmart", brands: ["Great Value"], states: ["all"] },
+    { id: "kroger", name: "Kroger", brands: ["Kroger"], states: ["all"] },
+  ];
+  let STORE_NAME_PATTERNS = [];
+  /* Geo control: IL center, IN center, or denial. */
+  const FIX = { IL: { latitude: 39.8, longitude: -89.35, accuracy: 10 }, IN: { latitude: 39.8, longitude: -86.15, accuracy: 10 } };
+  let geoMode = "IN";
+  let geoCalls = 0, watchCalls = 0;
+  const navigator = { geolocation: {
+    getCurrentPosition(ok, err) { geoCalls++; if (geoMode === "deny") err(new Error("denied")); else ok({ coords: FIX[geoMode] }); },
+    watchPosition(ok, err) { watchCalls++; if (geoMode === "deny") { err(new Error("denied")); return 1; } ok({ coords: FIX[stateCode === "IN" ? "IN" : "IL"] }); return 1; },
+    clearWatch() {},
+  } };
+  const location = { hash: "#/state" };
+  const savePrefs = () => {};
+  const warmStatePacks = () => {};
+  const setChrome = () => {};
+  const focusTitle = () => {};
+  const route = () => {};
+  const currentStore = () => STORES.find((s) => s.id === storeId) || null;
+  const loadGeoPack = async () => ({ points: [["walmart", 39.801, -89.351], ["kroger", 39.81, -89.36]] });
+  const names = ["t", "esc", "storeAppliesTo", "distMeters", "distLabel", "renderState", "pickState", "detectState", "renderStore", "suggestStoreFromLocation"];
+  const F = eval(boxesSrc + "\n" + names.map(extractFn).join("\n") +
+    "\n;({ renderState, renderStore, pickState, detectState });");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const resetFlags = () => { stateChooserOpen = false; storeChooserOpen = false; detectStateInFlight = false; suggestInFlight = false; };
+
+  /* (1) State saved (IL) + enter chooser + fix in IN: suggestion
+     appears, saved state unchanged until tap; tap switches with
+     detected=true. */
+  resetFlags(); geoMode = "IN"; stateCode = "IL"; prefs = { state: "IL", store: "walmart" }; detectedOnce = false;
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderState(false);
+  const sug = document.getElementById("state-suggest");
+  assert(sug.innerHTML.includes('data-suggest-state="IN"'), `saved-state suggestion did not appear: ${sug.innerHTML.slice(0, 200)}`);
+  assert(sug.innerHTML.includes(STR.en.fromLocation), "state suggestion lacks the from-your-location note");
+  assert(stateCode === "IL" && prefs.state === "IL", "the attempt alone switched the saved state");
+  assert(detectedOnce === false, "the attempt alone set the detected flag");
+  const btns = sug.querySelectorAll("[data-suggest-state]");
+  assert(btns.length === 1 && btns[0].listeners.click, "suggestion button was not wired");
+  btns[0].listeners.click.forEach((fn) => fn());
+  assert(stateCode === "IN" && prefs.state === "IN", "tapping the suggestion did not switch the state");
+  assert(detectedOnce === true && prefs.detected === true, "tapping the suggestion did not set detected=true");
+
+  /* (2) State saved + fix in the SAME state: no suggestion. */
+  resetFlags(); geoMode = "IL"; stateCode = "IL"; prefs = { state: "IL" };
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderState(false);
+  assert(document.getElementById("state-suggest").innerHTML === "", "a same-state fix rendered a suggestion");
+  assert(stateCode === "IL", "same-state fix changed the state");
+
+  /* (3) No state saved + fix: auto-pick as before. */
+  resetFlags(); geoMode = "IN"; stateCode = null; prefs = {};
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderState(true);
+  assert(stateCode === "IN" && prefs.state === "IN" && detectedOnce === true,
+    "the no-saved-state fix did not auto-pick the detected state");
+
+  /* (4) Store saved + enter store step + fix: suggestion box
+     appears, saved store unchanged. */
+  resetFlags(); geoMode = "IL"; stateCode = "IL"; storeId = "kroger"; prefs = { state: "IL", store: "kroger" };
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderStore();
+  await sleep(50);
+  const sbox = document.getElementById("store-suggest");
+  assert(sbox.innerHTML.includes('data-suggest="'), `store suggestion box did not render with a store saved: ${sbox.innerHTML.slice(0, 200)}`);
+  assert(sbox.innerHTML.includes(STR.en.fromLocation), "store suggestion lacks the from-your-location note");
+  assert(storeId === "kroger" && prefs.store === "kroger", "the store attempt changed the saved store");
+
+  /* (5) Denial: nothing appears on either step. */
+  resetFlags(); geoMode = "deny"; stateCode = "IL"; storeId = "kroger"; prefs = { state: "IL", store: "kroger" };
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderState(false);
+  assert(document.getElementById("state-suggest").innerHTML === "", "denial rendered a state suggestion");
+  assert(stateCode === "IL", "denial changed the saved state");
+  resetFlags();
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderStore();
+  await sleep(50);
+  assert(document.getElementById("store-suggest").innerHTML === "", "denial rendered a store suggestion");
+  assert(storeId === "kroger", "denial changed the saved store");
+  return "state saved + different-state fix → suggestion only, tap switches with detected=true; same-state fix → no suggestion; no state saved → auto-pick; store saved → suggestion box renders, saved store unchanged; denial → nothing on either step";
+});
 
 /* 15. List pointer model (v0.1.84) — Bill, 2026-12-16: "The list
        items should just point to data, and if that data happens to
