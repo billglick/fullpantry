@@ -846,24 +846,29 @@ function warmStatePacks(code) {
   })();
 }
 
-/* Offline-ready toast (v0.1.79 added the notice as a persistent home
-   line; v0.1.80 makes it a temporary pop-up — Bill's feedback after
-   seeing it live). Same honesty rules: it fires only from a completed
-   warm-up of the CURRENTLY selected state (warmStatePacks, above),
-   never for a different state and never for previous-edition data.
-   Presentation: a bottom-anchored toast, role="status" so it is
-   announced politely, with a real close button; it auto-hides after
-   ~6 seconds and never blocks the app. Anti-nag: at most one pop per
-   state + data edition per session (toastShown) — a genuinely new
-   save, e.g. a new edition's warm-up completing, may pop again. */
+/* Bottom toast (v0.1.80; generalized v0.1.105): a temporary
+   bottom-anchored pop-up — role="status" so it is announced
+   politely, with a real close button; it auto-hides after ~6
+   seconds, never blocks the app, and never steals focus.
+   showToast(message) is the shared presenter; callers pass the
+   already-localized message text. Two families use it:
+   - The offline-ready notice (showOfflineToast; v0.1.79 added it as
+     a persistent home line, v0.1.80 made it this pop-up — Bill's
+     feedback after seeing it live). Same honesty rules: it fires
+     only from a completed warm-up of the CURRENTLY selected state
+     (warmStatePacks, above), never for a different state and never
+     for previous-edition data. Anti-nag: at most one pop per state
+     + data edition per session (toastShown) — a genuinely new save,
+     e.g. a new edition's warm-up completing, may pop again.
+   - The location outcome notices (Bill, 2026-12-17): the state
+     detection and store suggestion flows report their outcomes —
+     location not available, no store near, lookup failed, fix too
+     imprecise — as this same pop-up, like the data-saved notice,
+     instead of only as inline text under the button. The transient
+     "finding…" progress lines are not outcomes and stay inline. */
 const toastShown = new Set();
-let offlineToastTimer = null;
-function showOfflineToast(code) {
-  const st = STATES[code];
-  if (!st || code !== stateCode) return;
-  const key = code + "|" + (dataTag || "");
-  if (toastShown.has(key)) return;
-  toastShown.add(key);
+let toastTimer = null;
+function showToast(message) {
   let el = document.getElementById("offline-toast");
   if (!el) {
     el = document.createElement("div");
@@ -872,17 +877,25 @@ function showOfflineToast(code) {
     el.setAttribute("aria-live", "polite");
     document.body.appendChild(el);
   }
-  el.innerHTML = `<span class="grow">✓ ${esc(t("offlineSaved", { state: st.name }))}</span>
+  el.innerHTML = `<span class="grow">${esc(message)}</span>
     <button type="button" class="toast-close" id="offline-toast-close" aria-label="${esc(t("saveClose"))}">✕</button>`;
   el.hidden = false;
-  document.getElementById("offline-toast-close").addEventListener("click", hideOfflineToast);
-  if (offlineToastTimer) clearTimeout(offlineToastTimer);
-  offlineToastTimer = setTimeout(hideOfflineToast, 6000);
+  document.getElementById("offline-toast-close").addEventListener("click", hideToast);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 6000);
 }
-function hideOfflineToast() {
+function hideToast() {
   const el = document.getElementById("offline-toast");
   if (el) el.hidden = true;
-  if (offlineToastTimer) { clearTimeout(offlineToastTimer); offlineToastTimer = null; }
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+}
+function showOfflineToast(code) {
+  const st = STATES[code];
+  if (!st || code !== stateCode) return;
+  const key = code + "|" + (dataTag || "");
+  if (toastShown.has(key)) return;
+  toastShown.add(key);
+  showToast("✓ " + t("offlineSaved", { state: st.name }));
 }
 
 async function loadStates() {
@@ -1119,7 +1132,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.104";
+const APP_VERSION = "v0.1.105";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1477,11 +1490,14 @@ function distLabel(m) {
    beside the button (storeGeoDisclosure). State detection likewise
    stays fully on-device (STATE_BOXES). The live Overpass lookup this
    replaced was retired 2026-12-17: from a phone on a carrier network
-   every public Overpass server could time out at once. */
+   every public Overpass server could time out at once. Outcomes
+   (denied / none / failed / imprecise) pop as the bottom toast
+   (showToast, v0.1.105); only the "finding…" progress line stays in
+   the inline note. */
 async function suggestStoreFromLocation() {
   const note = document.getElementById("store-geo-note");
   const box = document.getElementById("store-suggest");
-  if (!navigator.geolocation) { note.textContent = t("storeGeoNone"); return; }
+  if (!navigator.geolocation) { showToast(t("storeGeoNone")); return; }
   note.textContent = t("storeGeoWorking");
   box.innerHTML = "";
   /* Best-fix collection (Bill, 2026-12-17): a single coarse fix was
@@ -1517,10 +1533,10 @@ async function suggestStoreFromLocation() {
         { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
     } catch (e) { finish(); }
   });
-  if (denied) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = t("storeGeoDenied"); return; }
-  if (!pos) { note.textContent = t("storeGeoNone"); return; }
+  if (denied) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = ""; showToast(t("storeGeoDenied")); return; }
+  if (!pos) { note.textContent = ""; showToast(t("storeGeoNone")); return; }
   const { latitude, longitude, accuracy } = pos.coords;
-  if (accuracy && accuracy > 1000) { note.textContent = t("storeGeoImprecise"); return; }
+  if (accuracy && accuracy > 1000) { note.textContent = ""; showToast(t("storeGeoImprecise")); return; }
   /* Bundled locations (Bill, 2026-12-17): load the selected state's
      store-location pack through the same data path as every other
      pack and match on-device — points within 1500 m, nearest per
@@ -1531,7 +1547,8 @@ async function suggestStoreFromLocation() {
   try {
     geoPack = await loadGeoPack(stateCode);
   } catch (e) {
-    note.textContent = t("storeGeoFailed");
+    note.textContent = "";
+    showToast(t("storeGeoFailed"));
     return;
   }
   const found = [];
@@ -1544,7 +1561,7 @@ async function suggestStoreFromLocation() {
   const matches = [...byChain.values()]
     .filter((f) => storeAppliesTo(STORES.find((x) => x.id === f.id), stateCode))
     .sort((a, b) => a.dist - b.dist).slice(0, 3);
-  if (!matches.length) { note.textContent = t("storeGeoNone"); return; }
+  if (!matches.length) { note.textContent = ""; showToast(t("storeGeoNone")); return; }
   note.textContent = "";
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
     const s = STORES.find((x) => x.id === m.id);
@@ -1622,8 +1639,11 @@ function pickState(code, wasDetected) {
 function detectState(manual) {
   const note = document.getElementById("geo-note");
   /* v0.1.75: this is the state picker, not the scanner — it gets its own
-     string instead of the camera error (adjudicated fix G9). */
-  if (!("geolocation" in navigator)) { if (note && manual) note.textContent = t("geoUnavailable"); return; }
+     string instead of the camera error (adjudicated fix G9). v0.1.105:
+     the manual-tap outcomes pop as the bottom toast (showToast), like
+     the data-saved notice; automatic detection stays silent, and the
+     "finding…" progress line stays in the inline note. */
+  if (!("geolocation" in navigator)) { if (manual) showToast(t("geoUnavailable")); return; }
   if (note) note.textContent = t("findingState");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -1643,7 +1663,8 @@ function detectState(manual) {
     },
     (err) => {
       if (err && err.code === 1) { geoDeniedKnown = true; refreshGeoButtons(); }
-      if (note) note.textContent = (manual && err && err.code === 1) ? t("geoDenied") : "";
+      if (note) note.textContent = "";
+      if (manual && err && err.code === 1) showToast(t("geoDenied"));
     },
     { timeout: 8000, maximumAge: 600000 }
   );
