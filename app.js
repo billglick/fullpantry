@@ -846,26 +846,23 @@ function warmStatePacks(code) {
   })();
 }
 
-/* Bottom toast (v0.1.80; generalized v0.1.105): a temporary
-   bottom-anchored pop-up — role="status" so it is announced
-   politely, with a real close button; it auto-hides after ~6
-   seconds, never blocks the app, and never steals focus.
-   showToast(message) is the shared presenter; callers pass the
-   already-localized message text. Two families use it:
-   - The offline-ready notice (showOfflineToast; v0.1.79 added it as
-     a persistent home line, v0.1.80 made it this pop-up — Bill's
-     feedback after seeing it live). Same honesty rules: it fires
-     only from a completed warm-up of the CURRENTLY selected state
-     (warmStatePacks, above), never for a different state and never
-     for previous-edition data. Anti-nag: at most one pop per state
-     + data edition per session (toastShown) — a genuinely new save,
-     e.g. a new edition's warm-up completing, may pop again.
-   - The location outcome notices (Bill, 2026-12-17): the state
-     detection and store suggestion flows report their outcomes —
-     location not available, no store near, lookup failed, fix too
-     imprecise — as this same pop-up, like the data-saved notice,
-     instead of only as inline text under the button. The transient
-     "finding…" progress lines are not outcomes and stay inline. */
+/* Bottom toast (v0.1.80): a temporary bottom-anchored pop-up —
+   role="status" so it is announced politely, with a real close
+   button; it auto-hides after ~6 seconds, never blocks the app,
+   and never steals focus. showToast(message) is the presenter;
+   callers pass the already-localized message text. Its one job is
+   the offline-ready notice (showOfflineToast; v0.1.79 added it as
+   a persistent home line, v0.1.80 made it this pop-up — Bill's
+   feedback after seeing it live). Same honesty rules: it fires
+   only from a completed warm-up of the CURRENTLY selected state
+   (warmStatePacks, above), never for a different state and never
+   for previous-edition data. Anti-nag: at most one pop per state
+   + data edition per session (toastShown) — a genuinely new save,
+   e.g. a new edition's warm-up completing, may pop again.
+   (v0.1.105 briefly routed the location outcome notices through
+   this toast too; Bill asked for those right over the "Use my
+   location" button instead — they live in the geo popover below,
+   v0.1.106.) */
 const toastShown = new Set();
 let toastTimer = null;
 function showToast(message) {
@@ -896,6 +893,45 @@ function showOfflineToast(code) {
   if (toastShown.has(key)) return;
   toastShown.add(key);
   showToast("✓ " + t("offlineSaved", { state: st.name }));
+}
+
+/* Location outcome popover (Bill, 2026-12-17, v0.1.106): the two
+   location flows report their outcomes — location not available,
+   no store near, lookup failed, fix too imprecise — in a small
+   bubble anchored right over the "Use my location" button that
+   started the flow, not in the bottom toast (v0.1.105) and not
+   only as inline text under the button (before that). Each button
+   renders inside a .geo-anchor wrapper; the popover is absolutely
+   positioned above the wrapper, so it overlays the page and never
+   pushes the layout around. role="status" announces it politely;
+   it never steals focus; it auto-hides after ~6 seconds and has a
+   close button. Tapping the button again dismisses it (each flow
+   hides it on entry, before its outcome lands), and navigating
+   away dismisses it (it lives inside the view, which every route
+   re-renders). The known-denied path removes the button itself
+   (refreshGeoButtons) but leaves the anchor, so a denial popover
+   still appears where the button was. Callers pass the anchor id
+   of the button that started their flow and the already-localized
+   message text. The transient "finding…" progress lines are not
+   outcomes and stay inline. */
+let geoPopTimer = null;
+function showGeoPopover(anchorId, message) {
+  const anchor = document.getElementById(anchorId);
+  hideGeoPopover();
+  if (!anchor) return;
+  const el = document.createElement("div");
+  el.className = "geo-popover";
+  el.setAttribute("role", "status");
+  el.setAttribute("aria-live", "polite");
+  el.innerHTML = `<span class="grow">${esc(message)}</span>
+    <button type="button" class="toast-close" id="geo-pop-close" aria-label="${esc(t("saveClose"))}">✕</button>`;
+  anchor.appendChild(el);
+  document.getElementById("geo-pop-close").addEventListener("click", hideGeoPopover);
+  geoPopTimer = setTimeout(hideGeoPopover, 6000);
+}
+function hideGeoPopover() {
+  document.querySelectorAll(".geo-popover").forEach((el) => el.remove());
+  if (geoPopTimer) { clearTimeout(geoPopTimer); geoPopTimer = null; }
 }
 
 async function loadStates() {
@@ -1132,7 +1168,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.105";
+const APP_VERSION = "v0.1.106";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1431,7 +1467,7 @@ function renderStore() {
     <h1>${esc(t("pickStore"))}</h1>
     <p class="muted">${esc(t("storeNote"))}</p>
     <p class="small muted">${esc(t("storeWicNote"))}</p>
-    ${geoButtonOk() ? `<button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>
+    ${geoButtonOk() ? `<span class="geo-anchor" id="store-geo-btn-anchor"><button type="button" id="store-geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button></span>
     <p id="store-geo-disclosure" class="small muted" style="margin:6px 0 0">${esc(t("storeGeoDisclosure"))}</p>` : ""}
     <div id="store-geo-note" class="small muted" aria-live="polite"></div>
     <div id="store-suggest"></div>
@@ -1491,13 +1527,14 @@ function distLabel(m) {
    stays fully on-device (STATE_BOXES). The live Overpass lookup this
    replaced was retired 2026-12-17: from a phone on a carrier network
    every public Overpass server could time out at once. Outcomes
-   (denied / none / failed / imprecise) pop as the bottom toast
-   (showToast, v0.1.105); only the "finding…" progress line stays in
-   the inline note. */
+   (denied / none / failed / imprecise) pop in the geo popover over
+   the store button (showGeoPopover, v0.1.106); only the "finding…"
+   progress line stays in the inline note. */
 async function suggestStoreFromLocation() {
   const note = document.getElementById("store-geo-note");
   const box = document.getElementById("store-suggest");
-  if (!navigator.geolocation) { showToast(t("storeGeoNone")); return; }
+  hideGeoPopover();
+  if (!navigator.geolocation) { showGeoPopover("store-geo-btn-anchor", t("storeGeoNone")); return; }
   note.textContent = t("storeGeoWorking");
   box.innerHTML = "";
   /* Best-fix collection (Bill, 2026-12-17): a single coarse fix was
@@ -1533,10 +1570,10 @@ async function suggestStoreFromLocation() {
         { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
     } catch (e) { finish(); }
   });
-  if (denied) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = ""; showToast(t("storeGeoDenied")); return; }
-  if (!pos) { note.textContent = ""; showToast(t("storeGeoNone")); return; }
+  if (denied) { geoDeniedKnown = true; refreshGeoButtons(); note.textContent = ""; showGeoPopover("store-geo-btn-anchor", t("storeGeoDenied")); return; }
+  if (!pos) { note.textContent = ""; showGeoPopover("store-geo-btn-anchor", t("storeGeoNone")); return; }
   const { latitude, longitude, accuracy } = pos.coords;
-  if (accuracy && accuracy > 1000) { note.textContent = ""; showToast(t("storeGeoImprecise")); return; }
+  if (accuracy && accuracy > 1000) { note.textContent = ""; showGeoPopover("store-geo-btn-anchor", t("storeGeoImprecise")); return; }
   /* Bundled locations (Bill, 2026-12-17): load the selected state's
      store-location pack through the same data path as every other
      pack and match on-device — points within 1500 m, nearest per
@@ -1548,7 +1585,7 @@ async function suggestStoreFromLocation() {
     geoPack = await loadGeoPack(stateCode);
   } catch (e) {
     note.textContent = "";
-    showToast(t("storeGeoFailed"));
+    showGeoPopover("store-geo-btn-anchor", t("storeGeoFailed"));
     return;
   }
   const found = [];
@@ -1561,7 +1598,7 @@ async function suggestStoreFromLocation() {
   const matches = [...byChain.values()]
     .filter((f) => storeAppliesTo(STORES.find((x) => x.id === f.id), stateCode))
     .sort((a, b) => a.dist - b.dist).slice(0, 3);
-  if (!matches.length) { note.textContent = ""; showToast(t("storeGeoNone")); return; }
+  if (!matches.length) { note.textContent = ""; showGeoPopover("store-geo-btn-anchor", t("storeGeoNone")); return; }
   note.textContent = "";
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
     const s = STORES.find((x) => x.id === m.id);
@@ -1592,7 +1629,7 @@ function renderState(firstRun) {
   view.innerHTML = `
     <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
     <div id="geo-note" class="small muted" aria-live="polite"></div>
-    ${geoButtonOk() ? `<button type="button" id="geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button>` : ""}
+    ${geoButtonOk() ? `<span class="geo-anchor" id="geo-btn-anchor"><button type="button" id="geo-btn" class="btn">📍 ${esc(t("useLocation"))}</button></span>` : ""}
     <label class="fld"><span>${esc(t("searchStates"))}</span>
       <input type="search" id="state-search" autocomplete="off" placeholder="${esc(t("searchStates"))}"></label>
     <div class="state-list">${rows}</div>
@@ -1639,11 +1676,12 @@ function pickState(code, wasDetected) {
 function detectState(manual) {
   const note = document.getElementById("geo-note");
   /* v0.1.75: this is the state picker, not the scanner — it gets its own
-     string instead of the camera error (adjudicated fix G9). v0.1.105:
-     the manual-tap outcomes pop as the bottom toast (showToast), like
-     the data-saved notice; automatic detection stays silent, and the
-     "finding…" progress line stays in the inline note. */
-  if (!("geolocation" in navigator)) { if (manual) showToast(t("geoUnavailable")); return; }
+     string instead of the camera error (adjudicated fix G9). v0.1.106:
+     the manual-tap outcomes pop in the geo popover over the state
+     button (showGeoPopover); automatic detection stays silent, and
+     the "finding…" progress line stays in the inline note. */
+  hideGeoPopover();
+  if (!("geolocation" in navigator)) { if (manual) showGeoPopover("geo-btn-anchor", t("geoUnavailable")); return; }
   if (note) note.textContent = t("findingState");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -1664,7 +1702,7 @@ function detectState(manual) {
     (err) => {
       if (err && err.code === 1) { geoDeniedKnown = true; refreshGeoButtons(); }
       if (note) note.textContent = "";
-      if (manual && err && err.code === 1) showToast(t("geoDenied"));
+      if (manual && err && err.code === 1) showGeoPopover("geo-btn-anchor", t("geoDenied"));
     },
     { timeout: 8000, maximumAge: 600000 }
   );
