@@ -359,6 +359,15 @@ gate("geo-denied-messages", () => {
     "store suggestion outcomes still route through the bottom toast");
   assert(sugBody.includes('note.textContent = t("storeGeoWorking")'),
     "store suggestion progress line no longer stays inline");
+  /* Two closest stores (Bill, 2026-12-18): no distance cap on the
+     on-device match — the suggestions are the two nearest applicable
+     stores wherever the shopper is (v0.1.103–v0.1.108 capped matches
+     at 1500 m and showed up to three). storeGeoNone is left meaning
+     the pack holds no applicable store at all. */
+  assert(!sugBody.includes("<= 1500") && !sugBody.includes("dist <= "),
+    "store suggestion still caps matches by distance");
+  assert(sugBody.includes(".slice(0, 2)"),
+    "store suggestion does not take the two nearest stores");
   assert(detBody.includes('showGeoPopover("geo-btn-anchor", t("geoDenied"))') &&
     detBody.includes('showGeoPopover("geo-btn-anchor", t("geoUnavailable"))'),
     "state detection manual outcomes do not pop in the popover over the state button");

@@ -1190,7 +1190,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.108";
+const APP_VERSION = "v0.1.109";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1702,10 +1702,14 @@ async function suggestStoreFromLocation() {
   if (accuracy && accuracy > 1000) { note.textContent = ""; showGeoPopover("store-geo-btn-anchor", t("storeGeoImprecise")); return; }
   /* Bundled locations (Bill, 2026-12-17): load the selected state's
      store-location pack through the same data path as every other
-     pack and match on-device — points within 1500 m, nearest per
-     chain. If the pack cannot be loaded at all, that is a lookup
-     failure (storeGeoFailed), not "no store near you"; a pack that
-     loads with nothing in range keeps storeGeoNone. */
+     pack and match on-device, nearest location per chain. If the
+     pack cannot be loaded at all, that is a lookup failure
+     (storeGeoFailed), not "no store near you". Two closest stores
+     (Bill, 2026-12-18): there is NO distance cap — the suggestions
+     are simply the two nearest applicable stores, wherever the
+     shopper is, with truthful distance labels even at long range;
+     storeGeoNone now means the pack holds no applicable store at
+     all. Suggestions stay confirm-only, as always. */
   let geoPack;
   try {
     geoPack = await loadGeoPack(stateCode);
@@ -1716,14 +1720,13 @@ async function suggestStoreFromLocation() {
   }
   const found = [];
   for (const pt of geoPack.points) {
-    const dist = distMeters(latitude, longitude, pt[1], pt[2]);
-    if (dist <= 1500) found.push({ id: pt[0], dist });
+    found.push({ id: pt[0], dist: distMeters(latitude, longitude, pt[1], pt[2]) });
   }
   const byChain = new Map();
   for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
   const matches = [...byChain.values()]
     .filter((f) => storeAppliesTo(STORES.find((x) => x.id === f.id), stateCode))
-    .sort((a, b) => a.dist - b.dist).slice(0, 3);
+    .sort((a, b) => a.dist - b.dist).slice(0, 2);
   if (!matches.length) { note.textContent = ""; showGeoPopover("store-geo-btn-anchor", t("storeGeoNone")); return; }
   note.textContent = "";
   box.innerHTML = `<h2>${esc(t("storeGeoSuggest"))}</h2>` + matches.map((m) => {
