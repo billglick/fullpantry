@@ -50,6 +50,7 @@ const STR = {
     storeWicNote: "Most stores in these chains take WIC, but not all. Check that your store does.",
     storeSuggestTwo: "Is it one of these two stores?",
     storeSuggestOne: "Is this the store you're at?",
+    fromLocation: "from your location",
     storeGeoDisclosure: "Your phone automatically checks store locations saved in the app to suggest the closest stores. Your location is not sent anywhere, and we don't keep it.",
     aboutLink: "About",
     aboutTitle: "About Covered Cart",
@@ -392,6 +393,7 @@ const STR = {
     storeWicNote: "La mayoría de las tiendas de estas cadenas aceptan WIC, pero no todas — confirme que la suya sí.",
     storeSuggestTwo: "¿Es una de estas dos tiendas?",
     storeSuggestOne: "¿Es esta la tienda donde se encuentra?",
+    fromLocation: "según su ubicación",
     storeGeoDisclosure: "Su teléfono revisa automáticamente las ubicaciones de tiendas guardadas en la aplicación para sugerir las tiendas más cercanas. Su ubicación no se envía a ningún lado, y no la guardamos.",
     aboutLink: "Acerca de",
     aboutTitle: "Acerca de Covered Cart",
@@ -1136,7 +1138,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.109";
+const APP_VERSION = "v0.1.110";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1459,6 +1461,14 @@ function renderHome() {
       <a class="where-half" href="#/state" aria-label="${esc(t("yourState"))}: ${esc(st.name)}. ${esc(t("change"))}">
         <span class="small muted">${esc(t("stateLabel"))}</span>
         <strong>${esc(stateBarName())}</strong>
+        ${"" /* v0.1.110 (Bill, 2026-12-18): when the state on show came
+             from automatic detection, a small muted "from your location"
+             sits beside the state name — the automatic flows are silent,
+             and without it nothing on screen says location was used at
+             all. It rides the same one-render lifecycle as the banner
+             above (detectedOnce is cleared below); a state the shopper
+             picks by hand never carries it. */}
+        ${detectedOnce ? `<span class="small muted">${esc(t("fromLocation"))}</span>` : ""}
       </a>
       <a class="where-half" href="#/store" aria-label="${esc(t("yourStore"))}: ${esc(currentStore() ? currentStore().name : t("anyStore"))}. ${esc(t("change"))}">
         <span class="small muted">${esc(t("storeLabel"))}</span>
@@ -1653,7 +1663,11 @@ async function suggestStoreFromLocation() {
        not at all. */
     const box = document.getElementById("store-suggest");
     if (!box) return;
-    box.innerHTML = `<h2>${esc(t(matches.length === 1 ? "storeSuggestOne" : "storeSuggestTwo"))}</h2>` + matches.map((m) => {
+    box.innerHTML = `<h2>${esc(t(matches.length === 1 ? "storeSuggestOne" : "storeSuggestTwo"))}</h2>` +
+    /* v0.1.110 (Bill, 2026-12-18): the same "from your location"
+       attribution under the question, so the shopper can see why
+       these stores appeared. */
+    `<p class="small muted">${esc(t("fromLocation"))}</p>` + matches.map((m) => {
       const s = STORES.find((x) => x.id === m.id);
       return `<button type="button" class="btn btn-primary" data-suggest="${esc(m.id)}">
         <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.id)}<span class="sub">${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;

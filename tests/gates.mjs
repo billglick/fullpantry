@@ -373,7 +373,37 @@ gate("automatic-location", () => {
     "state detection no longer picks the detected state");
   assert(!detBody.includes("textContent") && !detBody.includes("showToast("),
     "state detection still renders an outcome or progress message");
-  return "no location buttons, popover, probe or outcome strings remain; the state step auto-detects when no state is chosen and the store step auto-suggests when no store choice is saved, every failure silent; the store header is the one/two-store question in EN + ES, the disclosure describes automatic use, and the match takes the two nearest applicable stores with no distance cap";
+  /* v0.1.110 (Bill, 2026-12-18): the silent automatic flows left no
+     visible trace that location had been used — Bill, looking at dev
+     with a saved state and store, could not tell it was on at all.
+     The fix is attribution, not noise: a small muted "from your
+     location" beside the state name on home while the state on show
+     is the detected one, and the same line under the store
+     suggestion question. Nothing else changed — failures stay
+     silent, and a state picked by hand never carries the note
+     (pickState sets detected from wasDetected alone). */
+  assert(STR.en.fromLocation === "from your location",
+    `EN fromLocation drifted: ${STR.en.fromLocation}`);
+  assert(STR.es.fromLocation === "según su ubicación",
+    `ES fromLocation drifted: ${STR.es.fromLocation}`);
+  const homeStart = appJs.indexOf("function renderHome(");
+  const homeEnd = appJs.indexOf("function renderStore(", homeStart);
+  assert(homeStart > -1 && homeEnd > homeStart, "renderHome not found");
+  const homeBody = appJs.slice(homeStart, homeEnd);
+  assert(homeBody.includes('detectedOnce ? `<span class="small muted">${esc(t("fromLocation"))}</span>`'),
+    "home state line does not carry the from-your-location note when the state was detected");
+  assert(sugBody.includes('`<p class="small muted">${esc(t("fromLocation"))}</p>`'),
+    "store suggestion box does not carry the from-your-location note under its heading");
+  const pickStart = appJs.indexOf("function pickState(");
+  const pickEnd = appJs.indexOf("function detectState(", pickStart);
+  assert(pickStart > -1 && pickEnd > pickStart, "pickState not found");
+  const pickBody = appJs.slice(pickStart, pickEnd);
+  assert(pickBody.includes("detectedOnce = !!wasDetected;") &&
+    pickBody.includes("prefs.detected = detectedOnce;"),
+    "pickState no longer derives the detected flag from wasDetected alone — a manual pick could keep the note");
+  assert(rsBody.includes('pickState(r.getAttribute("data-code"), false)'),
+    "state rows no longer pick manually (wasDetected=false) — the note could survive a manual change");
+  return "no location buttons, popover, probe or outcome strings remain; the state step auto-detects when no state is chosen and the store step auto-suggests when no store choice is saved, every failure silent; the store header is the one/two-store question in EN + ES, the disclosure describes automatic use, and the match takes the two nearest applicable stores with no distance cap; a detected state and the store suggestions carry a small muted from-your-location note (EN + ES), and a manual state pick clears the detected flag so the note cannot survive it";
 });
 
 /* 8. Web manifest — required fields, icons exist at their declared sizes,
