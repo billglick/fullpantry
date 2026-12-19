@@ -387,6 +387,21 @@ gate("automatic-location", () => {
     "the ≤50 m immediate finish no longer takes precedence in the fix callback (v0.1.112)");
   assert(sugBody.includes("accuracy > 1000"),
     "store suggestion lost the 1000 m accuracy gate");
+  /* v0.1.113 (Bill, 2026-12-18): a geo point may carry a sparse 4th
+     element — the store's street address from OpenStreetMap's own
+     addr:* tags, captured at pack-build time (never geocoded, never
+     guessed). The match carries it off the point, so the address
+     shown is the NEAREST location's; the card renders it as its
+     own line under the store name when present and exactly as
+     before when absent; the pack validator accepts the 4-element
+     form (string only). Display only — matching, distances and
+     selection never read it. */
+  assert(sugBody.includes("addr: pt[3] || null"),
+    "store suggestion does not carry the point's address (v0.1.113)");
+  assert(sugBody.includes("m.addr ?") && sugBody.includes("esc(m.addr)"),
+    "suggestion card does not render the address line when present (v0.1.113)");
+  assert(appJs.includes('pt.length === 4 && typeof pt[3] === "string"'),
+    "geo pack validator does not accept the optional address element (v0.1.113)");
   assert(!sugBody.includes("showToast(") && !sugBody.includes("textContent = t("),
     "store suggestion still renders an outcome or progress message");
   const detStart = appJs.indexOf("function detectState(");
@@ -813,7 +828,8 @@ gateAsync("chooser-location-refresh", async () => {
   const focusTitle = () => {};
   const route = () => {};
   const currentStore = () => STORES.find((s) => s.id === storeId) || null;
-  const loadGeoPack = async () => ({ points: [["walmart", 39.801, -89.351], ["kroger", 39.81, -89.36]] });
+  let geoPoints = [["walmart", 39.801, -89.351], ["kroger", 39.81, -89.36]];
+  const loadGeoPack = async () => ({ points: geoPoints });
   const names = ["t", "esc", "storeAppliesTo", "distMeters", "distLabel", "renderState", "pickState", "detectState", "renderStore", "suggestStoreFromLocation"];
   const F = eval(boxesSrc + "\n" + names.map(extractFn).join("\n") +
     "\n;({ renderState, renderStore, pickState, detectState });");
@@ -874,7 +890,27 @@ gateAsync("chooser-location-refresh", async () => {
   await sleep(50);
   assert(document.getElementById("store-suggest").innerHTML === "", "denial rendered a store suggestion");
   assert(storeId === "kroger", "denial changed the saved store");
-  return "state saved + different-state fix → suggestion only, tap switches with detected=true; same-state fix → no suggestion; no state saved → auto-pick; store saved → suggestion box renders, saved store unchanged; denial → nothing on either step";
+
+  /* (6) v0.1.113: a point carrying a street address (sparse 4th
+     element) shows it as its own line on that store's card; a point
+     without one renders exactly as before — no address line. */
+  resetFlags(); geoMode = "IL"; stateCode = "IL"; storeId = ""; prefs = { state: "IL" };
+  geoPoints = [["walmart", 39.801, -89.351, "123 Main St"], ["kroger", 39.81, -89.36]];
+  document = makeDocument(); view = document.getElementById("view");
+  F.renderStore();
+  await sleep(50);
+  const abox = document.getElementById("store-suggest");
+  assert(abox.innerHTML.includes("123 Main St"),
+    `addressed point did not render its address: ${abox.innerHTML.slice(0, 300)}`);
+  const chunks = abox.innerHTML.split('data-suggest="');
+  const wmChunk = chunks.find((c) => c.startsWith('walmart"')) || "";
+  const kgChunk = chunks.find((c) => c.startsWith('kroger"')) || "";
+  assert(wmChunk.includes('<span class="sub">123 Main St</span>'),
+    "address is not its own line under the store name");
+  assert(!kgChunk.includes("Main St") && (kgChunk.match(/class="sub"/g) || []).length === 1,
+    "address-less point grew an address line");
+  geoPoints = [["walmart", 39.801, -89.351], ["kroger", 39.81, -89.36]];
+  return "state saved + different-state fix → suggestion only, tap switches with detected=true; same-state fix → no suggestion; no state saved → auto-pick; store saved → suggestion box renders, saved store unchanged; denial → nothing on either step; addressed point → address line on its card, address-less point → unchanged";
 });
 
 /* 15. List pointer model (v0.1.84) — Bill, 2026-12-16: "The list
