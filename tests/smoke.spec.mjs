@@ -42,20 +42,26 @@ test("app boots with no page errors and shows the current version", async ({ pag
   const errors = await boot(page);
   await page.goto("/");
   await expect(page.locator("#view")).not.toBeEmpty();
-  await expect(page.locator("#foot-ver")).toContainText(VERSION);
   /* The home screen names the seeded state and offers the three doors. */
   await expect(page.locator("#view")).toContainText("Illinois");
+  /* The version lives on the About page's Current version card since the
+     v0.1.98 footer redesign dropped the footer version element. */
+  await page.goto("/#/about");
+  await expect(page.locator("#view")).toContainText(`Covered Cart ${VERSION}`);
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
 test("language toggle switches EN→ES and back", async ({ page }) => {
   const errors = await boot(page);
-  await page.goto("/");
-  await expect(page.locator("#foot-ver")).toContainText(VERSION);
+  await page.goto("/#/about");
+  /* The About Current version card shows the version in both languages
+     (the footer version element was removed in the v0.1.98 redesign). */
+  await expect(page.locator("#view")).toContainText(`Covered Cart ${VERSION}`);
   const enDisclaimer = await page.locator("#foot-disclaimer").innerText();
   await page.locator("#lang-es").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.locator("#foot-disclaimer")).not.toHaveText(enDisclaimer);
+  await expect(page.locator("#view")).toContainText(`Covered Cart ${VERSION}`);
   await expect(page.locator("#lang-es")).toHaveAttribute("aria-pressed", "true");
   await page.locator("#lang-en").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -111,13 +117,34 @@ test("boot warms the saved state's packs in the background", async ({ page }) =>
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
-test("store picker discloses the location lookup before the tap", async ({ page }) => {
+test("store picker suggests stores from an automatic location fix", async ({ page, context }) => {
   const errors = await boot(page); /* seeds IL */
+  /* Current approved design (v0.1.109 + v0.1.114): NO "Use my location"
+     button and NO disclosure paragraph — entering the chooser makes an
+     automatic on-device location attempt, and the suggestion box appears
+     only when a fix succeeds. Mock a precise fix at a bundled IL pack
+     point (an Aldi in Marion, IL) so the nearest-store suggestion —
+     including its street address line (v0.1.113) — must render. */
+  await context.grantPermissions(["geolocation"], { origin: "http://127.0.0.1:8123" });
+  await context.setGeolocation({ latitude: 37.7323, longitude: -89.1935, accuracy: 10 });
   await page.goto("/#/store");
-  await expect(page.locator("#store-geo-btn")).toBeVisible();
-  /* Plain-language disclosure sits beside the button, always visible —
-     G4 ruling, Path 1 (spec §5 amended 2026-12-15). */
-  await expect(page.locator("#view")).toContainText("OpenStreetMap");
+  await expect(page.locator("#store-geo-btn")).toHaveCount(0);
+  await expect(page.locator("#store-geo-disclosure")).toHaveCount(0);
+  await expect(page.locator("#store-suggest")).toContainText("Aldi", { timeout: 15000 });
+  await expect(page.locator("#store-suggest")).toContainText("1232 East Main Street");
+  expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
+});
+
+test("store picker stays silent when location is unavailable", async ({ page }) => {
+  const errors = await boot(page); /* seeds IL; no geolocation grant — the fix fails */
+  await page.goto("/#/store");
+  /* The ordinary picker renders; the automatic attempt fails silently:
+     no button, no disclosure, no suggestion, no message (v0.1.109 design). */
+  await expect(page.locator(".state-list")).toBeVisible();
+  await expect(page.locator("#store-geo-btn")).toHaveCount(0);
+  await expect(page.locator("#store-geo-disclosure")).toHaveCount(0);
+  await page.waitForTimeout(4500); /* past the 3 s best-fix window */
+  await expect(page.locator("#store-suggest")).toBeEmpty();
   expect(errors, `page errors: ${errors.join(" | ")}`).toEqual([]);
 });
 
