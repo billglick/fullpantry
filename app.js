@@ -51,7 +51,6 @@ const STR = {
     storeSuggestTwo: "Is it one of these two stores?",
     storeSuggestOne: "Is this the store you're at?",
     fromLocation: "from your location",
-    storeGeoDisclosure: "When you open the state or store chooser, your phone automatically checks your location on the device to suggest a state or the closest stores. Your state and store choices are kept on this phone until you change them. Your location is not sent anywhere, and we don't keep it.",
     aboutLink: "About",
     aboutTitle: "About Covered Cart",
     aboutMade: "Covered Cart is a free helper made for WIC families. It is NOT part of WIC or any state WIC program, and it is not affiliated with any state WIC agency.",
@@ -394,7 +393,6 @@ const STR = {
     storeSuggestTwo: "¿Es una de estas dos tiendas?",
     storeSuggestOne: "¿Es esta la tienda donde se encuentra?",
     fromLocation: "según su ubicación",
-    storeGeoDisclosure: "Cuando abre el selector de estado o de tienda, su teléfono revisa automáticamente su ubicación en el dispositivo para sugerir un estado o las tiendas más cercanas. Su estado y su tienda se guardan en este teléfono hasta que los cambie. Su ubicación no se envía a ningún lado, y no la guardamos.",
     aboutLink: "Acerca de",
     aboutTitle: "Acerca de Covered Cart",
     aboutMade: "Covered Cart es una ayuda gratuita hecha para las familias de WIC. NO es parte de WIC ni de ningún programa estatal de WIC, y no está afiliado a ninguna agencia estatal de WIC.",
@@ -1142,7 +1140,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.113";
+const APP_VERSION = "v0.1.114";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1534,7 +1532,6 @@ function renderStore() {
     <h1>${esc(t("pickStore"))}</h1>
     <p class="muted">${esc(t("storeNote"))}</p>
     <p class="small muted">${esc(t("storeWicNote"))}</p>
-    <p id="store-geo-disclosure" class="small muted" style="margin:6px 0 0">${esc(t("storeGeoDisclosure"))}</p>
     <div id="store-suggest"></div>
     <div class="state-list">${rows}</div>
     <a class="btn" href="#/">← ${esc(t("back"))}</a>`;
@@ -1605,8 +1602,7 @@ function distLabel(m) {
    imprecise to trust, the pack not loading, no applicable store in
    the pack — nothing is shown and no message appears; the picker
    is simply there. The coordinates are never sent anywhere and
-   never stored — only the store the shopper confirms is kept, and
-   the disclosure above the picker (storeGeoDisclosure) says so.
+   never stored — only the store the shopper confirms is kept.
    State detection likewise stays fully on-device (STATE_BOXES).
    The live Overpass lookup this replaced was retired 2026-12-17:
    from a phone on a carrier network every public Overpass server
@@ -1736,7 +1732,6 @@ function renderState(firstRun) {
     <h1>${esc(firstRun ? t("pickStateFirst") : t("pickState"))}</h1>
     <label class="fld"><span>${esc(t("searchStates"))}</span>
       <input type="search" id="state-search" autocomplete="off" placeholder="${esc(t("searchStates"))}"></label>
-    <p class="small muted">${esc(t("storeGeoDisclosure"))}</p>
     <div id="state-suggest"></div>
     <div class="state-list">${rows}</div>
     <p id="state-none" class="small muted" hidden>${esc(t("noStateMatch"))}</p>

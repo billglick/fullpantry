@@ -324,13 +324,14 @@ gate("automatic-location", () => {
   assert(!JSON.stringify(STR).includes("Looks like you are at") &&
     !JSON.stringify(STR).includes("Parece que está en:"),
     "a string still asserts the shopper is at a store");
-  /* The disclosure describes automatic use in both languages. */
-  assert(STR.en.storeGeoDisclosure.includes("automatically") &&
-    STR.en.storeGeoDisclosure.includes("not sent anywhere"),
-    "EN disclosure does not describe automatic, private location use");
-  assert(STR.es.storeGeoDisclosure.includes("automáticamente") &&
-    STR.es.storeGeoDisclosure.includes("no se envía"),
-    "ES disclosure does not describe automatic, private location use");
+  /* The location disclosure paragraph was removed entirely (v0.1.114,
+     Bill 2026-12-18: it took too much screen space) — the string key is
+     gone from BOTH tables and nothing renders it. The location behavior
+     itself is unchanged and asserted elsewhere in this gate. */
+  assert(!("storeGeoDisclosure" in STR.en) && !("storeGeoDisclosure" in STR.es),
+    "storeGeoDisclosure key still present in a string table");
+  assert(!appJs.includes("storeGeoDisclosure"),
+    "app.js still references the removed storeGeoDisclosure");
   /* The retired machinery is gone from the code. */
   for (const dead of ["showGeoPopover", "hideGeoPopover", "probeGeoPermission",
     "geoButtonOk", "geoDeniedKnown", "refreshGeoButtons",
@@ -345,14 +346,14 @@ gate("automatic-location", () => {
     "state step does not attempt a fresh detection on entry (v0.1.111 entry guard)");
   assert(rsBody.includes('id="state-suggest"'),
     "state step has no suggestion box for the saved-state case");
-  assert(rsBody.includes('t("storeGeoDisclosure")'),
-    "state step does not carry the location disclosure");
+  assert(!rsBody.includes("storeGeoDisclosure"),
+    "state step still carries the removed location disclosure");
   const rtStart = appJs.indexOf("function renderStore(");
   const rtEnd = appJs.indexOf("STORE_NAME_PATTERNS_BUILTIN", rtStart);
   assert(rtStart > -1 && rtEnd > rtStart, "renderStore not found");
   const rtBody = appJs.slice(rtStart, rtEnd);
-  assert(rtBody.includes('id="store-geo-disclosure"'),
-    "store step lost the location disclosure");
+  assert(!rtBody.includes('id="store-geo-disclosure"'),
+    "store step still carries the removed location disclosure");
   assert(rtBody.includes("if (!storeChooserOpen) { storeChooserOpen = true; suggestStoreFromLocation(); }"),
     "store step does not attempt a fresh suggestion on entry (v0.1.111 entry guard)");
   assert(!rtBody.includes("prefs.store === undefined"),
