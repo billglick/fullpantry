@@ -800,7 +800,11 @@ function validateBrowsePack(p, rel) {
 function validateGeoPack(p, rel) {
   if (!p || !Array.isArray(p.points) ||
       !p.points.every((pt) => Array.isArray(pt) && typeof pt[0] === "string" &&
-        typeof pt[1] === "number" && typeof pt[2] === "number")) {
+        typeof pt[1] === "number" && typeof pt[2] === "number" &&
+        /* v0.1.113: an optional 4th element — the store's display
+           street address, present only where OpenStreetMap carries
+           one (sparse). When present it must be a string. */
+        (pt.length === 3 || (pt.length === 4 && typeof pt[3] === "string")))) {
     throw new Error("store-locations pack shape: " + rel);
   }
 }
@@ -1138,7 +1142,7 @@ const view = document.getElementById("view");
 /* Semantic versioning (Bill, 2026-12-12): for now only the patch number
    moves — v0.1.13, v0.1.14, … The old sequential "v13"/"v14" labels map
    onto the patch position. */
-const APP_VERSION = "v0.1.112";
+const APP_VERSION = "v0.1.113";
 /* Stage banner: on dev/test a fixed banner across the very top names the
    stage and carries the app version (Bill, 2026-12-17 — so the build on
    screen is identifiable at a glance). Production (STAGE "") renders no
@@ -1329,7 +1333,11 @@ async function loadApl(code) {
    (wic-checker/build-store-locations.py) and published through
    CoveredCart/data like every other pack. Loaded through the same
    fetchPackJson path — data-repo URL with the in-repo copy as
-   fallback — and matched on-device by suggestStoreFromLocation. */
+   fallback — and matched on-device by suggestStoreFromLocation.
+   A point is [chain, lat, lon] plus, where OpenStreetMap carries
+   the store's own addr:* tags, a sparse 4th element with its street
+   address (v0.1.113, Bill, 2026-12-18) — display only, so a shopper
+   can recognize a suggested store; matching never uses it. */
 const geoPacks = {};
 async function loadGeoPack(code) {
   code = code || stateCode;
@@ -1669,7 +1677,10 @@ async function suggestStoreFromLocation() {
     } catch (e) { return; }
     const found = [];
     for (const pt of geoPack.points) {
-      found.push({ id: pt[0], dist: distMeters(latitude, longitude, pt[1], pt[2]) });
+      /* The address (pt[3], when the point carries one) rides along
+         with the point it belongs to, so the nearest-per-chain pick
+         below keeps the NEAREST location's address. Display only. */
+      found.push({ id: pt[0], dist: distMeters(latitude, longitude, pt[1], pt[2]), addr: pt[3] || null });
     }
     const byChain = new Map();
     for (const f of found) if (!byChain.has(f.id) || f.dist < byChain.get(f.id).dist) byChain.set(f.id, f);
@@ -1688,8 +1699,14 @@ async function suggestStoreFromLocation() {
        these stores appeared. */
     `<p class="small muted">${esc(t("fromLocation"))}</p>` + matches.map((m) => {
       const s = STORES.find((x) => x.id === m.id);
+      /* v0.1.113 (Bill, 2026-12-18): the store's street address as
+         its own line under the store name, when the point carries
+         one — a shopper choosing between two nearby stores can tell
+         which is theirs. No address in the data, no line: the card
+         renders exactly as before. The address is data, not a UI
+         string, so it needs no translation. */
       return `<button type="button" class="btn btn-primary" data-suggest="${esc(m.id)}">
-        <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.id)}<span class="sub">${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
+        <span class="icon" aria-hidden="true">📍</span><span>${esc(s ? s.name : m.id)}${m.addr ? `<span class="sub">${esc(m.addr)}</span>` : ""}<span class="sub">${esc(distLabel(m.dist))} ${esc(t("away"))}</span></span></button>`;
     }).join("");
     box.querySelectorAll("[data-suggest]").forEach((b) =>
       b.addEventListener("click", () => {
